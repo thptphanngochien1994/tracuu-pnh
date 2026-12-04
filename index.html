@@ -720,6 +720,15 @@ var STATE = {
 };
 
 function $(id) { return document.getElementById(id); }
+function setHtml(id, html) {
+  var el = typeof id === 'string' ? $(id) : id;
+  if (el) el.innerHTML = html;
+}
+function toList_(v) {
+  if (Array.isArray(v)) return v.map(function(x) { return String(x == null ? '' : x).trim(); }).filter(Boolean);
+  if (typeof v === 'string') return v.split(',').map(function(x) { return x.trim(); }).filter(Boolean);
+  return [];
+}
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -732,7 +741,7 @@ function toast(msg, type) {
   var host = $('inlineToastHost');
   if (!host) return;
   var cls = type === 'ok' ? 'alert-ok' : (type === 'err' ? 'alert-err' : (type === 'warn' ? 'alert-warn' : 'alert-info'));
-  host.innerHTML = '<div class="alert ' + cls + '" style="margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;font-size:13px">' +
+  if (host) host.innerHTML = '<div class="alert ' + cls + '" style="margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;font-size:13px">' +
     '<span>' + esc(msg) + '</span>' +
     '<button type="button" class="icon-close" style="width:24px;height:24px;font-size:13px;flex-shrink:0" onclick="$(\'inlineToastHost\').innerHTML=\'\'">✕</button>' +
   '</div>';
@@ -854,7 +863,7 @@ function ktCall(fnName) {
 
 function openModal(title, html) {
   $('inlinePanelTitle').textContent = title;
-  $('inlinePanelBody').innerHTML = html;
+  if ($('inlinePanelBody')) $('inlinePanelBody').innerHTML = html;
   $('inlinePanelHost').hidden = false;
   try { $('inlinePanelHost').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (ignore) {}
 }
@@ -879,7 +888,7 @@ function fillSelect(el, items, selected, allLabel) {
     var lbl = typeof it === 'string' ? it : it.label;
     html += '<option value="' + esc(val) + '"' + (val === selected ? ' selected' : '') + '>' + esc(lbl) + '</option>';
   });
-  el.innerHTML = html;
+  if (el) el.innerHTML = html;
 }
 
 function openLightbox(list, idx) {
@@ -917,10 +926,10 @@ window.addEventListener('DOMContentLoaded', async function() {
     var data = await callServer('apiGetInitialData');
     STATE.cfg = data.settings || {};
     STATE.lists = {
-      namHoc: data.namHocList || [],
-      kyThi: data.kyThiList || [],
-      khoi: data.khoiList || [],
-      mon: data.monList || []
+      namHoc: toList_(data.namHocList && data.namHocList.length ? data.namHocList : STATE.cfg.DS_NAM_HOC),
+      kyThi: toList_(data.kyThiList && data.kyThiList.length ? data.kyThiList : STATE.cfg.DS_KY_THI),
+      khoi: toList_(data.khoiList && data.khoiList.length ? data.khoiList : STATE.cfg.DS_KHOI),
+      mon: toList_(data.monList && data.monList.length ? data.monList : STATE.cfg.DS_MON)
     };
     STATE.subjects = data.subjects || [];
     applyWebConfig(STATE.cfg);
@@ -967,6 +976,7 @@ window.addEventListener('DOMContentLoaded', async function() {
 });
 
 function switchMode(mode) {
+  closeModal();
   if (mode === 'gv' || mode === 'to') {
     switchLoginRole(mode);
     mode = 'staff';
@@ -990,6 +1000,7 @@ function switchLoginRole(role) {
 }
 
 function switchHsSub(sub) {
+  closeModal();
   STATE.hsSub = sub;
   ['all', 'lich'].forEach(function(k) {
     $('hsSub-' + k).hidden = (sub !== k);
@@ -1004,7 +1015,7 @@ async function loadLichThiPublic() {
     var res = await callServer('apiGetLichThi', $('ltNamHoc').value, $('ltKyThi').value, $('ltKhoi').value);
     var host = $('ltResultHost');
     if (!res.items || !res.items.length) {
-      host.innerHTML = '<div class="card"><div class="alert alert-warn">Chưa có lịch thi được công bố cho kỳ <strong>' + esc(res.kyThi) + ' (' + esc(res.namHoc) + ')</strong>.</div></div>';
+      if (host) host.innerHTML = '<div class="card"><div class="alert alert-warn">Chưa có lịch thi được công bố cho kỳ <strong>' + esc(res.kyThi) + ' (' + esc(res.namHoc) + ')</strong>.</div></div>';
       return;
     }
     var rows = res.items.map(function(it, idx) {
@@ -1019,7 +1030,7 @@ async function loadLichThiPublic() {
         '<td>' + esc(it.ghiChu || '—') + '</td>' +
       '</tr>';
     }).join('');
-    host.innerHTML = '<div class="card">' +
+    if (host) host.innerHTML = '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">Lịch thi ' + esc(res.kyThi) + ' · Năm học ' + esc(res.namHoc) + '</h3>' +
         (res.capNhat ? '<span class="badge badge-blue">Cập nhật: ' + esc(res.capNhat) + '</span>' : '') + '</div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr>' +
@@ -1075,10 +1086,10 @@ async function runFindSbd() {
       namHoc: $('hsNamHoc').value, kyThi: $('hsKyThi').value, keyword: kw, lop: lop
     });
     if (!res.results || !res.results.length) {
-      $('fsOut').innerHTML = '<div class="alert alert-warn">Không tìm thấy học sinh phù hợp.</div>';
+      if ($('fsOut')) $('fsOut').innerHTML = '<div class="alert alert-warn">Không tìm thấy học sinh phù hợp.</div>';
       return;
     }
-    $('fsOut').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>SBD</th><th>Họ và tên</th><th>Lớp</th><th>Chọn</th></tr></thead><tbody>' +
+    if ($('fsOut')) $('fsOut').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>SBD</th><th>Họ và tên</th><th>Lớp</th><th>Chọn</th></tr></thead><tbody>' +
       res.results.map(function(st) {
         return '<tr><td class="mono"><strong>' + esc(st.sbd) + '</strong></td><td>' + esc(st.hoTen) + '</td><td>' + esc(st.lop) + '</td>' +
           '<td><button class="btn btn-primary btn-sm" onclick="pickFoundSbd(\'' + esc(st.sbd) + '\')">Xem phòng &amp; kết quả</button></td></tr>';
@@ -1140,7 +1151,7 @@ async function searchStudent() {
     var ptObj = (res && res.phongThi) || (ptRes && ptRes.results && ptRes.results.length ? ptRes.results[0] : null);
 
     if (!ptObj && !res && !diemRes) {
-      $('hsResultHost').innerHTML = '<div class="card"><div class="alert alert-warn">' + esc(searchErr || ('Không tìm thấy dữ liệu cho SBD ' + sbd + '.')) + '</div></div>';
+      if ($('hsResultHost')) $('hsResultHost').innerHTML = '<div class="card"><div class="alert alert-warn">' + esc(searchErr || ('Không tìm thấy dữ liệu cho SBD ' + sbd + '.')) + '</div></div>';
       return;
     }
 
@@ -1271,7 +1282,7 @@ function renderStudentResult(res, diemRes) {
     }).join('') + '</div>';
   }
   html += '</div>';
-  host.innerHTML = html;
+  if (host) host.innerHTML = html;
 }
 
 function openAppealModal(mon, diem, fileId) {
@@ -1398,10 +1409,10 @@ function renderKhoDePublic() {
     return true;
   });
   if (!list.length) {
-    $('khoDeHost').innerHTML = '<div class="alert alert-info">Chưa có đề thi / đáp án nào khớp bộ lọc.</div>';
+    if ($('khoDeHost')) $('khoDeHost').innerHTML = '<div class="alert alert-info">Chưa có đề thi / đáp án nào khớp bộ lọc.</div>';
     return;
   }
-  $('khoDeHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr>' +
+  if ($('khoDeHost')) $('khoDeHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr>' +
     '<th>Năm học</th><th>Kỳ thi</th><th>Khối</th><th>Môn</th><th>Tiêu đề / Ghi chú</th><th>Tài liệu</th>' +
     '</tr></thead><tbody>' +
     list.map(function(it) {
@@ -1447,6 +1458,7 @@ function logoutTo() {
 }
 
 function switchToTab(tab) {
+  closeModal();
   STATE.toTab = tab;
   document.querySelectorAll('[data-totab]').forEach(function(b) {
     b.classList.toggle('active', b.getAttribute('data-totab') === tab);
@@ -1475,7 +1487,7 @@ async function renderToDapanList() {
         }).join('') + '</tbody></table></div>';
     }
     html += '</div>';
-    $('toTabHost').innerHTML = html;
+    if ($('toTabHost')) $('toTabHost').innerHTML = html;
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -1494,7 +1506,7 @@ function renderToPostDapan() {
   var defNam = STATE.cfg.NAM_HOC_MAC_DINH || STATE.lists.namHoc[0] || '';
   var defKy = STATE.cfg.KY_THI_MAC_DINH || STATE.lists.kyThi[0] || '';
   var acceptTypes = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.zip,.rar';
-  $('toTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">➕ Đăng Đề thi / Đáp án</h3>' +
+  if ($('toTabHost')) $('toTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">➕ Đăng Đề thi / Đáp án</h3>' +
     '<div class="form-grid">' +
       '<div class="field"><label>Năm học</label><select id="tpNam" class="select">' + STATE.lists.namHoc.map(function(x) { return '<option' + (x === defNam ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label>Kỳ thi</label><select id="tpKy" class="select">' + STATE.lists.kyThi.map(function(x) { return '<option' + (x === defKy ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
@@ -1556,7 +1568,7 @@ function renderToPapersTab() {
   var mons = (STATE.toAuth.info && STATE.toAuth.info.monList && STATE.toAuth.info.monList.length) ? STATE.toAuth.info.monList : STATE.lists.mon;
   var defNam = STATE.cfg.NAM_HOC_MAC_DINH || STATE.lists.namHoc[0] || '';
   var defKy = STATE.cfg.KY_THI_MAC_DINH || STATE.lists.kyThi[0] || '';
-  $('toTabHost').innerHTML = '<div class="card">' +
+  if ($('toTabHost')) $('toTabHost').innerHTML = '<div class="card">' +
     '<h3 class="card-title mb-3">🖼️ Xem ảnh bài thi</h3>' +
     '<div class="form-grid">' +
       '<div class="field"><label>Năm học</label><select id="tpvNam" class="select">' + STATE.lists.namHoc.map(function(x) { return '<option' + (x === defNam ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
@@ -1598,7 +1610,7 @@ function drawToPaperList() {
       '<td><span class="badge ' + (st.n > 0 ? 'badge-green' : 'badge-slate') + '">' + st.n + ' trang</span></td>' +
       '<td>' + (st.n > 0 ? '<button class="btn btn-soft btn-sm" onclick="viewAppealPapers(\'' + esc(st.sbd) + '\',\'' + esc(mon) + '\',\'' + esc(nam) + '\',\'' + esc(ky) + '\',false)">🖼️ Xem ảnh</button>' : '—') + '</td></tr>';
   }).join('');
-  $('tpvHost').innerHTML =
+  if ($('tpvHost')) $('tpvHost').innerHTML =
     '<div class="btn-row mb-2"><input id="tpvFilter" class="input" style="max-width:300px" value="' + esc(q) + '" placeholder="Lọc SBD, họ tên, lớp..." oninput="drawToPaperList()"><span class="muted">' + list.length + ' học sinh</span></div>' +
     '<div class="table-wrap"><table class="tbl"><thead><tr><th>SBD</th><th>Họ và tên</th><th>Lớp</th><th>Ảnh bài</th><th>Xem</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
@@ -1617,7 +1629,7 @@ async function toSaveDapan() {
 
 function renderToDiemTab() {
   var mons = (STATE.toAuth.info && STATE.toAuth.info.monList && STATE.toAuth.info.monList.length) ? STATE.toAuth.info.monList : STATE.lists.mon;
-  $('toTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-2">📊 Nhập điểm theo SBD (Tổ bộ môn)</h3>' +
+  if ($('toTabHost')) $('toTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-2">📊 Nhập điểm theo SBD (Tổ bộ môn)</h3>' +
 
     '<div class="form-grid">' +
       '<div class="field"><label>Năm học</label><select id="tdNam" class="select">' + STATE.lists.namHoc.map(function(x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
@@ -1650,7 +1662,7 @@ async function renderToAppealsTab() {
         }).join('') + '</tbody></table></div>';
     }
     html += '</div>';
-    $('toTabHost').innerHTML = html;
+    if ($('toTabHost')) $('toTabHost').innerHTML = html;
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -1690,6 +1702,7 @@ function logoutGv() {
 }
 
 function switchGvTab(tab) {
+  closeModal();
   STATE.gvTab = tab;
   document.querySelectorAll('[data-gvtab]').forEach(function(b) {
     b.classList.toggle('active', b.getAttribute('data-gvtab') === tab);
@@ -1709,7 +1722,7 @@ function switchGvTab(tab) {
 // 4.1 PHÂN HỆ KHẢO THÍ TÍCH HỢP (ĐẨY THẲNG PHÒNG THI CHO HỌC SINH CHECK)
 // ============================================================================
 function renderKhaoThiShell() {
-  $('gvTabHost').innerHTML =
+  if ($('gvTabHost')) $('gvTabHost').innerHTML =
     '<div class="card" style="padding:12px 16px;margin-bottom:12px">' +
       '<div class="card-head" style="margin-bottom:0">' +
         '<div class="btn-row">' +
@@ -1756,10 +1769,10 @@ async function loadKtSessionsBar() {
     var sel = $('ktSessionSel');
     if (!sel) return;
     if (!STATE.ktSessions.length) {
-      sel.innerHTML = '<option value="">-- Chưa lưu phiên nào --</option>';
+      if (sel) sel.innerHTML = '<option value="">-- Chưa lưu phiên nào --</option>';
       return;
     }
-    sel.innerHTML = STATE.ktSessions.map(function(s) {
+    if (sel) sel.innerHTML = STATE.ktSessions.map(function(s) {
       var lbl = s.tenPhien + ' (' + s.soHS + ' HS · ' + s.soLuotPhong + ' phòng)' + (s.trangThai === 'Đang mở' ? ' ★' : '');
       return '<option value="' + esc(s.maPhien) + '"' + (s.trangThai === 'Đang mở' ? ' selected' : '') + '>' + esc(lbl) + '</option>';
     }).join('');
@@ -1885,7 +1898,7 @@ async function renderKtOverview() {
     STATE.ktOverview = ov;
     var host = $('ktMainHost');
     if (ov.needInit) {
-      host.innerHTML = '<div class="card"><h3 class="card-title mb-2">Chưa khởi tạo Khảo thí</h3>' +
+      if (host) host.innerHTML = '<div class="card"><h3 class="card-title mb-2">Chưa khởi tạo Khảo thí</h3>' +
         '<button class="btn btn-primary" onclick="ktInitSheets()">✨ Khởi tạo ngay</button></div>';
       return;
     }
@@ -1902,7 +1915,7 @@ async function renderKtOverview() {
         ov.khoi.map(function(k) { return '<tr><td><strong>Khối ' + esc(k.k) + '</strong></td><td>' + esc(k.n) + '</td><td>' + esc(k.lop) + '</td></tr>'; }).join('') +
         '</tbody></table></div></div>'
       : '';
-    host.innerHTML = kpi + prog +
+    if (host) host.innerHTML = kpi + prog +
       '<div class="card"><div class="btn-row">' +
         '<button class="btn btn-outline btn-sm" onclick="switchKtSub(\'students\')">1. Học sinh &amp; SBD</button>' +
         '<button class="btn btn-outline btn-sm" onclick="switchKtSub(\'assign\')">2. Xếp phòng</button>' +
@@ -1995,7 +2008,7 @@ async function renderKtConfig() {
       return '<tr><td><strong class="mono">' + esc(r.key) + '</strong></td>' +
         '<td><input class="input ktCfgInp" data-key="' + esc(r.key) + '" value="' + esc(v) + '"></td></tr>';
     }).join('');
-    $('ktMainHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">⚙️ Cấu hình</h3>' +
+    if ($('ktMainHost')) $('ktMainHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">⚙️ Cấu hình</h3>' +
       '<button class="btn btn-primary btn-sm" onclick="saveKtConfig()">💾 Lưu</button></div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th style="width:36%">Mã</th><th>Giá trị</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
@@ -2045,7 +2058,7 @@ function drawKtTableEditor() {
       '<label class="btn btn-outline btn-sm" style="cursor:pointer">⬆️ Nhập Excel<input type="file" accept=".xlsx,.xls" hidden onchange="importKtTableExcel(this)"></label>';
   }
   var hintHtml = '';
-  $('ktMainHost').innerHTML = '<div class="card"><div class="card-head">' +
+  if ($('ktMainHost')) $('ktMainHost').innerHTML = '<div class="card"><div class="card-head">' +
     '<h3 class="card-title">Bảng: ' + esc(t.name) + ' (' + t.rows.length + ' dòng)</h3>' +
     '<div class="btn-row">' +
       extraBtns +
@@ -2145,7 +2158,7 @@ function drawKtStudents() {
       '<td><button class="btn btn-soft btn-sm" onclick="openKtEditStudent(' + item.r + ')">Sửa</button></td></tr>';
   }).join('');
 
-  $('ktMainHost').innerHTML = '<div class="card">' +
+  if ($('ktMainHost')) $('ktMainHost').innerHTML = '<div class="card">' +
     '<div class="card-head"><h3 class="card-title">👩‍🎓 Học sinh Khảo thí (' + filtered.length + '/' + rows.length + ')</h3>' +
       '<div class="btn-row">' +
         '<button class="btn btn-soft btn-sm" onclick="ktRunSbd(\'fill\')">🔢 Tạo SBD còn thiếu</button>' +
@@ -2269,7 +2282,7 @@ async function renderKtAssign() {
       return '<label style="margin-right:12px;display:inline-block"><input type="checkbox" class="ktAsMon" value="' + esc(ma) + '" checked> ' + esc(ma) + '</label>';
     }).join('');
 
-    $('ktMainHost').innerHTML =
+    if ($('ktMainHost')) $('ktMainHost').innerHTML =
       '<div class="card">' +
         '<div class="card-head"><h3 class="card-title">🧩 Xếp phòng</h3>' +
           '<button class="btn btn-success btn-sm" onclick="openKtSyncModal()">🚀 Đẩy Tra cứu</button></div>' +
@@ -2303,7 +2316,7 @@ async function runKtAssign(mode) {
   setBusy(true, 'Đang chạy xếp phòng thi...');
   try {
     var res = await ktCall('ktApiAssign', khois, mons, mode);
-    $('ktAssignLog').innerHTML =
+    if ($('ktAssignLog')) $('ktAssignLog').innerHTML =
       '<div class="alert alert-ok">' +
         '<div><strong>✅ Đã hoàn tất xếp phòng!</strong> ' + esc(Array.isArray(res) ? res.join(' | ') : (res && res.msg || 'Đã xếp xong.')) + '</div>' +
         '<div class="btn-row mt-2">' +
@@ -2335,7 +2348,7 @@ async function runKtAssignCombo(mode) {
         '<td>' + rm.soHsNhieuMon + ' HS</td>' +
         '<td>' + monBreakdown + '</td></tr>';
     }).join('');
-    $('ktAssignLog').innerHTML =
+    if ($('ktAssignLog')) $('ktAssignLog').innerHTML =
       '<div class="alert alert-ok">' +
         '<div><strong>✅ Đã xếp tổ hợp xong!</strong> ' + esc(res.msg) + '</div>' +
         '<div class="btn-row mt-2">' +
@@ -2359,7 +2372,7 @@ async function renderKtMultiCheck() {
       var ma = typeof m === 'string' ? m : m.ma;
       return '<label style="margin-right:12px;display:inline-block"><input type="checkbox" class="ktMcMon" value="' + esc(ma) + '" checked> ' + esc(ma) + '</label>';
     }).join('');
-    $('ktMainHost').innerHTML = '<div class="card">' +
+    if ($('ktMainHost')) $('ktMainHost').innerHTML = '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">🔎 Kiểm dò nhiều môn</h3>' +
         '<div class="btn-row">' +
           '<button class="btn btn-soft btn-sm" onclick="exportKtMultiCheckExcel()">⬇️ Xuất Excel</button>' +
@@ -2404,7 +2417,7 @@ function drawKtMultiCheck() {
     html += '<div class="alert alert-warn">⚠️ Có <strong>' + d.splitWarnings.length + ' học sinh</strong> bị xếp khác phòng giữa các môn đã chọn (xem cột Phòng khác bên dưới).</div>';
   }
   if (!rooms.length) {
-    host.innerHTML = html + '<div class="alert alert-info">Chưa có dữ liệu phòng thi phù hợp.</div>';
+    if (host) host.innerHTML = html + '<div class="alert alert-info">Chưa có dữ liệu phòng thi phù hợp.</div>';
     return;
   }
 
@@ -2444,7 +2457,7 @@ function drawKtMultiCheck() {
           '<td>' + (st.phongKhac ? '<span class="badge badge-amber">' + esc(st.phongKhac) + '</span>' : '—') + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
   });
-  host.innerHTML = html;
+  if (host) host.innerHTML = html;
 }
 
 function exportKtMultiCheckExcel() {
@@ -2486,11 +2499,11 @@ async function loadKtRoomView() {
     STATE.ktRoomData = rv;
     var rooms = rv.rooms || [];
     if (!rooms.length) {
-      $('ktRoomViewHost').innerHTML = '<div class="alert alert-info">Chưa có phòng nào được xếp cho Khối ' + esc(khoi) + ' · ' + esc(mon) + '.</div>';
+      if ($('ktRoomViewHost')) $('ktRoomViewHost').innerHTML = '<div class="alert alert-info">Chưa có phòng nào được xếp cho Khối ' + esc(khoi) + ' · ' + esc(mon) + '.</div>';
       return;
     }
     var roomOpts = rooms.map(function(rm) { return '<option value="' + esc(rm.ma) + '">' + esc(rm.ma) + '</option>'; }).join('');
-    $('ktRoomViewHost').innerHTML = '<div class="kt-room-grid">' +
+    if ($('ktRoomViewHost')) $('ktRoomViewHost').innerHTML = '<div class="kt-room-grid">' +
       rooms.map(function(rm) {
         var rItems = (rv.by && rv.by[rm.ma]) || rm.items || [];
         return '<div class="kt-room-card">' +
@@ -2534,7 +2547,7 @@ async function renderKtCheck() {
         }).join('') + '</tbody></table></div>';
     }
     html += '</div>';
-    $('ktMainHost').innerHTML = html;
+    if ($('ktMainHost')) $('ktMainHost').innerHTML = html;
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -2543,7 +2556,7 @@ async function renderKtExport() {
   try {
     var meta = STATE.ktAssignMeta || await ktCall('ktApiLayDuLieuBang');
     STATE.ktAssignMeta = meta;
-    $('ktMainHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">🖨️ Xuất in</h3>' +
+    if ($('ktMainHost')) $('ktMainHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">🖨️ Xuất in</h3>' +
       '<div class="form-grid">' +
         '<div class="field"><label>Khối</label><select id="ktExKhoi" class="select">' + (meta.khoi || meta.khois || []).map(function(k) { return '<option value="' + esc(k) + '">Khối ' + esc(k) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Môn</label><select id="ktExMon" class="select">' + (meta.mon || meta.mons || []).map(function(m) { var ma = typeof m === 'string' ? m : m.ma; return '<option value="' + esc(ma) + '">' + esc(ma) + '</option>'; }).join('') + '</select></div>' +
@@ -2561,7 +2574,7 @@ async function runKtExportMon() {
   setBusy(true, 'Đang xuất danh sách phòng...');
   try {
     var res = await ktCall('ktApiExportMon', $('ktExKhoi').value, $('ktExMon').value, { mau: $('ktExMau').value, dest: 'sheet' });
-    $('ktExportOut').innerHTML = '<div class="alert alert-ok">✅ Đã xuất xong! ' +
+    if ($('ktExportOut')) $('ktExportOut').innerHTML = '<div class="alert alert-ok">✅ Đã xuất xong! ' +
       (res.url ? '<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="' + esc(res.url) + '">Mở file vừa xuất</a>' : '') + '</div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
@@ -2570,7 +2583,7 @@ async function runKtExportDanhSach() {
   setBusy(true, 'Đang xuất danh sách tổng hợp...');
   try {
     var res = await ktCall('ktApiExportDanhSach', $('ktExKhoi').value, { dest: 'sheet' });
-    $('ktExportOut').innerHTML = '<div class="alert alert-ok">✅ Đã xuất xong! ' +
+    if ($('ktExportOut')) $('ktExportOut').innerHTML = '<div class="alert alert-ok">✅ Đã xuất xong! ' +
       (res.url ? '<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="' + esc(res.url) + '">Mở file vừa xuất</a>' : '') + '</div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
@@ -2579,7 +2592,7 @@ async function runKtExportDanhSach() {
 // 4.2 - 4.9 CÁC TAB QUẢN TRỊ CỔNG TRA CỨU, ĐIỂM & PHÚC KHẢO
 // ============================================================================
 function renderGvBatchTab() {
-  $('gvTabHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">📥 Nạp ảnh Drive</h3>' +
+  if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">📥 Nạp ảnh Drive</h3>' +
     '<div class="btn-row">' +
       '<button class="btn btn-outline btn-sm" onclick="gvDedupeFolders()">🧹 Dò trùng</button>' +
       '<button class="btn btn-soft btn-sm" onclick="gvSyncAllFolders()">🔄 Quét tất cả</button>' +
@@ -2649,7 +2662,7 @@ async function renderGvArchiveTab() {
           '<button class="btn btn-danger btn-sm" onclick="gvDeleteFolder(\'' + esc(f.id) + '\')">Xóa</button>' +
         '</div></td></tr>';
     }).join('');
-    $('gvTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">🗄️ Kho ảnh (' + list.length + ' thư mục)</h3>' +
+    if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">🗄️ Kho ảnh (' + list.length + ' thư mục)</h3>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th>Năm · Kỳ</th><th>Khối · Môn</th><th>Số ảnh</th><th>Hiển thị</th><th>Thao tác</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
@@ -2676,7 +2689,7 @@ async function renderGvKhoDeTab() {
   try {
     var res = await callServer('apiKhoDeAdminList', STATE.gvPin);
     var items = [].concat(res.tay || [], res.tuDongList || [], res.items || []);
-    $('gvTabHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">📚 Kho đề (' + items.length + ')</h3>' +
+    if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">📚 Kho đề (' + items.length + ')</h3>' +
       '<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ' + (res.tuDong ? 'checked' : '') + ' onchange="callServer(\'apiKhoDeSetAuto\',STATE.gvPin,this.checked).then(renderGvKhoDeTab)"> Tự gom</label></div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th>Năm · Kỳ</th><th>Khối · Môn</th><th>Nguồn</th><th>Liên kết</th><th>Thao tác</th></tr></thead><tbody>' +
       items.map(function(it) {
@@ -2692,7 +2705,7 @@ async function renderGvAppealsTab() {
   setBusy(true, 'Đang tải danh sách phúc khảo...');
   try {
     var list = await callServer('apiGetAppeals', STATE.gvPin);
-    $('gvTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">✍️ Phúc khảo (' + list.length + ')</h3>' +
+    if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">✍️ Phúc khảo (' + list.length + ')</h3>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th>Thời gian</th><th>SBD · Họ tên · Lớp</th><th>Môn</th><th>Nội dung</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>' +
       list.map(function(a) {
         return '<tr><td>' + esc(a.thoiGian) + '</td><td><strong class="mono">' + esc(a.sbd) + '</strong> · ' + esc(a.hoTen) + ' (' + esc(a.lop) + ')</td>' +
@@ -2759,10 +2772,10 @@ function openXuLyPkModal(id, sbd, mon, namHoc, kyThi, isAdmin) {
     var box = $('pkPaperPreview');
     if (!box) return;
     if (!pages.length) {
-      box.innerHTML = '<div class="alert alert-warn">Chưa có ảnh bài thi cho SBD ' + esc(sbd) + ' (' + esc(mon) + ').</div>';
+      if (box) box.innerHTML = '<div class="alert alert-warn">Chưa có ảnh bài thi cho SBD ' + esc(sbd) + ' (' + esc(mon) + ').</div>';
       return;
     }
-    box.innerHTML = '<div style="font-weight:700;color:var(--blue-900);margin-bottom:6px">🖼️ Ảnh bài thi (' + pages.length + ' trang — bấm vào ảnh để phóng to &amp; xoay):</div>' +
+    if (box) box.innerHTML = '<div style="font-weight:700;color:var(--blue-900);margin-bottom:6px">🖼️ Ảnh bài thi (' + pages.length + ' trang — bấm vào ảnh để phóng to &amp; xoay):</div>' +
       '<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">' +
       pages.map(function(pg, idx) {
         return '<div style="flex:0 0 150px;border:1px solid var(--slate-200);border-radius:8px;overflow:hidden;cursor:zoom-in;background:#fff" onclick="openLightbox(STATE.pkModalPapers,' + idx + ')">' +
@@ -2810,7 +2823,7 @@ async function renderGvDapanToTab() {
   setBusy(true, 'Đang tải...');
   try {
     var list = await callServer('apiAdminListDapanTo', STATE.gvPin, {});
-    $('gvTabHost').innerHTML = '<div class="card">' +
+    if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">📥 Đề &amp; Đáp án các Tổ (' + list.length + ')</h3>' +
         '<button class="btn btn-primary btn-sm" onclick="openAdminPostDapan()">➕ Đăng đề / đáp án</button></div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th>Tổ</th><th>Kỳ · Môn</th><th>Trạng thái</th><th>Tài liệu</th><th>Duyệt</th></tr></thead><tbody>' +
@@ -2901,7 +2914,7 @@ async function gvApproveDapan(id, st) {
 function renderGvDiemTab() {
   var defNam = STATE.cfg.NAM_HOC_MAC_DINH || STATE.lists.namHoc[0] || '';
   var defKy = STATE.cfg.KY_THI_MAC_DINH || STATE.lists.kyThi[0] || '';
-  $('gvTabHost').innerHTML =
+  if ($('gvTabHost')) $('gvTabHost').innerHTML =
     '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">📊 Điểm thi</h3>' +
         '<div class="btn-row"><button class="btn btn-success btn-sm" onclick="openKtSyncModal()">🚀 Đồng bộ HS</button><button class="btn btn-danger btn-sm" onclick="openClearDataModal()">🗑️ Xóa dữ liệu</button></div></div>' +
@@ -2935,7 +2948,7 @@ async function gvLoadDiemStatus() {
     var rows = (st.mons || st.subjects || []).map(function(s) {
       return '<tr><td><strong>' + esc(s.mon) + '</strong></td><td>' + esc(s.tong || s.enrolled || 0) + '</td><td>' + esc((s.TN && s.TN.diem) || 0) + '</td><td>' + esc((s.TL && s.TL.diem) || 0) + '</td></tr>';
     }).join('');
-    $('dmBodyHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>Môn thi</th><th>Đăng ký</th><th>Đã có TN</th><th>Đã có TL</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    if ($('dmBodyHost')) $('dmBodyHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>Môn thi</th><th>Đăng ký</th><th>Đã có TN</th><th>Đã có TL</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -2966,7 +2979,7 @@ async function gvCheckMissingPapers() {
       var miss = x.thieu != null ? (Array.isArray(x.thieu) ? x.thieu.length : x.thieu) : (x.missing || 0);
       return '<tr><td><strong>' + esc(x.mon) + (x.khoi ? ' (K' + esc(x.khoi) + ')' : '') + '</strong></td><td>' + esc(x.dangKy || x.expected || 0) + '</td><td>' + esc(x.coAnh || x.found || 0) + '</td><td><span class="badge ' + (miss > 0 ? 'badge-red' : 'badge-green') + '">' + esc(miss) + '</span></td></tr>';
     }).join('');
-    $('dmBodyHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>Môn</th><th>Cần có</th><th>Đã có ảnh</th><th>Thiếu</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    if ($('dmBodyHost')) $('dmBodyHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>Môn</th><th>Cần có</th><th>Đã có ảnh</th><th>Thiếu</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -2984,7 +2997,7 @@ async function uploadSingleSubjectScore(isAdmin) {
       isAdmin ? STATE.gvPin : '', isAdmin ? '' : STATE.toAuth.username, isAdmin ? '' : STATE.toAuth.password,
       nam, ky, $('tdMon').value, $('tdLoai').value, raw, file.name
     );
-    $('tdUploadOut').innerHTML = '<div class="alert alert-ok">✅ Đã nạp thành công! Cập nhật: ' + esc(res.updated || res.okCount || 0) + ' dòng.</div>';
+    if ($('tdUploadOut')) $('tdUploadOut').innerHTML = '<div class="alert alert-ok">✅ Đã nạp thành công! Cập nhật: ' + esc(res.updated || res.okCount || 0) + ' dòng.</div>';
     toast('Đã nạp điểm xong!', 'ok');
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
@@ -2993,7 +3006,7 @@ async function renderGvToAccountsTab() {
   setBusy(true, 'Đang tải danh sách tài khoản Tổ...');
   try {
     var list = await callServer('apiAdminListToAccounts', STATE.gvPin);
-    $('gvTabHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">🏫 Tổ bộ môn (' + list.length + ')</h3>' +
+    if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card"><div class="card-head"><h3 class="card-title">🏫 Tổ bộ môn (' + list.length + ')</h3>' +
       '<button class="btn btn-primary btn-sm" onclick="openToAccModal()">➕ Thêm tài khoản</button></div>' +
       '<div class="table-wrap"><table class="tbl"><thead><tr><th>Tài khoản</th><th>Tên Tổ</th><th>Môn phụ trách</th><th>Trạng thái</th><th>Xóa</th></tr></thead><tbody>' +
       list.map(function(a) {
@@ -3043,7 +3056,7 @@ function previewLogoInput() {
   var el = $('stLogoPrev');
   if (!el) return;
   var u = normalizeLogoUrl_($('stLogo').value);
-  el.innerHTML = u
+  if (el) el.innerHTML = u
     ? '<img src="' + esc(u) + '" style="width:38px;height:38px;object-fit:contain">'
     : '<span style="font-size:20px">🎓</span>';
 }
@@ -3116,10 +3129,10 @@ function applyWebConfig(c) {
   if (c.EMAIL_HO_TRO) fParts.push('✉️ ' + esc(c.EMAIL_HO_TRO));
   var fRight = c.CHAN_TRANG ? esc(c.CHAN_TRANG) : '';
   if (fParts.length || fRight) {
-    $('appFooterInner').innerHTML = '<div>' + fParts.join(' &nbsp;·&nbsp; ') + '</div><div>' + fRight + '</div>';
+    if ($('appFooterInner')) $('appFooterInner').innerHTML = '<div>' + fParts.join(' &nbsp;·&nbsp; ') + '</div><div>' + fRight + '</div>';
     $('appFooter').hidden = false;
   } else {
-    $('appFooterInner').innerHTML = '';
+    if ($('appFooterInner')) $('appFooterInner').innerHTML = '';
   }
 }
 
@@ -3130,7 +3143,7 @@ async function renderGvSettingsTab() {
   var chkAnh = String(c.CHO_PHEP_XEM_ANH == null ? '1' : c.CHO_PHEP_XEM_ANH) !== '0';
   var curColor = /^#[0-9a-fA-F]{6}$/.test(c.MAU_CHU_DAO || '') ? c.MAU_CHU_DAO : '#0d47a1';
 
-  $('gvTabHost').innerHTML =
+  if ($('gvTabHost')) $('gvTabHost').innerHTML =
     '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">🌐 Giao diện Web</h3>' +
         '<div class="btn-row"><button class="btn btn-soft btn-sm" onclick="runSetupDatabase()">🗄️ Khởi tạo DB</button><button class="btn btn-danger btn-sm" onclick="openClearDataModal()">🗑️ Xóa dữ liệu</button></div></div>' +
@@ -3236,7 +3249,7 @@ async function loadCustomSettingsTable() {
   try {
     var res = await callServer('apiAdminGetAllSettings', STATE.gvPin);
     var rows = res.rows || [];
-    $('customCfgHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>Mã cấu hình</th><th>Giá trị</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>' +
+    if ($('customCfgHost')) $('customCfgHost').innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr><th>Mã cấu hình</th><th>Giá trị</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>' +
       rows.map(function(r) {
         return '<tr><td class="mono"><strong>' + esc(r.key) + '</strong></td><td>' + esc(r.value) + '</td><td class="muted">' + esc(r.note) + '</td>' +
           '<td><div class="btn-row">' +
