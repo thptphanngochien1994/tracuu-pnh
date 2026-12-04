@@ -3432,19 +3432,190 @@ function renderGvDiemTab() {
       '</div>' +
       '<div id="dmBodyHost" class="mt-3"></div>' +
     '</div>' +
-    '<div class="card"><h3 class="card-title mb-2">⬆️ Nhập điểm Excel</h3>' +
-      '<div class="form-grid">' +
-        '<div class="field"><label>Môn thi</label><select id="tdMon" class="select">' + STATE.lists.mon.map(function(x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>Loại điểm</label><select id="tdLoai" class="select"><option value="TN">Trắc nghiệm (TN)</option><option value="TL">Tự luận (TL)</option></select></div>' +
-        '<div class="field"><label>File Excel (.xlsx)</label><input id="tdFile" type="file" accept=".xlsx,.xls,.csv" class="input"></div>' +
+    '<div class="card">' +
+      '<div class="card-head"><h3 class="card-title">⬆️ Nhập điểm Excel</h3>' +
+        '<div class="btn-row">' +
+          '<button class="btn btn-primary btn-sm" id="dmModeMultiBtn" onclick="switchDiemUploadMode(\'multi\')">📚 Nhập nhiều môn cùng lúc</button>' +
+          '<button class="btn btn-outline btn-sm" id="dmModeSingleBtn" onclick="switchDiemUploadMode(\'single\')">📄 Nhập 1 môn</button>' +
+        '</div></div>' +
+      '<div id="dmUploadMultiBox">' +
+        '<div class="form-grid">' +
+          '<div class="field field-span-2"><label>Chọn file Excel điểm nhiều môn (.xlsx / .xls)</label><input id="tdMultiFile" type="file" accept=".xlsx,.xls,.csv" class="input"></div>' +
+        '</div>' +
+        '<div class="muted mt-2">Đặt tên cột điểm theo dạng <strong>Toán - TN</strong>, <strong>Toán - TL</strong>, <strong>Ngữ văn - Tổng</strong> (hoặc bấm <strong>Tải mẫu nhiều môn</strong> bên dưới).</div>' +
+        '<div class="btn-row mt-2">' +
+          '<button class="btn btn-soft" onclick="uploadMultiSubjectScore(false)">🔎 Kiểm tra trước</button>' +
+          '<button class="btn btn-primary" onclick="uploadMultiSubjectScore(true)">⬆️ Nạp điểm nhiều môn</button>' +
+          '<button class="btn btn-outline" onclick="downloadMultiScoreTemplate()">⬇️ Tải mẫu nhiều môn</button>' +
+        '</div>' +
+        '<div id="tdMultiOut" class="mt-3"></div>' +
       '</div>' +
-      '<div class="btn-row mt-2"><button class="btn btn-primary" onclick="uploadSingleSubjectScore(true)">⬆️ Nạp điểm</button><button class="btn btn-soft" onclick="downloadScoreTemplate()">⬇️ Tải file mẫu</button></div>' +
-      '<div id="tdUploadOut" class="mt-2"></div>' +
+      '<div id="dmUploadSingleBox" hidden>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label>Môn thi</label><select id="tdMon" class="select">' + STATE.lists.mon.map(function(x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label>Loại điểm</label><select id="tdLoai" class="select"><option value="TN">Trắc nghiệm (TN)</option><option value="TL">Tự luận (TL)</option></select></div>' +
+          '<div class="field"><label>File Excel (.xlsx)</label><input id="tdFile" type="file" accept=".xlsx,.xls,.csv" class="input"></div>' +
+        '</div>' +
+        '<div class="btn-row mt-2"><button class="btn btn-primary" onclick="uploadSingleSubjectScore(true)">⬆️ Nạp điểm</button><button class="btn btn-soft" onclick="downloadScoreTemplate()">⬇️ Tải file mẫu 1 môn</button></div>' +
+        '<div id="tdUploadOut" class="mt-2"></div>' +
+      '</div>' +
     '</div>';
 }
 
+function switchDiemUploadMode(mode) {
+  var isMulti = (mode === 'multi');
+  if ($('dmUploadMultiBox')) $('dmUploadMultiBox').hidden = !isMulti;
+  if ($('dmUploadSingleBox')) $('dmUploadSingleBox').hidden = isMulti;
+  if ($('dmModeMultiBtn')) $('dmModeMultiBtn').className = 'btn btn-sm ' + (isMulti ? 'btn-primary' : 'btn-outline');
+  if ($('dmModeSingleBtn')) $('dmModeSingleBtn').className = 'btn btn-sm ' + (!isMulti ? 'btn-primary' : 'btn-outline');
+}
+
+function downloadMultiScoreTemplate() {
+  var wb = XLSX.utils.book_new();
+  var subs = (STATE.subjects && STATE.subjects.length)
+    ? STATE.subjects
+    : (STATE.lists.mon || []).map(function(m) { return { ten: m, tongOnly: /ngữ văn|gdđp/i.test(m) }; });
+  var hdr = ['STT', 'SBD', 'Họ và tên', 'Lớp'];
+  subs.forEach(function(s) {
+    if (s.tongOnly) {
+      hdr.push(s.ten + ' - Tổng');
+    } else {
+      hdr.push(s.ten + ' - TN');
+      hdr.push(s.ten + ' - TL');
+    }
+  });
+  var ex1 = [1, '121001', 'Nguyễn Văn An', '12A1'];
+  var ex2 = [2, '121002', 'Trần Thị Bình', '12A1'];
+  subs.forEach(function(s) {
+    if (s.tongOnly) { ex1.push(8.25); ex2.push(7.5); }
+    else { ex1.push(6.5, 2.0); ex2.push(5.75, 2.5); }
+  });
+  var ws = XLSX.utils.aoa_to_sheet([hdr, ex1, ex2]);
+  ws['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 24 }, { wch: 9 }].concat(hdr.slice(4).map(function() { return { wch: 14 }; }));
+  XLSX.utils.book_append_sheet(wb, ws, 'Diem_Nhieu_Mon');
+  XLSX.writeFile(wb, 'Mau_Nhap_Diem_Nhieu_Mon.xlsx');
+  toast('Đã tải file mẫu nhập điểm nhiều môn!', 'ok');
+}
+
+function normVnKeyClient_(s) {
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function parseScoreHeaderCol_(headerText) {
+  var raw = String(headerText || '').trim();
+  if (!raw) return null;
+  var loai = '';
+  var monPart = raw;
+  var m = raw.match(/^(.*?)[\s\-–—|(_]+(tn|tl|tong|tổng|trac nghiem|trắc nghiệm|tu luan|tự luận)\)?$/i);
+  if (m) {
+    monPart = m[1].replace(/[\s\-–—|(_]+$/g, '').trim();
+    var tag = normVnKeyClient_(m[2]);
+    if (tag === 'tn' || tag === 'trac nghiem') loai = 'TN';
+    else if (tag === 'tl' || tag === 'tu luan') loai = 'TL';
+    else if (tag === 'tong') loai = 'TONG';
+  }
+  var subs = (STATE.subjects && STATE.subjects.length)
+    ? STATE.subjects
+    : (STATE.lists.mon || []).map(function(x) { return { ten: x, tongOnly: /ngữ văn|gdđp/i.test(x), tenKhac: [] }; });
+  var kMon = normVnKeyClient_(monPart);
+  var found = null;
+  subs.forEach(function(s) {
+    if (found) return;
+    var keys = [normVnKeyClient_(s.ten)].concat((s.tenKhac || []).map(normVnKeyClient_));
+    if (keys.indexOf(kMon) >= 0) found = s;
+  });
+  if (!found) return null;
+  if (!loai) {
+    if (found.tongOnly) loai = 'TONG';
+    else return null;
+  }
+  return { mon: found.ten, loai: loai };
+}
+
+function parseMultiScoreExcel_(raw) {
+  var hi = -1;
+  for (var i = 0; i < Math.min(raw.length, 20); i++) {
+    var row = raw[i] || [];
+    if (row.some(function(c) { return normVnKeyClient_(c) === 'sbd' || normVnKeyClient_(c) === 'so bao danh'; })) {
+      hi = i; break;
+    }
+  }
+  if (hi < 0) throw new Error('Không tìm thấy cột SBD trong file Excel.');
+  var hdr = (raw[hi] || []).map(function(c) { return String(c == null ? '' : c).trim(); });
+  var iSbd = -1, iTen = -1, iLop = -1, iDob = -1;
+  var cols = [], colIdxs = [];
+  hdr.forEach(function(h, idx) {
+    var k = normVnKeyClient_(h);
+    if (k === 'sbd' || k === 'so bao danh') { iSbd = idx; return; }
+    if (k === 'ho va ten' || k === 'ho ten') { iTen = idx; return; }
+    if (k === 'lop') { iLop = idx; return; }
+    if (k === 'ngay sinh') { iDob = idx; return; }
+    if (k === 'stt' || k === 'gioi tinh' || k === 'ghi chu' || k === 'khoi') return;
+    var parsed = parseScoreHeaderCol_(h);
+    if (parsed) { cols.push(parsed); colIdxs.push(idx); }
+  });
+  if (!cols.length) {
+    throw new Error('Không nhận diện được cột điểm nào. Hãy đặt tên cột dạng "Toán - TN", "Toán - TL", "Ngữ văn - Tổng" hoặc dùng file mẫu.');
+  }
+  var rows = [];
+  for (var r = hi + 1; r < raw.length; r++) {
+    var arr = raw[r] || [];
+    var sbd = String(arr[iSbd] == null ? '' : arr[iSbd]).trim();
+    if (!sbd) continue;
+    var vals = colIdxs.map(function(ci) { return arr[ci] == null ? '' : String(arr[ci]).trim(); });
+    rows.push({
+      n: r + 1,
+      sbd: sbd,
+      hoTen: iTen >= 0 ? String(arr[iTen] == null ? '' : arr[iTen]).trim() : '',
+      ngaySinh: iDob >= 0 ? String(arr[iDob] == null ? '' : arr[iDob]).trim() : '',
+      lop: iLop >= 0 ? String(arr[iLop] == null ? '' : arr[iLop]).trim() : '',
+      d: vals
+    });
+  }
+  if (!rows.length) throw new Error('File không có dòng học sinh nào có SBD.');
+  return { cols: cols, rows: rows };
+}
+
+async function uploadMultiSubjectScore(commit) {
+  var file = $('tdMultiFile') && $('tdMultiFile').files[0];
+  if (!file) { toast('Chọn file Excel điểm nhiều môn trước.', 'warn'); return; }
+  setBusy(true);
+  try {
+    var buf = await file.arrayBuffer();
+    var wb = XLSX.read(buf, { type: 'array' });
+    var raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    var parsed = parseMultiScoreExcel_(raw);
+    var nam = $('dmNam').value;
+    var ky = $('dmKy').value;
+    var res = await callServer('apiDiemUploadNhieuMon', STATE.gvPin, nam, ky, parsed.cols, parsed.rows, file.name, !!commit);
+    var t = res.tong || {};
+    var colRows = (res.cot || []).map(function(c) {
+      var cnt = c.counts || {};
+      var st = c.chan ? ('<span class="badge badge-red">' + esc(c.chan) + '</span>')
+        : (c.trong ? '<span class="badge badge-slate">Cột trống</span>'
+        : ('<span class="badge badge-green">' + esc(cnt.diem || 0) + ' điểm</span>' +
+           (cnt.vang ? ' <span class="badge badge-amber">' + esc(cnt.vang) + ' vắng</span>' : '') +
+           (cnt.loi ? ' <span class="badge badge-red">' + esc(cnt.loi) + ' lỗi</span>' : '') +
+           (c.ghiDe ? ' <span class="badge badge-blue">ghi đè ' + esc(c.ghiDe) + '</span>' : '')));
+      return '<tr><td><strong>' + esc(c.mon) + '</strong></td><td><span class="badge badge-slate">' + esc(c.loai) + '</span></td><td>' + st + '</td></tr>';
+    }).join('');
+    var banner = commit
+      ? '<div class="alert alert-ok">✅ Đã lưu điểm <strong>' + esc(t.cotCoDiem || 0) + ' cột môn</strong> (' + esc(t.diem || 0) + ' điểm hợp lệ, ' + esc(t.vang || 0) + ' vắng, ' + esc(t.saiSbd || 0) + ' sai SBD) cho <strong>' + esc(res.hsKhop || 0) + ' HS</strong>!</div>'
+      : '<div class="alert alert-info">🔎 <strong>Xem trước (chưa lưu):</strong> nhận diện <strong>' + esc(t.cotCoDiem || 0) + '/' + esc(t.cot || 0) + ' cột có điểm</strong> · khớp <strong>' + esc(res.hsKhop || 0) + '/' + esc(res.soDong || 0) + ' HS</strong> · ' + esc(t.diem || 0) + ' điểm, ' + esc(t.vang || 0) + ' vắng, ' + esc(t.loi || 0) + ' lỗi, ' + esc(res.saiSbdTotal || 0) + ' sai SBD.' +
+        ' <button class="btn btn-success btn-sm" style="margin-left:8px" onclick="uploadMultiSubjectScore(true)">💾 Xác nhận lưu tất cả</button></div>';
+    if ($('tdMultiOut')) {
+      $('tdMultiOut').innerHTML = banner +
+        '<div class="table-wrap"><table class="tbl"><thead><tr><th>Môn thi</th><th>Loại</th><th>Kết quả</th></tr></thead><tbody>' + colRows + '</tbody></table></div>';
+    }
+    if (commit) {
+      toast('Đã nạp điểm ' + (t.cotCoDiem || 0) + ' cột môn thành công!', 'ok');
+      gvLoadDiemStatus();
+    }
+  } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+}
+
 async function gvLoadDiemStatus() {
-  setBusy(true, 'Đang tổng hợp tiến độ điểm...');
+  setBusy(true);
   try {
     var st = await callServer('apiDiemStatus', STATE.gvPin, '', '', $('dmNam').value, $('dmKy').value);
     var rows = (st.mons || st.subjects || []).map(function(s) {
@@ -3455,7 +3626,7 @@ async function gvLoadDiemStatus() {
 }
 
 async function gvExportSmas() {
-  setBusy(true, 'Đang xuất dữ liệu SMAS...');
+  setBusy(true);
   try {
     var res = await callServer('apiDiemExport', STATE.gvPin, $('dmNam').value, $('dmKy').value, $('dmKhoi').value, []);
     var wb = XLSX.utils.book_new();
@@ -3463,6 +3634,8 @@ async function gvExportSmas() {
     var body = (res.students || []).map(function(st, idx) {
       return [idx + 1, st.sbd || '', st.hoTen || '', st.lop || ''].concat((res.mons || []).map(function(m) {
         var key = m.ten || m.mon || m;
+        var cell = st.cells && st.cells[key];
+        if (cell && cell.tong != null && cell.tong !== '') return cell.tong;
         return (st.scores && st.scores[key] != null) ? st.scores[key] : '';
       }));
     });
@@ -3474,7 +3647,7 @@ async function gvExportSmas() {
 }
 
 async function gvCheckMissingPapers() {
-  setBusy(true, 'Đang dò thiếu ảnh bài thi...');
+  setBusy(true);
   try {
     var r = await callServer('apiAdminDoAnhBai', STATE.gvPin, $('dmNam').value, $('dmKy').value);
     var rows = (r.mons || r.summary || []).map(function(x) {
@@ -3488,18 +3661,44 @@ async function gvCheckMissingPapers() {
 async function uploadSingleSubjectScore(isAdmin) {
   var file = $('tdFile').files[0];
   if (!file) { toast('Chọn file Excel điểm trước.', 'warn'); return; }
-  setBusy(true, 'Đang đọc file và nạp điểm...');
+  setBusy(true);
   try {
     var buf = await file.arrayBuffer();
     var wb = XLSX.read(buf, { type: 'array' });
     var raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    var hi = -1;
+    for (var i = 0; i < Math.min(raw.length, 20); i++) {
+      if ((raw[i] || []).some(function(c) { return normVnKeyClient_(c) === 'sbd' || normVnKeyClient_(c) === 'so bao danh'; })) { hi = i; break; }
+    }
+    if (hi < 0) throw new Error('Không tìm thấy cột SBD trong file Excel.');
+    var hdr = (raw[hi] || []).map(function(c) { return normVnKeyClient_(c); });
+    var iSbd = hdr.findIndex(function(k) { return k === 'sbd' || k === 'so bao danh'; });
+    var iTen = hdr.findIndex(function(k) { return k === 'ho va ten' || k === 'ho ten'; });
+    var iLop = hdr.findIndex(function(k) { return k === 'lop'; });
+    var iDob = hdr.findIndex(function(k) { return k === 'ngay sinh'; });
+    var iDiem = hdr.findIndex(function(k) { return k.indexOf('diem') >= 0 || k === 'tn' || k === 'tl' || k === 'tong'; });
+    if (iDiem < 0) iDiem = hdr.length - 1;
+    var rows = [];
+    for (var r = hi + 1; r < raw.length; r++) {
+      var arr = raw[r] || [];
+      var sbd = String(arr[iSbd] == null ? '' : arr[iSbd]).trim();
+      if (!sbd) continue;
+      rows.push({
+        n: r + 1, sbd: sbd,
+        hoTen: iTen >= 0 ? String(arr[iTen] == null ? '' : arr[iTen]).trim() : '',
+        ngaySinh: iDob >= 0 ? String(arr[iDob] == null ? '' : arr[iDob]).trim() : '',
+        lop: iLop >= 0 ? String(arr[iLop] == null ? '' : arr[iLop]).trim() : '',
+        diemRaw: arr[iDiem] == null ? '' : String(arr[iDiem]).trim()
+      });
+    }
     var nam = isAdmin ? $('dmNam').value : $('tdNam').value;
     var ky = isAdmin ? $('dmKy').value : $('tdKy').value;
     var res = await callServer('apiDiemUpload',
       isAdmin ? STATE.gvPin : '', isAdmin ? '' : STATE.toAuth.username, isAdmin ? '' : STATE.toAuth.password,
-      nam, ky, $('tdMon').value, $('tdLoai').value, raw, file.name
+      nam, ky, $('tdMon').value, $('tdLoai').value, rows, file.name
     );
-    if ($('tdUploadOut')) $('tdUploadOut').innerHTML = '<div class="alert alert-ok">✅ Đã nạp thành công! Cập nhật: ' + esc(res.updated || res.okCount || 0) + ' dòng.</div>';
+    var cnt = res.counts || {};
+    if ($('tdUploadOut')) $('tdUploadOut').innerHTML = '<div class="alert alert-ok">✅ Đã nạp thành công! Điểm: <strong>' + esc(cnt.diem || 0) + '</strong> · Vắng: ' + esc(cnt.vang || 0) + ' · Lỗi: ' + esc(cnt.loi || 0) + ' · Sai SBD: ' + esc(cnt.saiSbd || 0) + '.</div>';
     toast('Đã nạp điểm xong!', 'ok');
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
