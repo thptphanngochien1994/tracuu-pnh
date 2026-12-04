@@ -1838,29 +1838,11 @@ function renderToDiemTab() {
 }
 
 async function renderToAppealsTab() {
-  setBusy(true, 'Đang tải đơn phúc khảo của Tổ...');
+  setBusy(true);
   try {
     var list = await callServer('apiToListAppeals', STATE.toAuth.username, STATE.toAuth.password);
-    var html = '<div class="card"><h3 class="card-title mb-3">✍️ Đơn phúc khảo thuộc Tổ (' + list.length + ')</h3>';
-    if (!list.length) html += '<div class="alert alert-info">Không có đơn phúc khảo nào.</div>';
-    else {
-      STATE.appealsCache = list;
-      html += '<div class="table-wrap"><table class="tbl"><thead><tr><th>SBD · Họ tên</th><th>Lớp · Môn</th><th>Nội dung</th><th>Trạng thái · Điểm mới</th><th>Thao tác</th></tr></thead><tbody>' +
-        list.map(function(a) {
-          var bCls = a.trangThai === 'Đã có kết quả' ? 'badge-green' : (a.trangThai === 'Từ chối' ? 'badge-red' : 'badge-amber');
-          var kq = (a.diemSauPK ? ('<div><strong>Sau PK: ' + esc(a.diemSauPK) + '</strong></div>') : '') + (a.phanHoiGV ? ('<div class="muted">' + esc(a.phanHoiGV) + '</div>') : '');
-          return '<tr><td><strong class="mono">' + esc(a.sbd) + '</strong><br>' + esc(a.hoTen) + '</td>' +
-            '<td>' + esc(a.lop) + ' · <strong>' + esc(a.monThi) + '</strong></td>' +
-            '<td>' + esc(a.noiDung) + '</td>' +
-            '<td><span class="badge ' + bCls + '">' + esc(a.trangThai) + '</span>' + kq + '</td>' +
-            '<td><div class="btn-row">' +
-              '<button class="btn btn-soft btn-sm" onclick="viewAppealPapers(\'' + esc(a.sbd) + '\',\'' + esc(a.monThi) + '\',\'' + esc(a.namHoc) + '\',\'' + esc(a.kyThi) + '\',false)">🖼️ Ảnh</button>' +
-              '<button class="btn btn-primary btn-sm" onclick="openXuLyPkModal(\'' + esc(a.id) + '\',\'' + esc(a.sbd) + '\',\'' + esc(a.monThi) + '\',\'' + esc(a.namHoc) + '\',\'' + esc(a.kyThi) + '\',false)">Xử lý</button>' +
-            '</div></td></tr>';
-        }).join('') + '</tbody></table></div>';
-    }
-    html += '</div>';
-    if ($('toTabHost')) $('toTabHost').innerHTML = html;
+    STATE.appealsCache = list || [];
+    renderAppealsWorkspace_('toTabHost', false);
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -3180,25 +3162,220 @@ async function renderGvKhoDeTab() {
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
+STATE.pkFilter = { nam: 'ALL', ky: 'ALL', khoi: 'ALL', mon: 'ALL', status: 'ALL' };
+STATE.pkSelected = {};
+
+function appealKhoiOf_(a) {
+  if (a.khoi) return String(a.khoi).replace(/^Khối\s*/i, '').trim();
+  var m = String(a.lop || a.sbd || '').match(/^(10|11|12)/);
+  return m ? m[1] : '';
+}
+
 async function renderGvAppealsTab() {
-  setBusy(true, 'Đang tải danh sách phúc khảo...');
+  setBusy(true);
   try {
     var list = await callServer('apiGetAppeals', STATE.gvPin);
-    STATE.appealsCache = list;
-    if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card"><h3 class="card-title mb-3">✍️ Phúc khảo (' + list.length + ')</h3>' +
-      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Thời gian</th><th>SBD · Họ tên · Lớp</th><th>Môn</th><th>Nội dung</th><th>Trạng thái · Kết quả</th><th>Thao tác</th></tr></thead><tbody>' +
-      list.map(function(a) {
-        var bCls = a.trangThai === 'Đã có kết quả' ? 'badge-green' : (a.trangThai === 'Từ chối' ? 'badge-red' : 'badge-amber');
-        var kq = (a.diemSauPK ? ('<div><strong>Sau PK: ' + esc(a.diemSauPK) + '</strong></div>') : '') + (a.phanHoiGV ? ('<div class="muted">' + esc(a.phanHoiGV) + '</div>') : '');
-        return '<tr><td>' + esc(a.thoiGian) + '</td><td><strong class="mono">' + esc(a.sbd) + '</strong> · ' + esc(a.hoTen) + ' (' + esc(a.lop) + ')</td>' +
-          '<td><strong>' + esc(a.monThi) + '</strong></td><td>' + esc(a.noiDung) + '</td>' +
-          '<td><span class="badge ' + bCls + '">' + esc(a.trangThai) + '</span>' + kq + '</td>' +
-          '<td><div class="btn-row">' +
-            '<button class="btn btn-soft btn-sm" onclick="viewAppealPapers(\'' + esc(a.sbd) + '\',\'' + esc(a.monThi) + '\',\'' + esc(a.namHoc) + '\',\'' + esc(a.kyThi) + '\',true)">🖼️ Ảnh</button>' +
-            '<button class="btn btn-primary btn-sm" onclick="openXuLyPkModal(\'' + esc(a.id) + '\',\'' + esc(a.sbd) + '\',\'' + esc(a.monThi) + '\',\'' + esc(a.namHoc) + '\',\'' + esc(a.kyThi) + '\',true)">Xử lý</button>' +
-            '<button class="btn btn-danger btn-sm" onclick="gvDeleteAppeal(\'' + esc(a.id) + '\')">Xóa</button>' +
-          '</div></td></tr>';
-      }).join('') + '</tbody></table></div></div>';
+    STATE.appealsCache = list || [];
+    renderAppealsWorkspace_('gvTabHost', true);
+  } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+}
+
+function renderAppealsWorkspace_(hostId, isAdmin) {
+  var list = STATE.appealsCache || [];
+  var f = STATE.pkFilter || { nam: 'ALL', ky: 'ALL', khoi: 'ALL', mon: 'ALL', status: 'ALL' };
+
+  var uniq = function(arr) {
+    var s = {}, o = [];
+    arr.forEach(function(x) { var v = String(x || '').trim(); if (v && !s[v]) { s[v] = true; o.push(v); } });
+    return o;
+  };
+  var namOpts = uniq((STATE.lists.namHoc || []).concat(list.map(function(a) { return a.namHoc; })));
+  var kyOpts = uniq((STATE.lists.kyThi || []).concat(list.map(function(a) { return a.kyThi; })));
+  var khoiOpts = uniq((STATE.lists.khoi || ['10', '11', '12']).concat(list.map(appealKhoiOf_)));
+  var monOpts = uniq((STATE.lists.mon || []).concat(list.map(function(a) { return a.monThi; })));
+
+  var host = $(hostId);
+  if (!host) return;
+  host.innerHTML =
+    '<div class="card">' +
+      '<div class="card-head">' +
+        '<h3 class="card-title">✍️ ' + (isAdmin ? 'Phúc khảo' : 'Đơn phúc khảo thuộc Tổ') + ' (<span id="pkFilteredCount">' + list.length + '</span>/' + list.length + ')</h3>' +
+        '<div id="pkGroupPills" class="btn-row"></div>' +
+      '</div>' +
+      '<div class="form-grid mb-3">' +
+        '<div class="field"><label>Năm học</label><select id="pkF_Nam" class="select" onchange="onPkFilterChange(\'' + hostId + '\',' + isAdmin + ')">' +
+          '<option value="ALL">Tất cả năm học</option>' +
+          namOpts.map(function(x) { return '<option value="' + esc(x) + '"' + (f.nam === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Kỳ thi</label><select id="pkF_Ky" class="select" onchange="onPkFilterChange(\'' + hostId + '\',' + isAdmin + ')">' +
+          '<option value="ALL">Tất cả kỳ thi</option>' +
+          kyOpts.map(function(x) { return '<option value="' + esc(x) + '"' + (f.ky === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Khối</label><select id="pkF_Khoi" class="select" onchange="onPkFilterChange(\'' + hostId + '\',' + isAdmin + ')">' +
+          '<option value="ALL">Tất cả khối</option>' +
+          khoiOpts.map(function(x) { return '<option value="' + esc(x) + '"' + (f.khoi === x ? ' selected' : '') + '>Khối ' + esc(x) + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Môn thi</label><select id="pkF_Mon" class="select" onchange="onPkFilterChange(\'' + hostId + '\',' + isAdmin + ')">' +
+          '<option value="ALL">Tất cả môn</option>' +
+          monOpts.map(function(x) { return '<option value="' + esc(x) + '"' + (f.mon === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Nhóm trạng thái</label><select id="pkF_Status" class="select" onchange="onPkFilterChange(\'' + hostId + '\',' + isAdmin + ')">' +
+          '<option value="ALL"' + (f.status === 'ALL' ? ' selected' : '') + '>Tất cả trạng thái</option>' +
+          '<option value="Chờ xử lý"' + (f.status === 'Chờ xử lý' ? ' selected' : '') + '>Chờ xử lý</option>' +
+          '<option value="Đang chấm lại"' + (f.status === 'Đang chấm lại' ? ' selected' : '') + '>Đang chấm lại</option>' +
+          '<option value="Đã có kết quả"' + (f.status === 'Đã có kết quả' ? ' selected' : '') + '>Đã có kết quả</option>' +
+          '<option value="Từ chối"' + (f.status === 'Từ chối' ? ' selected' : '') + '>Từ chối</option>' +
+        '</select></div>' +
+      '</div>' +
+      '<div id="pkBulkBar" class="alert alert-info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+        '<div class="btn-row">' +
+          '<label class="check-pill" style="background:#fff"><input type="checkbox" id="pkSelectAll" onchange="pkToggleSelectAll(this.checked)"> Chọn tất cả</label>' +
+          '<span id="pkSelCount" class="badge badge-blue">Đã chọn: 0</span>' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn btn-success btn-sm" onclick="pkRunBulkStatus(\'Đã có kết quả\',' + isAdmin + ')">✅ Đánh dấu đã xử lý</button>' +
+          '<select id="pkBulkTarget" class="select" style="width:auto;height:30px;font-size:12.5px;padding:0 8px">' +
+            '<option value="Đang chấm lại">Chuyển nhóm: Đang chấm lại</option>' +
+            '<option value="Đã có kết quả">Chuyển nhóm: Đã có kết quả</option>' +
+            '<option value="Chờ xử lý">Chuyển nhóm: Chờ xử lý</option>' +
+            '<option value="Từ chối">Chuyển nhóm: Từ chối</option>' +
+          '</select>' +
+          '<input id="pkBulkReply" class="input" style="width:190px;height:30px;font-size:12.5px" placeholder="Phản hồi chung (tùy chọn)">' +
+          '<button class="btn btn-primary btn-sm" onclick="pkRunBulkStatus($(\'pkBulkTarget\').value,' + isAdmin + ')">Áp dụng</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="pkTableHost"></div>' +
+    '</div>';
+
+  drawAppealsTable_(hostId, isAdmin);
+}
+
+function onPkFilterChange(hostId, isAdmin) {
+  STATE.pkFilter = {
+    nam: $('pkF_Nam') ? $('pkF_Nam').value : 'ALL',
+    ky: $('pkF_Ky') ? $('pkF_Ky').value : 'ALL',
+    khoi: $('pkF_Khoi') ? $('pkF_Khoi').value : 'ALL',
+    mon: $('pkF_Mon') ? $('pkF_Mon').value : 'ALL',
+    status: $('pkF_Status') ? $('pkF_Status').value : 'ALL'
+  };
+  STATE.pkSelected = {};
+  drawAppealsTable_(hostId, isAdmin);
+}
+
+function pkQuickStatusFilter(status, hostId, isAdmin) {
+  STATE.pkFilter.status = status;
+  if ($('pkF_Status')) $('pkF_Status').value = status;
+  STATE.pkSelected = {};
+  drawAppealsTable_(hostId, isAdmin);
+}
+
+function drawAppealsTable_(hostId, isAdmin) {
+  var list = STATE.appealsCache || [];
+  var f = STATE.pkFilter || { nam: 'ALL', ky: 'ALL', khoi: 'ALL', mon: 'ALL', status: 'ALL' };
+
+  var baseFiltered = list.filter(function(a) {
+    if (f.nam !== 'ALL' && a.namHoc !== f.nam) return false;
+    if (f.ky !== 'ALL' && a.kyThi !== f.ky) return false;
+    if (f.khoi !== 'ALL' && appealKhoiOf_(a) !== f.khoi) return false;
+    if (f.mon !== 'ALL' && a.monThi !== f.mon) return false;
+    return true;
+  });
+
+  var counts = { 'Chờ xử lý': 0, 'Đang chấm lại': 0, 'Đã có kết quả': 0, 'Từ chối': 0 };
+  baseFiltered.forEach(function(a) { counts[a.trangThai] = (counts[a.trangThai] || 0) + 1; });
+
+  if ($('pkGroupPills')) {
+    var pill = function(val, label, cls) {
+      var act = f.status === val;
+      return '<button class="btn btn-sm ' + (act ? 'btn-primary' : 'btn-outline') + '" onclick="pkQuickStatusFilter(\'' + esc(val) + '\',\'' + hostId + '\',' + isAdmin + ')">' + label + '</button>';
+    };
+    $('pkGroupPills').innerHTML =
+      pill('ALL', 'Tất cả (' + baseFiltered.length + ')') +
+      pill('Chờ xử lý', 'Chờ xử lý (' + counts['Chờ xử lý'] + ')') +
+      pill('Đang chấm lại', 'Đang chấm lại (' + counts['Đang chấm lại'] + ')') +
+      pill('Đã có kết quả', 'Đã xử lý (' + counts['Đã có kết quả'] + ')') +
+      pill('Từ chối', 'Từ chối (' + counts['Từ chối'] + ')');
+  }
+
+  var filtered = baseFiltered.filter(function(a) {
+    return f.status === 'ALL' || a.trangThai === f.status;
+  });
+
+  if ($('pkFilteredCount')) $('pkFilteredCount').textContent = filtered.length;
+  var tblHost = $('pkTableHost');
+  if (!tblHost) return;
+  if (!filtered.length) {
+    tblHost.innerHTML = '<div class="alert alert-info">Không có đơn phúc khảo nào khớp bộ lọc.</div>';
+    pkUpdateSelCount_();
+    return;
+  }
+
+  tblHost.innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr>' +
+    '<th class="text-center" style="width:36px"><input type="checkbox" onchange="pkToggleSelectAll(this.checked)"></th>' +
+    '<th>Kỳ · Khối</th><th>SBD · Họ tên · Lớp</th><th>Môn</th><th>Nội dung</th><th>Trạng thái · Kết quả</th><th>Thao tác</th>' +
+  '</tr></thead><tbody>' +
+  filtered.map(function(a) {
+    var bCls = a.trangThai === 'Đã có kết quả' ? 'badge-green' : (a.trangThai === 'Từ chối' ? 'badge-red' : (a.trangThai === 'Đang chấm lại' ? 'badge-blue' : 'badge-amber'));
+    var kq = (a.diemSauPK ? ('<div><strong>Sau PK: ' + esc(a.diemSauPK) + '</strong></div>') : '') + (a.phanHoiGV ? ('<div class="muted">' + esc(a.phanHoiGV) + '</div>') : '');
+    var chk = STATE.pkSelected[a.id] ? ' checked' : '';
+    var k = appealKhoiOf_(a);
+    return '<tr>' +
+      '<td class="text-center"><input type="checkbox" class="pkRowChk" data-id="' + esc(a.id) + '"' + chk + ' onchange="pkToggleRow(\'' + esc(a.id) + '\',this.checked)"></td>' +
+      '<td><div><strong>' + esc(a.kyThi) + '</strong> · ' + esc(a.namHoc) + '</div><div class="muted">' + (k ? ('Khối ' + esc(k) + ' · ') : '') + esc(a.thoiGian) + '</div></td>' +
+      '<td><strong class="mono">' + esc(a.sbd) + '</strong><br>' + esc(a.hoTen) + ' (' + esc(a.lop) + ')</td>' +
+      '<td><strong>' + esc(a.monThi) + '</strong></td>' +
+      '<td>' + esc(a.noiDung) + '</td>' +
+      '<td><span class="badge ' + bCls + '">' + esc(a.trangThai) + '</span>' + kq + '</td>' +
+      '<td><div class="btn-row">' +
+        '<button class="btn btn-soft btn-sm" onclick="viewAppealPapers(\'' + esc(a.sbd) + '\',\'' + esc(a.monThi) + '\',\'' + esc(a.namHoc) + '\',\'' + esc(a.kyThi) + '\',' + isAdmin + ')">🖼️ Ảnh</button>' +
+        ((a.trangThai === 'Đã có kết quả' || a.trangThai === 'Từ chối')
+          ? '<button class="btn btn-outline btn-sm" onclick="openXuLyPkModal(\'' + esc(a.id) + '\',\'' + esc(a.sbd) + '\',\'' + esc(a.monThi) + '\',\'' + esc(a.namHoc) + '\',\'' + esc(a.kyThi) + '\',' + isAdmin + ')">✏️ Sửa</button>'
+          : '<button class="btn btn-primary btn-sm" onclick="openXuLyPkModal(\'' + esc(a.id) + '\',\'' + esc(a.sbd) + '\',\'' + esc(a.monThi) + '\',\'' + esc(a.namHoc) + '\',\'' + esc(a.kyThi) + '\',' + isAdmin + ')">Xử lý</button>') +
+        (isAdmin ? '<button class="btn btn-danger btn-sm" onclick="gvDeleteAppeal(\'' + esc(a.id) + '\')">Xóa</button>' : '') +
+      '</div></td></tr>';
+  }).join('') + '</tbody></table></div>';
+
+  pkUpdateSelCount_();
+}
+
+function pkToggleRow(id, checked) {
+  if (checked) STATE.pkSelected[id] = true;
+  else delete STATE.pkSelected[id];
+  pkUpdateSelCount_();
+}
+
+function pkToggleSelectAll(checked) {
+  document.querySelectorAll('.pkRowChk').forEach(function(cb) {
+    cb.checked = !!checked;
+    var id = cb.getAttribute('data-id');
+    if (checked) STATE.pkSelected[id] = true;
+    else delete STATE.pkSelected[id];
+  });
+  if ($('pkSelectAll')) $('pkSelectAll').checked = !!checked;
+  pkUpdateSelCount_();
+}
+
+function pkUpdateSelCount_() {
+  var n = Object.keys(STATE.pkSelected || {}).length;
+  if ($('pkSelCount')) $('pkSelCount').textContent = 'Đã chọn: ' + n;
+}
+
+async function pkRunBulkStatus(targetStatus, isAdmin) {
+  var ids = Object.keys(STATE.pkSelected || {});
+  if (!ids.length) { toast('Hãy tick chọn ít nhất 1 đơn phúc khảo trước.', 'warn'); return; }
+  var reply = ($('pkBulkReply') && $('pkBulkReply').value || '').trim();
+  if (!(await confirmInline('Cập nhật ' + ids.length + ' đơn đã chọn sang nhóm "' + targetStatus + '"?'))) return;
+  setBusy(true);
+  try {
+    var r = await callServer('apiBatchUpdateAppeals',
+      isAdmin ? STATE.gvPin : '',
+      isAdmin ? '' : STATE.toAuth.username,
+      isAdmin ? '' : STATE.toAuth.password,
+      ids, targetStatus, reply
+    );
+    STATE.pkSelected = {};
+    toast('Đã cập nhật ' + (r.updated || 0) + ' đơn sang "' + targetStatus + '"!', 'ok');
+    if (isAdmin) renderGvAppealsTab(); else renderToAppealsTab();
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -3322,26 +3499,33 @@ function dapanViewUrl_(d) {
 }
 
 async function renderGvDapanToTab() {
-  setBusy(true, 'Đang tải...');
+  setBusy(true);
   try {
     var list = await callServer('apiAdminListDapanTo', STATE.gvPin, {});
     if ($('gvTabHost')) $('gvTabHost').innerHTML = '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">📥 Đề &amp; Đáp án các Tổ (' + list.length + ')</h3>' +
         '<button class="btn btn-primary btn-sm" onclick="openAdminPostDapan()">➕ Đăng đề / đáp án</button></div>' +
-      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Tổ</th><th>Kỳ · Môn</th><th>Trạng thái</th><th>Tài liệu</th><th>Duyệt</th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Tổ</th><th>Kỳ · Môn</th><th>Trạng thái</th><th>Tài liệu</th><th>Thao tác</th></tr></thead><tbody>' +
       list.map(function(d) {
         var daUrl = dapanViewUrl_(d);
+        var isOk = (d.trangThai === 'Công khai' || d.trangThai === 'Đã duyệt');
+        var isRej = (d.trangThai === 'Từ chối');
+        var bCls = isOk ? 'badge-green' : (isRej ? 'badge-red' : 'badge-amber');
+        var bTxt = isOk ? 'Đã duyệt' : (d.trangThai || 'Chờ duyệt');
+        var acts = isOk
+          ? '<button class="btn btn-outline btn-sm" onclick="gvApproveDapan(\'' + esc(d.id) + '\',\'Chờ duyệt\')">🔒 Hủy duyệt</button>'
+          : (isRej
+              ? '<button class="btn btn-success btn-sm" onclick="gvApproveDapan(\'' + esc(d.id) + '\',\'Công khai\')">✅ Duyệt lại</button>'
+              : '<button class="btn btn-success btn-sm" onclick="gvApproveDapan(\'' + esc(d.id) + '\',\'Công khai\')">✅ Duyệt</button>' +
+                '<button class="btn btn-danger btn-sm" onclick="gvApproveDapan(\'' + esc(d.id) + '\',\'Từ chối\')">Từ chối</button>');
         return '<tr><td><strong>' + esc(d.tenTo || d.nguoiDang || '') + '</strong></td>' +
           '<td>' + esc(d.namHoc) + ' · ' + esc(d.kyThi) + ' · K' + esc(d.khoi) + ' · <strong>' + esc(d.monThi) + '</strong></td>' +
-          '<td><span class="badge badge-blue">' + esc(d.trangThai) + '</span></td>' +
+          '<td><span class="badge ' + bCls + '">' + esc(bTxt) + '</span></td>' +
           '<td><div class="btn-row">' +
             (d.linkDe ? '<a class="btn btn-outline btn-sm" target="_blank" href="' + esc(d.linkDe) + '">📄 Đề</a>' : '') +
             (daUrl ? '<a class="btn btn-soft btn-sm" target="_blank" href="' + esc(daUrl) + '">✅ Đáp án</a>' : '') +
           '</div></td>' +
-          '<td><div class="btn-row">' +
-            '<button class="btn btn-success btn-sm" onclick="gvApproveDapan(\'' + esc(d.id) + '\',\'Đã duyệt\')">Duyệt</button>' +
-            '<button class="btn btn-danger btn-sm" onclick="gvApproveDapan(\'' + esc(d.id) + '\',\'Từ chối\')">Từ chối</button>' +
-          '</div></td></tr>';
+          '<td><div class="btn-row">' + acts + '</div></td></tr>';
       }).join('') + '</tbody></table></div></div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
@@ -3357,7 +3541,7 @@ function openAdminPostDapan() {
       '<div class="field"><label>Khối</label><select id="adpKhoi" class="select">' + STATE.lists.khoi.map(function(x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label>Môn</label><select id="adpMon" class="select">' + STATE.lists.mon.map(function(x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label>Tên Tổ (tùy chọn)</label><input id="adpTo" class="input" placeholder="VD: Tổ Toán (trống = Quản trị)"></div>' +
-      '<div class="field"><label>Trạng thái</label><select id="adpStatus" class="select"><option value="Đã duyệt">Công khai ngay</option><option value="Chờ duyệt">Chờ duyệt</option></select></div>' +
+      '<div class="field"><label>Trạng thái</label><select id="adpStatus" class="select"><option value="Công khai">Công khai ngay</option><option value="Chờ duyệt">Chờ duyệt</option></select></div>' +
     '</div>' +
     '<div class="form-grid mt-2">' +
       '<div class="field"><label>Đề thi (link hoặc file)</label>' +
