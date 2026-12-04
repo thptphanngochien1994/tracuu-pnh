@@ -229,20 +229,78 @@
     .paper-title { font-weight: 700; color: var(--blue-900); font-size: 14.5px; }
 
     /* KHAO THI MODULE SCOPED */
+    /* CHẾ ĐỘ FULL-WIDTH CHO SẮP PHÒNG THI (MẪU KHẢO THÍ) */
+    body.kt-full-mode .header-inner { max-width: 100%; }
+    body.kt-full-mode .main-container { max-width: 100%; margin: 0; padding: 0; }
+    body.kt-full-mode #gvWorkspace > .card:first-child {
+      margin: 0; border-radius: 0; border-left: 0; border-right: 0; border-top: 0;
+      padding: 8px 16px; position: relative; z-index: 5;
+    }
     .kt-wrap {
-      display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0;
+      display: grid; grid-template-columns: 224px minmax(0, 1fr);
+      min-height: calc(100vh - 122px); width: 100%; background: #f3f5f8;
     }
-    #ktMainHost { width: 100%; min-width: 0; }
     .kt-side {
-      background: #152233; color: #cbd5e1; border-radius: var(--radius-md);
-      padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      background: #152233; color: #c9d4e3; display: flex; flex-direction: column;
+      padding: 12px 10px; border-right: 1px solid rgba(255,255,255,.06);
     }
-    #gvWorkspace > .card:first-child { position: relative; z-index: 5; }
-    .kt-nav-group { display: none; }
+    .kt-brand {
+      display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px;
+      margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .kt-logo {
+      width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, #3b82f6, #1f5fcc); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+    }
+    .kt-brand-name { color: #fff; font-weight: 700; font-size: 14.5px; line-height: 1.2; }
+    .kt-brand-sub { color: #8ea0b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 148px; }
+    .kt-nav-group {
+      display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px;
+      color: #6f839d; padding: 12px 10px 4px; font-weight: 700;
+    }
     .kt-nav-btn {
-      display: inline-flex; align-items: center; width: auto; border: 0; background: rgba(255,255,255,0.06);
-      color: #dbe6f5; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px;
-      white-space: nowrap; transition: background .15s;
+      display: block; width: 100%; text-align: left; border: 0; background: transparent;
+      color: #c9d4e3; padding: 8px 11px; border-radius: 7px; cursor: pointer; font-size: 13.5px;
+      transition: background .15s, color .15s; margin-bottom: 2px;
+    }
+    .kt-nav-btn:hover { background: #1d2e44; color: #fff; }
+    .kt-nav-btn.active { background: #1f5fcc; color: #fff; font-weight: 600; }
+    .kt-side-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    #ktMainHost { padding: 20px 24px; min-width: 0; width: 100%; }
+    .kt-page-title { margin: 0; font-size: 22px; font-weight: 800; color: #1b2430; }
+    .kt-page-sub { margin: 2px 0 16px; font-size: 13px; color: #6a7686; }
+    .kt-kpi-4 {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px;
+    }
+    .kt-kpi-card {
+      background: #fff; border: 1px solid #e2e6ec; border-radius: 12px; padding: 16px 18px;
+    }
+    .kt-kpi-lbl { font-size: 12.5px; color: #6a7686; font-weight: 500; }
+    .kt-kpi-num { font-size: 28px; font-weight: 800; color: #1b2430; margin: 4px 0 6px; line-height: 1.1; }
+    .kt-kpi-meta { font-size: 12.5px; color: #6a7686; line-height: 1.5; }
+    .kt-step-list { display: flex; flex-direction: column; gap: 10px; }
+    .kt-step-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border: 1px solid #e2e6ec; border-radius: 10px; background: #fff;
+    }
+    .kt-step-left { display: flex; align-items: center; gap: 12px; }
+    .kt-step-num {
+      width: 28px; height: 28px; border-radius: 50%; background: #e9f0fc; color: #1f5fcc;
+      font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .kt-step-title { font-weight: 700; color: #1b2430; font-size: 14px; }
+    .kt-step-desc { font-size: 12.5px; color: #6a7686; }
+    @media (max-width: 1024px) {
+      .kt-wrap { grid-template-columns: 1fr; min-height: auto; }
+      .kt-brand, .kt-nav-group, .kt-side-foot { display: none; }
+      .kt-side { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 8px 10px; gap: 5px; }
+      .kt-nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; margin-bottom: 0; background: rgba(255,255,255,.06); }
+      #ktMainHost { padding: 12px; }
+      .kt-kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     }
     .kt-nav-btn:hover { background: #1e3148; color: #fff; }
     .kt-nav-btn.active { background: var(--blue-600); color: #fff; font-weight: 700; }
@@ -1094,6 +1152,7 @@ window.addEventListener('DOMContentLoaded', async function() {
 
 function switchMode(mode) {
   closeModal();
+  document.body.classList.toggle('kt-full-mode', mode === 'staff' && !$('gvWorkspace').hidden && STATE.gvTab === 'khaothi');
   if (mode === 'gv' || mode === 'to') {
     switchLoginRole(mode);
     mode = 'staff';
@@ -1815,6 +1874,7 @@ async function loginGv() {
 }
 
 function logoutGv() {
+  document.body.classList.remove('kt-full-mode');
   STATE.gvPin = '';
   $('gvWorkspace').hidden = true;
   $('staffLoginCard').hidden = false;
@@ -1843,6 +1903,7 @@ function switchGvTab(tab) {
   if ($('gvAreaBtn-kt')) $('gvAreaBtn-kt').className = 'btn btn-sm ' + (isKt ? 'btn-primary' : 'btn-outline');
   if ($('gvAreaBtn-diem')) $('gvAreaBtn-diem').className = 'btn btn-sm ' + (!isKt ? 'btn-primary' : 'btn-outline');
   if ($('gvSubTabsDiem')) $('gvSubTabsDiem').hidden = isKt;
+  document.body.classList.toggle('kt-full-mode', isKt);
   document.querySelectorAll('[data-gvtab]').forEach(function(b) {
     b.classList.toggle('active', b.getAttribute('data-gvtab') === tab);
   });
@@ -1861,24 +1922,35 @@ function switchGvTab(tab) {
 // 4.1 PHÂN HỆ KHẢO THÍ TÍCH HỢP (ĐẨY THẲNG PHÒNG THI CHO HỌC SINH CHECK)
 // ============================================================================
 function renderKhaoThiShell() {
+  document.body.classList.add('kt-full-mode');
+  var truong = (STATE.cfg && STATE.cfg.TRUONG) || 'TRƯỜNG THPT PHAN NGỌC HIỂN';
   if ($('gvTabHost')) $('gvTabHost').innerHTML =
     '<div class="kt-wrap">' +
       '<aside class="kt-side">' +
-        '<button class="kt-nav-btn" data-ktsub="overview" onclick="switchKtSub(\'overview\')">📊 Tổng quan</button>' +
-        '<button class="kt-nav-btn" data-ktsub="sessions" onclick="switchKtSub(\'sessions\')">🗂️ Phiên làm việc</button>' +
-        '<button class="kt-nav-btn" data-ktsub="students" onclick="switchKtSub(\'students\')">👩‍🎓 Học sinh</button>' +
-        '<button class="kt-nav-btn" data-ktsub="assign" onclick="switchKtSub(\'assign\')">🧩 Xếp phòng</button>' +
-        '<button class="kt-nav-btn" data-ktsub="multicheck" onclick="switchKtSub(\'multicheck\')">🔎 Kiểm dò nhiều môn</button>' +
-        '<button class="kt-nav-btn" data-ktsub="check" onclick="switchKtSub(\'check\')">🩺 Kiểm tra</button>' +
-        '<button class="kt-nav-btn" data-ktsub="export" onclick="switchKtSub(\'export\')">🖨️ Xuất in</button>' +
-        '<button class="kt-nav-btn" data-ktsub="tbl:Phòng" onclick="switchKtSub(\'tbl:Phòng\')">🚪 Phòng</button>' +
-        '<button class="kt-nav-btn" data-ktsub="tbl:Lịch thi" onclick="switchKtSub(\'tbl:Lịch thi\')">🗓️ Lịch thi</button>' +
-        '<button class="kt-nav-btn" data-ktsub="tbl:Môn" onclick="switchKtSub(\'tbl:Môn\')">📘 Môn</button>' +
-        '<button class="kt-nav-btn" data-ktsub="tbl:Khối" onclick="switchKtSub(\'tbl:Khối\')">🏷️ Khối</button>' +
-        '<button class="kt-nav-btn" data-ktsub="tbl:Quy tắc SBD" onclick="switchKtSub(\'tbl:Quy tắc SBD\')">🔢 SBD</button>' +
-        '<button class="kt-nav-btn" data-ktsub="tbl:Cột" onclick="switchKtSub(\'tbl:Cột\')">🧱 Cột</button>' +
-        '<button class="kt-nav-btn" data-ktsub="config" onclick="switchKtSub(\'config\')">⚙️ Cấu hình</button>' +
-        '<button class="kt-nav-btn" style="background:#15803d;color:#fff;font-weight:700;margin-left:auto" onclick="ktQuickSyncToTraCuu()">🔄 Đồng bộ Tra cứu HS</button>' +
+        '<div class="kt-brand">' +
+          '<div class="kt-logo">KT</div>' +
+          '<div><div class="kt-brand-name">Khảo thí</div><div class="kt-brand-sub">' + esc(truong) + '</div></div>' +
+        '</div>' +
+        '<button class="kt-nav-btn" data-ktsub="overview" onclick="switchKtSub(\'overview\')">Tổng quan</button>' +
+        '<div class="kt-nav-group">Thiết lập kỳ thi</div>' +
+        '<button class="kt-nav-btn" data-ktsub="config" onclick="switchKtSub(\'config\')">Cấu hình chung</button>' +
+        '<button class="kt-nav-btn" data-ktsub="tbl:Khối" onclick="switchKtSub(\'tbl:Khối\')">Khối</button>' +
+        '<button class="kt-nav-btn" data-ktsub="tbl:Môn" onclick="switchKtSub(\'tbl:Môn\')">Môn thi</button>' +
+        '<button class="kt-nav-btn" data-ktsub="tbl:Phòng" onclick="switchKtSub(\'tbl:Phòng\')">Phòng thi</button>' +
+        '<button class="kt-nav-btn" data-ktsub="tbl:Lịch thi" onclick="switchKtSub(\'tbl:Lịch thi\')">Lịch thi</button>' +
+        '<button class="kt-nav-btn" data-ktsub="tbl:Cột" onclick="switchKtSub(\'tbl:Cột\')">Cột hiển thị</button>' +
+        '<button class="kt-nav-btn" data-ktsub="tbl:Quy tắc SBD" onclick="switchKtSub(\'tbl:Quy tắc SBD\')">Quy tắc SBD</button>' +
+        '<div class="kt-nav-group">Tổ chức thi</div>' +
+        '<button class="kt-nav-btn" data-ktsub="sessions" onclick="switchKtSub(\'sessions\')">Phiên làm việc</button>' +
+        '<button class="kt-nav-btn" data-ktsub="students" onclick="switchKtSub(\'students\')">Học sinh</button>' +
+        '<button class="kt-nav-btn" data-ktsub="assign" onclick="switchKtSub(\'assign\')">Xếp phòng</button>' +
+        '<button class="kt-nav-btn" data-ktsub="multicheck" onclick="switchKtSub(\'multicheck\')">Kiểm dò nhiều môn</button>' +
+        '<button class="kt-nav-btn" data-ktsub="check" onclick="switchKtSub(\'check\')">Kiểm tra dữ liệu</button>' +
+        '<button class="kt-nav-btn" data-ktsub="export" onclick="switchKtSub(\'export\')">Xuất file in</button>' +
+        '<div class="kt-side-foot">' +
+          '<button class="btn btn-success btn-sm" style="width:100%" onclick="ktQuickSyncToTraCuu()">🔄 Đồng bộ Tra cứu HS</button>' +
+          '<a id="ktSheetLink" href="#" target="_blank" rel="noopener" style="color:#8fb4ff;text-decoration:none;font-size:12.5px;padding:4px 6px" hidden>Mở Google Sheet ↗</a>' +
+        '</div>' +
       '</aside>' +
       '<div id="ktMainHost"></div>' +
     '</div>';
@@ -2029,31 +2101,58 @@ async function renderKtOverview() {
   try {
     var ov = await ktCall('ktApiOverview');
     STATE.ktOverview = ov;
+    var sl = $('ktSheetLink');
+    if (sl && ov.sheetUrl) { sl.href = ov.sheetUrl; sl.hidden = false; }
     var host = $('ktMainHost');
     if (ov.needInit) {
       if (host) host.innerHTML = '<div class="card"><h3 class="card-title mb-2">Chưa khởi tạo Khảo thí</h3>' +
         '<button class="btn btn-primary" onclick="ktInitSheets()">✨ Khởi tạo ngay</button></div>';
       return;
     }
-    var kyLbl = (ov.syncDefault && ov.syncDefault.kyThi) ? (ov.syncDefault.kyThi + ' · ' + ov.syncDefault.namHoc) : '—';
+    var truong = (ov.cfg && ov.cfg.TRUONG) || (STATE.cfg && STATE.cfg.TRUONG) || 'TRƯỜNG THPT PHAN NGỌC HIỂN';
+    var nam = (ov.cfg && ov.cfg.NAM_HOC) || (ov.syncDefault && ov.syncDefault.namHoc) || '';
+    var hk = (ov.cfg && ov.cfg.HOC_KY) ? ('Học kỳ ' + ov.cfg.HOC_KY) : '';
+    var loai = (ov.cfg && ov.cfg.LOAI_KY) || '';
+    var subLine = [truong, nam ? ('Năm học ' + nam) : '', hk, loai].filter(Boolean).join(' · ');
+
     var totalHs = (ov.khoi || []).reduce(function(s, x) { return s + (x.n || 0); }, 0);
-    var kpi = '<div class="kpi-grid">' +
-      '<div class="kpi-box"><div class="kpi-label">Kỳ thi</div><div class="kpi-val" style="font-size:16px">' + esc(kyLbl) + '</div></div>' +
-      '<div class="kpi-box"><div class="kpi-label">Học sinh</div><div class="kpi-val">' + esc(totalHs) + '</div></div>' +
-      '<div class="kpi-box"><div class="kpi-label">Phòng</div><div class="kpi-val">' + esc(ov.phong || 0) + '</div></div>' +
-      '<div class="kpi-box"><div class="kpi-label">Môn</div><div class="kpi-val">' + esc(ov.mon || 0) + '</div></div>' +
-    '</div>';
-    var prog = (ov.khoi && ov.khoi.length)
-      ? '<div class="card"><div class="table-wrap"><table class="tbl"><thead><tr><th>Khối</th><th>Sĩ số</th><th>Số lớp</th></tr></thead><tbody>' +
-        ov.khoi.map(function(k) { return '<tr><td><strong>Khối ' + esc(k.k) + '</strong></td><td>' + esc(k.n) + '</td><td>' + esc(k.lop) + '</td></tr>'; }).join('') +
-        '</tbody></table></div></div>'
-      : '';
-    if (host) host.innerHTML = kpi + prog +
-      '<div class="card"><div class="btn-row">' +
-        '<button class="btn btn-outline btn-sm" onclick="switchKtSub(\'students\')">1. Học sinh &amp; SBD</button>' +
-        '<button class="btn btn-outline btn-sm" onclick="switchKtSub(\'assign\')">2. Xếp phòng</button>' +
-        '<button class="btn btn-success btn-sm" onclick="openKtSyncModal()">3. Đẩy sang Tra cứu</button>' +
-      '</div></div>';
+    var khoiLines = (ov.khoi || []).map(function(k) {
+      return 'Khối ' + esc(k.k) + ': ' + esc(k.n) + ' em · ' + esc(k.lop) + ' lớp';
+    }).join('<br>');
+
+    var errNum = Number(ov.loi || 0);
+    var warnNum = Number(ov.canhBao || 0);
+    var chuaXep = Number(ov.chuaXep || 0);
+    var errColor = errNum > 0 ? '#bf342a' : '#1c7c4a';
+
+    var steps = [
+      { n: 1, t: 'Cấu hình chung', d: 'Tên trường, năm học, học kỳ, giữa/cuối kỳ, tiêu đề, khổ giấy.', sub: 'config' },
+      { n: 2, t: 'Khối, môn, phòng thi', d: 'Thêm/bớt môn, đổi tên; số phòng, vị trí và sức chứa từng phòng.', sub: 'tbl:Phòng' },
+      { n: 3, t: 'Nhập học sinh', d: 'Nhập từ file Excel, thêm/sửa từng em, đánh số báo danh.', sub: 'students' },
+      { n: 4, t: 'Xếp phòng', d: 'Xếp thường hoặc xếp tổ hợp THPT QG, xem và chuyển học sinh giữa các phòng.', sub: 'assign' },
+      { n: 5, t: 'Kiểm tra & Kiểm dò', d: 'Tìm học sinh chưa có phòng, trùng SBD, kiểm dò học sinh thi nhiều môn.', sub: 'check' },
+      { n: 6, t: 'Xuất file in', d: 'Phiếu thu bài (mỗi phòng một sheet), danh sách phòng, PDF.', sub: 'export' }
+    ];
+
+    if (host) host.innerHTML =
+      '<h1 class="kt-page-title">Tổng quan</h1>' +
+      '<div class="kt-page-sub">' + esc(subLine) + '</div>' +
+      '<div class="kt-kpi-4">' +
+        '<div class="kt-kpi-card"><div class="kt-kpi-lbl">Học sinh</div><div class="kt-kpi-num">' + esc(totalHs) + '</div><div class="kt-kpi-meta">' + (khoiLines || 'Chưa có học sinh') + '</div></div>' +
+        '<div class="kt-kpi-card"><div class="kt-kpi-lbl">Môn thi đang dùng</div><div class="kt-kpi-num">' + esc(ov.mon || 0) + '</div><div class="kt-kpi-meta"><a href="#" onclick="switchKtSub(\'tbl:Môn\');return false" style="color:#1f5fcc">Sửa danh sách môn</a></div></div>' +
+        '<div class="kt-kpi-card"><div class="kt-kpi-lbl">Phòng thi đang dùng</div><div class="kt-kpi-num">' + esc(ov.phong || 0) + '</div><div class="kt-kpi-meta">Tổng ' + esc(ov.cho || 0) + ' chỗ ngồi</div></div>' +
+        '<div class="kt-kpi-card"><div class="kt-kpi-lbl">Lỗi dữ liệu</div><div class="kt-kpi-num" style="color:' + errColor + '">' + esc(errNum) + '</div><div class="kt-kpi-meta">' + esc(warnNum) + ' cảnh báo · ' + esc(chuaXep) + ' lượt chưa xếp phòng<br><a href="#" onclick="switchKtSub(\'check\');return false" style="color:#1f5fcc">Xem chi tiết</a></div></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-head"><div><h3 class="card-title">Các bước tổ chức một kỳ thi</h3><p class="card-sub">Làm lần lượt từ trên xuống. Sang kỳ mới chỉ cần sửa cấu hình và nhập danh sách mới.</p></div>' +
+          '<button class="btn btn-success btn-sm" onclick="ktQuickSyncToTraCuu()">🔄 Đồng bộ Tra cứu HS</button></div>' +
+        '<div class="kt-step-list">' +
+          steps.map(function(s) {
+            return '<div class="kt-step-row"><div class="kt-step-left"><div class="kt-step-num">' + s.n + '</div><div><div class="kt-step-title">' + esc(s.t) + '</div><div class="kt-step-desc">' + esc(s.d) + '</div></div></div>' +
+              '<button class="btn btn-outline btn-sm" onclick="switchKtSub(\'' + esc(s.sub) + '\')">Mở</button></div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -2795,27 +2894,55 @@ async function refreshGvBatchData() {
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
+function jumpBatchCell(khoi, monIdx) {
+  if ($('btKhoi')) $('btKhoi').value = String(khoi);
+  drawGvBatchTable();
+  setTimeout(function() {
+    var inp = $('btUrl_' + monIdx);
+    if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }, 40);
+}
+
 function drawGvBatchTable() {
   var nam = $('btNam') ? $('btNam').value : '';
   var ky = $('btKy') ? $('btKy').value : '';
   var khoi = $('btKhoi') ? $('btKhoi').value : '';
   var mons = STATE.lists.mon || [];
+  var khois = (STATE.lists.khoi && STATE.lists.khoi.length) ? STATE.lists.khoi : ['10', '11', '12'];
 
+  var allMap = {};
   var existingMap = {};
   (STATE.gvFoldersCache || []).forEach(function(f) {
-    if (f.namHoc === nam && f.kyThi === ky && String(f.khoi) === String(khoi)) {
-      existingMap[f.monThi] = f;
+    if (f.namHoc === nam && f.kyThi === ky) {
+      allMap[String(f.khoi) + '|' + f.monThi] = f;
+      if (String(f.khoi) === String(khoi)) existingMap[f.monThi] = f;
     }
   });
 
-  var daNap = 0, tongAnh = 0;
-  mons.forEach(function(m) {
-    var f = existingMap[m];
-    if (f) { daNap++; tongAnh += Number(f.soBai || 0); }
-  });
+  // Ma trận tổng quan 3 khối x các môn (bấm vào ô bất kỳ để nhảy tới Khối/Môn đó)
+  var matrixHead = '<tr><th style="min-width:74px">Khối</th>' +
+    mons.map(function(m) { return '<th class="text-center" style="min-width:68px">' + esc(m) + '</th>'; }).join('') +
+    '<th class="text-center">Đã nạp</th></tr>';
+  var matrixRows = khois.map(function(k) {
+    var okCnt = 0;
+    var cells = mons.map(function(m, idx) {
+      var f = allMap[String(k) + '|' + m];
+      if (f) okCnt++;
+      var badge = f
+        ? '<span class="badge badge-green" style="cursor:pointer" title="Đã nạp ' + esc(f.soBai || 0) + ' ảnh">✓ ' + esc(f.soBai || 0) + '</span>'
+        : '<span class="badge badge-slate" style="cursor:pointer;opacity:.65" title="Chưa nạp">—</span>';
+      return '<td class="text-center" onclick="jumpBatchCell(\'' + esc(k) + '\',' + idx + ')">' + badge + '</td>';
+    }).join('');
+    var isCur = String(k) === String(khoi);
+    return '<tr' + (isCur ? ' style="background:var(--blue-50)"' : '') + '><td><strong>Khối ' + esc(k) + '</strong></td>' + cells +
+      '<td class="text-center"><strong>' + okCnt + '/' + mons.length + '</strong></td></tr>';
+  }).join('');
+
   if ($('btOverviewBar')) $('btOverviewBar').innerHTML =
-    '<span class="badge badge-blue">Khối ' + esc(khoi) + ': ' + daNap + '/' + mons.length + ' môn đã nạp</span>' +
-    '<span class="badge badge-green">' + tongAnh + ' ảnh bài thi</span>';
+    '<div style="width:100%">' +
+      '<div style="font-size:12.5px;font-weight:700;color:var(--blue-900);margin-bottom:6px">Tổng quan 3 khối (' + esc(ky) + ' · ' + esc(nam) + ') — bấm vào ô để chọn nhanh:</div>' +
+      '<div class="table-wrap" style="max-height:none"><table class="tbl"><thead>' + matrixHead + '</thead><tbody>' + matrixRows + '</tbody></table></div>' +
+    '</div>';
 
   var rows = mons.map(function(m, idx) {
     var f = existingMap[m];
