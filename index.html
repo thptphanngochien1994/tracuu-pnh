@@ -39,7 +39,7 @@
       --shadow-sm: 0 2px 8px rgba(13, 71, 161, 0.06);
       --shadow-md: 0 8px 24px rgba(13, 71, 161, 0.10);
       --shadow-lg: 0 16px 40px rgba(10, 46, 110, 0.18);
-      --container-w: 1360px;
+      --container-w: 1280px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -49,7 +49,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg); color: var(--slate-900);
       font-size: 14px; line-height: 1.5;
-      overflow-x: hidden; -webkit-text-size-adjust: 100%;
+      overflow-x: hidden; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable;
     }
     button, input, select, textarea { font: inherit; color: inherit; }
 
@@ -94,7 +94,7 @@
       max-width: var(--container-w); width: 100%;
       margin: 16px auto 32px; padding: 0 16px; flex: 1;
     }
-    body.kt-full-mode { --container-w: 1460px; }
+    /* Khung đồng nhất 1400px trên mọi tab, không co giãn khi chuyển trang */
 
     /* INLINE TOAST, BUSY & PANEL */
     #inlineToastHost:empty { display: none; }
@@ -104,7 +104,7 @@
     .card {
       background: var(--white); border-radius: var(--radius-lg);
       border: 1px solid var(--slate-200); box-shadow: var(--shadow-sm);
-      padding: 16px 18px; margin-bottom: 14px; max-width: 100%; overflow-x: clip;
+      padding: 14px 16px; margin-bottom: 12px; max-width: 100%; overflow-x: clip;
     }
     .card-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -115,7 +115,7 @@
 
     /* FORMS & ALIGNED CONTROLS */
     .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 12px; align-items: end;
     }
     .form-grid > *, .kt-wrap > *, .kt-kpi-4 > *, .kpi-grid > *, .kt-room-grid > *, .paper-grid > * {
@@ -124,9 +124,10 @@
     .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .field-span-2 { grid-column: span 2; }
     .field label { font-size: 12.5px; font-weight: 600; color: var(--slate-700); line-height: 1.25; }
+    .field > .btn { align-self: flex-start; }
     .input, .select, .textarea {
       width: 100%; min-width: 0;
-      height: 40px; padding: 0 11px;
+      height: 36px; padding: 0 10px;
       border: 1px solid var(--slate-300);
       border-radius: var(--radius-sm); background: var(--white); outline: none;
       transition: border-color .15s, box-shadow .15s;
@@ -139,11 +140,11 @@
     }
 
     /* DOB INPUT WITH INLINE CALENDAR TRIGGER */
-    .dob-wrap { position: relative; display: flex; align-items: center; width: 100%; height: 40px; }
-    .dob-wrap .input { padding-right: 40px; height: 40px; }
+    .dob-wrap { position: relative; display: flex; align-items: center; width: 100%; height: 36px; }
+    .dob-wrap .input { padding-right: 36px; height: 36px; }
     .dob-btn {
       position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
-      width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
       border-radius: 6px; background: var(--slate-100); border: 1px solid var(--slate-200);
       cursor: pointer; overflow: hidden; font-size: 14px; line-height: 1;
     }
@@ -155,7 +156,7 @@
     /* INPUT + BUTTON GROUP */
     .input-group { display: flex; gap: 6px; align-items: stretch; width: 100%; min-width: 0; }
     .input-group > .input { flex: 1; min-width: 0; }
-    .input-group > .btn { height: 40px; flex-shrink: 0; }
+    .input-group > .btn { height: 36px; flex-shrink: 0; }
 
     /* CHECKBOX PILL GROUP */
     .check-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
@@ -172,7 +173,7 @@
     /* BUTTONS */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      height: 38px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      height: 36px; padding: 0 13px; border-radius: var(--radius-sm); border: 1px solid transparent;
       font-weight: 600; font-size: 13.5px; cursor: pointer; transition: all .15s;
       text-decoration: none; white-space: nowrap; line-height: 1;
     }
@@ -189,7 +190,7 @@
     .btn-outline:hover:not(:disabled) { background: var(--slate-100); border-color: var(--slate-400); }
     .btn-soft { background: var(--blue-50); color: var(--blue-800); border-color: var(--blue-100); }
     .btn-soft:hover:not(:disabled) { background: var(--blue-100); }
-    .btn-sm { height: 32px; padding: 0 10px; font-size: 12.5px; }
+    .btn-sm { height: 30px; padding: 0 9px; font-size: 12.5px; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     /* BADGES & PILLS */
@@ -244,7 +245,7 @@
     }
     table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--white); }
     table.tbl th, table.tbl td {
-      padding: 7px 9px; border-bottom: 1px solid var(--slate-200); text-align: left; vertical-align: middle;
+      padding: 6px 9px; border-bottom: 1px solid var(--slate-200); text-align: left; vertical-align: middle;
     }
     table.tbl th {
       background: var(--slate-100); color: var(--slate-700); font-weight: 700; font-size: 12px;
@@ -253,7 +254,7 @@
     table.tbl tbody tr:hover { background: #f8fbff; }
     table.tbl tr:last-child td { border-bottom: 0; }
     table.tbl .input, table.tbl .select {
-      height: 34px; padding: 0 8px; font-size: 13px; min-width: 84px;
+      height: 31px; padding: 0 8px; font-size: 13px; min-width: 78px;
     }
     table.tbl td .btn-row { flex-wrap: nowrap; gap: 5px; }
 
@@ -285,7 +286,7 @@
     /* KHAO THI MODULE (BALANCED APP FRAME + PERSISTENT SESSION BAR) */
     .kt-wrap {
       display: grid; grid-template-columns: 224px minmax(0, 1fr);
-      min-height: calc(100vh - 205px); width: 100%;
+      min-height: 520px; width: 100%;
       background: #f6f8fb; border: 1px solid var(--slate-200);
       border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
     }
@@ -356,7 +357,7 @@
     .kt-step-title { font-weight: 700; color: #1b2430; font-size: 14px; }
     .kt-step-desc { font-size: 12.5px; color: #64748b; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi-box { background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 12px 14px; }
     .kpi-label { font-size: 12px; color: var(--slate-500); font-weight: 600; }
     .kpi-val { font-size: 22px; font-weight: 800; color: var(--blue-900); margin-top: 2px; }
@@ -406,19 +407,12 @@
       0% { transform: translateX(-110%); }
       100% { transform: translateX(320%); }
     }
-    .btn.is-loading { position: relative; pointer-events: none; opacity: .82; }
-    .btn.is-loading::before {
-      content: ''; display: inline-block; width: 14px; height: 14px;
-      border: 2px solid currentColor; border-top-color: transparent;
+    .is-loading { position: relative; pointer-events: none; opacity: .82; }
+    .is-loading::before {
+      content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 5px;
+      vertical-align: -2px; border: 2px solid currentColor; border-top-color: transparent;
       border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0;
     }
-    .inline-busy-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 12px; margin-bottom: 10px; border-radius: 10px;
-      background: var(--blue-50); border: 1px solid var(--blue-100);
-      color: var(--blue-900); font-weight: 600; font-size: 13px;
-    }
-    .inline-busy-left { display: flex; align-items: center; gap: 8px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .muted { color: var(--slate-500); font-size: 13px; }
@@ -531,7 +525,6 @@
   </header>
 
   <main class="main-container">
-    <div id="inlineBusyBar" class="inline-busy-bar no-print" hidden><div class="inline-busy-left"><div class="spinner" style="width:16px;height:16px;border-width:2.5px"></div><span id="busyText">Đang xử lý...</span></div><span id="busySec" class="badge badge-blue mono">0s</span></div>
     <div id="inlineToastHost" class="no-print"></div>
     <div id="inlinePanelHost" class="card no-print" style="border:2px solid var(--blue-600);background:#f8fbff" hidden>
       <div class="card-head" style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--blue-100)">
@@ -743,8 +736,8 @@ function getQueryParam_(name) {
 }
 var RAW_INIT_MODE = '<?= initMode || "hs" ?>';
 var RAW_INIT_SBD = '<?= initSbd || "" ?>';
-var INIT_MODE = RAW_INIT_MODE.indexOf('<?=') >= 0 ? (getQueryParam_('mode') || 'hs') : RAW_INIT_MODE;
-var INIT_SBD = RAW_INIT_SBD.indexOf('<?=') >= 0 ? getQueryParam_('sbd') : RAW_INIT_SBD;
+var INIT_MODE = RAW_INIT_MODE.indexOf('<' + '?=') >= 0 ? (getQueryParam_('mode') || 'hs') : RAW_INIT_MODE;
+var INIT_SBD = RAW_INIT_SBD.indexOf('<' + '?=') >= 0 ? getQueryParam_('sbd') : RAW_INIT_SBD;
 
 var STATE = {
   cfg: {},
@@ -814,46 +807,45 @@ function confirmInline(msg) {
 
 var LAST_CLICKED_BTN_ = null;
 var BUSY_BTN_ACTIVE_ = null;
-var BUSY_TIMER_ = null;
-var BUSY_START_ = 0;
 
 document.addEventListener('click', function(ev) {
   var b = ev.target && ev.target.closest ? ev.target.closest('button, .btn') : null;
   if (b) LAST_CLICKED_BTN_ = b;
 }, true);
 
-function setBusy(on, text) {
-  var bar = $('inlineBusyBar');
+function restoreBusyBtn_(btn) {
+  if (!btn) return;
+  btn.classList.remove('is-loading');
+  btn.style.minWidth = '';
+  if (btn.dataset && btn.dataset.origHtml != null) {
+    btn.innerHTML = btn.dataset.origHtml;
+    delete btn.dataset.origHtml;
+  }
+}
+
+function setBusy(on) {
   var prog = $('topProgressBar');
-  var txtEl = $('busyText');
-  var secEl = $('busySec');
   if (on) {
-    if (txtEl) txtEl.textContent = text || 'Đang xử lý...';
-    if (bar) bar.hidden = false;
     if (prog) prog.hidden = false;
     if (LAST_CLICKED_BTN_ && document.body.contains(LAST_CLICKED_BTN_)) {
       if (BUSY_BTN_ACTIVE_ && BUSY_BTN_ACTIVE_ !== LAST_CLICKED_BTN_) {
-        BUSY_BTN_ACTIVE_.classList.remove('is-loading');
+        restoreBusyBtn_(BUSY_BTN_ACTIVE_);
       }
       BUSY_BTN_ACTIVE_ = LAST_CLICKED_BTN_;
-      BUSY_BTN_ACTIVE_.classList.add('is-loading');
+      if (!BUSY_BTN_ACTIVE_.classList.contains('is-loading')) {
+        var w = BUSY_BTN_ACTIVE_.offsetWidth;
+        if (w > 0) BUSY_BTN_ACTIVE_.style.minWidth = w + 'px';
+        if (BUSY_BTN_ACTIVE_.dataset && BUSY_BTN_ACTIVE_.dataset.origHtml == null) {
+          BUSY_BTN_ACTIVE_.dataset.origHtml = BUSY_BTN_ACTIVE_.innerHTML;
+        }
+        BUSY_BTN_ACTIVE_.classList.add('is-loading');
+        BUSY_BTN_ACTIVE_.textContent = 'Đang tải...';
+      }
     }
-    BUSY_START_ = Date.now();
-    if (secEl) secEl.textContent = '0s';
-    clearInterval(BUSY_TIMER_);
-    BUSY_TIMER_ = setInterval(function() {
-      var s = Math.floor((Date.now() - BUSY_START_) / 1000);
-      if (secEl) secEl.textContent = s + 's';
-      if (s === 12 && txtEl) txtEl.textContent = (text || 'Đang xử lý...') + ' (máy chủ đang tải dữ liệu...)';
-    }, 1000);
   } else {
-    clearInterval(BUSY_TIMER_);
-    if (bar) bar.hidden = true;
     if (prog) prog.hidden = true;
-    if (BUSY_BTN_ACTIVE_) {
-      BUSY_BTN_ACTIVE_.classList.remove('is-loading');
-      BUSY_BTN_ACTIVE_ = null;
-    }
+    restoreBusyBtn_(BUSY_BTN_ACTIVE_);
+    BUSY_BTN_ACTIVE_ = null;
     LAST_CLICKED_BTN_ = null;
   }
 }
@@ -1131,29 +1123,29 @@ function hydrateInitialData_(data) {
   if (savedSbd && $('hsSbd') && !$('hsSbd').value) $('hsSbd').value = savedSbd;
 }
 
+var USER_NAVIGATED_ = false;
+
 window.addEventListener('DOMContentLoaded', async function() {
+  // Chuyển đúng chế độ ban đầu ngay lập tức, KHÔNG bao giờ đá ngược về Tra cứu sau khi user bấm Giáo viên
+  if (INIT_MODE === 'kt' || INIT_MODE === 'gv') { STATE.gvTab = 'khaothi'; switchLoginRole('gv'); switchMode('staff', true); }
+  else if (INIT_MODE === 'to') { switchLoginRole('to'); switchMode('staff', true); }
+  else if (INIT_MODE === 'kho') { switchMode('kho', true); }
+  else { switchMode('hs', true); }
+
   var cachedInit = cacheGet_('apiGetInitialData:[]', 86400000);
   if (cachedInit) {
     hydrateInitialData_(cachedInit);
-    if (INIT_SBD) setTimeout(searchStudent, 100);
-    if (INIT_MODE === 'kt' || INIT_MODE === 'gv') { STATE.gvTab = 'khaothi'; switchLoginRole('gv'); switchMode('staff'); }
-    else if (INIT_MODE === 'to') { switchLoginRole('to'); switchMode('staff'); }
-    else if (INIT_MODE === 'kho') { switchMode('kho'); }
-    else { switchMode('hs'); }
+    if (INIT_SBD && STATE.mode === 'hs') setTimeout(searchStudent, 100);
   } else {
-    setBusy(true, 'Đang tải hệ thống...');
+    setBusy(true);
   }
   try {
     var data = await callServer('apiGetInitialData');
     hydrateInitialData_(data);
-    if (!cachedInit) {
-      if (INIT_SBD) setTimeout(searchStudent, 120);
-      if (INIT_MODE === 'kt' || INIT_MODE === 'gv') { STATE.gvTab = 'khaothi'; switchLoginRole('gv'); switchMode('staff'); }
-      else if (INIT_MODE === 'to') { switchLoginRole('to'); switchMode('staff'); }
-      else if (INIT_MODE === 'kho') { switchMode('kho'); }
-      else { switchMode('hs'); }
+    if (!cachedInit && INIT_SBD && !USER_NAVIGATED_ && STATE.mode === 'hs') {
+      setTimeout(searchStudent, 120);
     }
-    loadPtMeta();
+    if (STATE.mode === 'hs') loadPtMeta();
     setTimeout(function() {
       callServer('apiKhoDeList').catch(function() {});
       var cur = getCurrentStudentPeriod_();
@@ -1175,7 +1167,8 @@ window.addEventListener('DOMContentLoaded', async function() {
 
 
 
-function switchMode(mode) {
+function switchMode(mode, isAuto) {
+  if (!isAuto) USER_NAVIGATED_ = true;
   closeModal();
   document.body.classList.toggle('kt-full-mode', mode === 'staff' && !$('gvWorkspace').hidden && STATE.gvTab === 'khaothi');
   if (mode === 'gv' || mode === 'to') {
@@ -1884,7 +1877,8 @@ async function loginGv() {
     $('staffLoginCard').hidden = true;
     $('toWorkspace').hidden = true;
     $('gvWorkspace').hidden = false;
-    callServer('apiAdminCountPendingDapan', pin).then(function(n) {
+    callServer('apiAdminCountPendingDapan', pin).then(function(res) {
+      var n = (res && typeof res === 'object') ? Number(res.pending || 0) : Number(res || 0);
       if (n > 0) {
         $('gvPendingBadge').textContent = n + ' đáp án chờ duyệt';
         $('gvPendingBadge').hidden = false;
@@ -1980,7 +1974,7 @@ function renderKhaoThiShell() {
         '<div class="kt-session-bar no-print">' +
           '<div class="kt-session-left">' +
             '<span class="kt-session-lbl">🗂️ Phiên sắp phòng:</span>' +
-            '<select id="ktQuickSessionSel" class="select kt-session-sel"><option value="">-- Đang tải phiên... --</option></select>' +
+            '<select id="ktQuickSessionSel" class="select kt-session-sel"><option value="">-- Chọn phiên sắp phòng --</option></select>' +
             '<button class="btn btn-soft btn-sm" onclick="ktQuickLoadSelectedSession()">📂 Mở</button>' +
             '<button class="btn btn-primary btn-sm" onclick="openKtSaveSessionModal($(\'ktQuickSessionSel\')?$(\'ktQuickSessionSel\').value:\'\')">💾 Lưu phiên</button>' +
             '<button class="btn btn-outline btn-sm" onclick="openKtNewSessionModal()">✨ Phiên mới</button>' +
@@ -3247,8 +3241,8 @@ function openXuLyPkModal(id, sbd, mon, namHoc, kyThi, isAdmin) {
     return '<option value="' + esc(s) + '"' + (s === curSt ? ' selected' : '') + '>' + esc(s) + '</option>';
   }).join('');
   openModal('✍️ Xử lý Phúc khảo · SBD ' + sbd + ' · ' + mon,
-    '<div id="pkCurScoreBox" class="alert alert-info mb-2">⏳ Đang tải điểm hiện tại của SBD ' + esc(sbd) + '...</div>' +
-    '<div id="pkPaperPreview" class="mb-2"><div class="muted">⏳ Đang tải ảnh bài thi...</div></div>' +
+    '<div id="pkCurScoreBox" class="mb-2"></div>' +
+    '<div id="pkPaperPreview" class="mb-2"></div>' +
     '<div class="form-grid">' +
       '<div class="field"><label>Trạng thái</label><select id="pkStatus" class="select">' + stOpts + '</select></div>' +
       '<div class="field"><label>Điểm TN mới (trống = giữ nguyên)</label><input id="pkTn" class="input" placeholder="VD: 7.25"></div>' +
@@ -3699,7 +3693,7 @@ async function renderGvSettingsTab() {
     '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">➕ Cấu hình mở rộng</h3>' +
         '<button class="btn btn-primary btn-sm" onclick="openAddSettingModal()">➕ Thêm cấu hình</button></div>' +
-      '<div id="customCfgHost" class="muted">Đang tải...</div>' +
+      '<div id="customCfgHost"></div>' +
     '</div>';
   $('stColor').addEventListener('input', function() { $('stColorHex').value = this.value; });
   loadCustomSettingsTable();
