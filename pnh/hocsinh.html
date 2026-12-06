@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="vi" data-trang="hocsinh"><head><base target="_top"><meta charset="utf-8"><script src="assets/cau-hinh.js"></script><script src="assets/gs-shim.js"></script><script src="assets/chan-xem-ma.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chụp ảnh buổi học</title>
+<style>
+  :root{--muc:#1a1a1a;--ke:#5c5c5c;--giay:#fbf8ef;--giay2:#f0ebda;--but:#14307a;--vang:#fff7cf;--do:#a61b1b;--do-nhat:#fbeaea;--luc:#14532d;--luc-nhat:#edf5ea;--nhat:#4a4a4a;}
+  *{box-sizing:border-box;border-radius:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--giay);color:var(--muc);font-family:'Times New Roman',Times,'Liberation Serif','Noto Serif',serif;font-size:17px;line-height:1.4;}
+  .dau{text-align:center;padding:12px 12px 10px;border-bottom:4px double var(--muc);}
+  .dau h1{margin:0;font-size:22px;letter-spacing:.06em;text-transform:uppercase;}
+  .dau small{display:block;font-size:14.5px;color:var(--nhat);}
+  .khung{max-width:560px;margin:0 auto;padding:14px 14px 40px;}
+  label{display:block;font-weight:700;margin:0 0 4px;}
+  select{display:block;width:100%;height:46px;margin:0 0 14px;padding:0 8px;font:inherit;font-weight:700;color:var(--muc);background:#fff;border:1px solid var(--muc);}
+  select:focus{outline:2px solid var(--muc);outline-offset:-2px;}
+  .nut{display:block;width:100%;min-height:54px;padding:12px;font:inherit;font-size:19px;font-weight:700;text-align:center;color:#fff;background:var(--muc);border:1px solid var(--muc);cursor:pointer;}
+  .nut.tat{opacity:.42;cursor:default;}
+  .nut input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
+  .nut:focus-within{outline:3px solid var(--but);outline-offset:2px;}
+  .nho{font-size:14.5px;color:var(--nhat);margin:8px 0 0;}
+  .msg{margin:14px 0 0;padding:9px 11px;background:#fff;border:1px solid var(--muc);border-left-width:5px;}
+  .msg.loi{background:var(--do-nhat);border-color:var(--do);color:#7f1414;}
+  .msg.tot{background:var(--luc-nhat);border-color:var(--luc);color:var(--luc);}
+  .xem{display:block;max-width:100%;max-height:200px;margin:14px auto 0;border:1px solid var(--ke);}
+  .spin{display:inline-block;width:16px;height:16px;margin-right:7px;border:2px solid #b9b5a4;border-top-color:var(--muc);border-radius:50%;animation:q .7s linear infinite;vertical-align:-3px;}
+  @keyframes q{to{transform:rotate(360deg);}}
+  table{width:100%;border-collapse:collapse;margin:12px 0 0;background:#fff;font-size:15.5px;}
+  th,td{border:1px solid var(--ke);padding:5px 4px;text-align:center;vertical-align:middle;}
+  th{background:var(--giay2);font-size:14px;}
+  td.mon{text-align:left;overflow-wrap:anywhere;}
+  tr.nhom td{background:var(--giay2);font-weight:700;text-align:left;}
+  tr.ngo td{background:var(--vang);}
+  td.chuaky{color:var(--do);font-weight:700;}
+  .xem.to{max-height:none;width:100%;cursor:zoom-out;}
+  .xem{cursor:zoom-in;}
+  .nut.phu{background:#fff;color:var(--muc);}
+  .nut.nho{min-height:42px;padding:8px;font-size:16px;margin-top:8px;}
+  .nut[disabled]{opacity:.42;cursor:default;}
+  .nhom{margin:14px 0 0;padding:4px 8px;background:var(--giay2);border:1px solid var(--ke);border-bottom:0;font-weight:700;}
+  .the{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px;background:#fff;border:1px solid var(--ke);margin-top:-1px;}
+  .the.ngo{background:var(--vang);}
+  .the>div{min-width:0;}
+  .the .c2{grid-column:span 2;}.the .c4{grid-column:span 4;}.the .c6{grid-column:span 6;}
+  .the label{font-size:13px;font-weight:700;margin:0;color:var(--nhat);}
+  .the input,.the select{display:block;width:100%;height:40px;margin:0;padding:0 5px;font:inherit;font-size:16px;color:var(--but);background:#fff;border:1px solid var(--ke);}
+  .the input:focus,.the select:focus{outline:2px solid var(--muc);outline-offset:-2px;}
+  .the .bo{height:40px;width:100%;margin-top:18px;font:inherit;font-size:15px;color:var(--do);background:#fff;border:1px solid var(--do);cursor:pointer;}
+  .the .sua{font-size:13px;color:#8a4b08;font-weight:700;}
+  .hanh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .hanh .nut{margin:0;}
+  .note{display:block;font-size:13px;color:#5f3505;}
+  /* ===== Giao diện y như sổ giấy, trải hết chiều ngang ===== */
+  .khung{max-width:none;margin:0;padding:10px 8px 40px;}
+  .dongChon{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:end;}
+  .dongChon select,.dongChon .nut{margin:0;}
+  .dongChon .nut,.dongChon .oTen{grid-column:1/-1;}
+  .dongChon input#hoTenNhap{display:block;width:100%;height:46px;padding:0 8px;font:inherit;font-weight:700;color:var(--but);background:#fff;border:1px solid var(--muc);}
+  .dongChon input#hoTenNhap:focus{outline:2px solid var(--muc);outline-offset:-2px;}
+  .dongChon input#hoTenNhap::placeholder{color:#9a9a8c;font-weight:400;font-style:italic;}
+  .luot{margin-top:8px;padding:5px 9px;font-size:14.5px;line-height:1.35;background:#fff;border:1px solid var(--ke);}
+  .luot b{font-size:16px;}
+  .luot.het{background:var(--do-nhat);border-color:var(--do);border-left-width:5px;color:#7f1414;font-weight:700;}
+  .so{background:#fff;border:2px solid var(--muc);margin-top:10px;}
+  .so-tuan{padding:6px 8px;text-align:center;border-bottom:2px solid var(--muc);background:var(--giay);font-size:15.5px;line-height:1.3;}
+  .so-tuan b{font-size:17px;}
+  .so-tuan .gach{display:inline-block;}
+  table.bang{table-layout:fixed;width:100%;margin:0;border-collapse:collapse;background:#fff;font-size:15px;}
+  table.bang col.c1{width:78px;}table.bang col.c2{width:27px;}table.bang col.c4{width:48px;}table.bang col.c8{width:42px;}table.bang col.c9{width:52px;}
+  table.bang th{background:var(--giay2);color:var(--muc);font-size:12px;font-weight:700;line-height:1.15;padding:4px 1px;border:1px solid var(--ke);border-bottom:2px solid var(--muc);}
+  table.bang th small{display:block;font-size:11px;font-weight:400;}
+  table.bang td{height:34px;padding:0;border:1px solid var(--ke);vertical-align:middle;text-align:center;}
+  table.bang tbody{border-top:2px solid var(--muc);}
+  table.bang thead+tbody{border-top:0;}
+  table.bang td.o1{background:var(--giay2);padding:3px 2px;font-size:14px;line-height:1.2;text-align:left;vertical-align:top;}
+  table.bang td.o1 .hang1{display:flex;align-items:baseline;gap:2px;margin-bottom:3px;white-space:nowrap;}
+  table.bang td.o1 b{font-size:13.5px;color:var(--but);font-weight:400;}
+  table.bang td.o1 select{flex:1;min-width:0;width:100%;height:27px;margin:0;padding:0 1px;border:0;border-bottom:1px dotted #555;background:transparent;font:inherit;font-size:16px;font-weight:400;color:var(--but);appearance:none;-webkit-appearance:none;}
+  table.bang td.o1 select.thieu{background:var(--do-nhat);border-bottom:1px solid var(--do);}
+  table.bang td.o1 .boBuoi{display:block;margin-top:4px;padding:0;border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--do);text-decoration:underline;cursor:pointer;}
+  table.bang td.tiet{font-weight:700;background:#fff;}
+  table.bang td.mon{padding:0;text-align:left;}
+  table.bang td input,table.bang td.oc select{display:block;width:100%;height:33px;margin:0;padding:0 3px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:400;color:var(--but);text-align:center;appearance:none;-webkit-appearance:none;}
+  table.bang td.mon textarea{display:block;width:100%;min-height:33px;height:33px;margin:0;padding:6px 3px;border:0;background:transparent;font:inherit;font-size:16px;line-height:1.2;color:var(--but);resize:none;overflow:hidden;text-align:left;}
+  table.bang td textarea:focus{outline:2px solid var(--muc);outline-offset:-2px;background:var(--vang);}
+  table.bang td input:focus,table.bang td select:focus{outline:2px solid var(--muc);outline-offset:-2px;background:var(--vang);}
+  table.bang td.oc select.chuaky{color:var(--do);font-weight:700;}
+  table.bang tr.ngo>td:not(.o1){background:var(--vang);}
+  table.bang .ghi{display:block;padding:0 3px 2px;font-size:12px;line-height:1.2;color:#5f3505;}
+  table.bang .ghi.sua{color:#8a4b08;font-weight:700;}
+  table.bang.mau input,table.bang.mau select{pointer-events:none;}
+  .haiCot{display:flex;flex-direction:column;gap:0;}
+  .cotAnh .xem{margin:10px auto 0;}
+  @media (min-width:700px){
+    body{font-size:16px;}
+    .dongChon{grid-template-columns:130px minmax(0,270px) minmax(0,300px) minmax(0,290px);}
+    .dongChon .nut,.dongChon .oTen{grid-column:auto;}
+    .dongChon .nut{min-height:46px;padding:8px 12px;font-size:17px;}
+    table.bang{font-size:16px;}
+    table.bang col.c1{width:128px;}table.bang col.c2{width:48px;}table.bang col.c4{width:96px;}table.bang col.c8{width:84px;}table.bang col.c9{width:96px;}
+    table.bang th{font-size:14px;padding:6px 3px;}table.bang th small{font-size:12.5px;}
+    table.bang td.o1{padding:5px 6px;font-size:15px;}table.bang td.o1 b{font-size:15px;}
+  }
+  @media (min-width:1000px){
+    .haiCot{flex-direction:row;align-items:flex-start;gap:12px;}
+    .haiCot #vungKQ{flex:1 1 60%;min-width:0;order:1;}
+    .cotAnh{flex:0 0 38%;position:sticky;top:8px;order:2;}
+    .cotAnh .xem{width:100%;max-height:calc(100vh - 30px);object-fit:contain;margin:10px 0 0;}
+    .cotAnh .xem.to{object-fit:unset;max-height:none;}
+  }
+</style></head>
+<body><div id="qmMo" style="font:15px system-ui,'Segoe UI',Arial,sans-serif;color:#475569;text-align:center;padding:40px 16px">Đang mở…</div>
+<div class="dau"><h1>Sổ đầu bài</h1><small>Học sinh chụp ảnh buổi học · <span data-ten-truong></span></small></div>
+<div class="khung" id="root"><span class="spin"></span>Đang mở…</div>
+<script type="text/qm-cho">
+/* ===== (2026-11-26) BỎ HỘP THOẠI CỦA TRÌNH DUYỆT ("Một trang được nhúng tại … cho biết") =====
+   • alert → thông báo ngay trong trang (tự ẩn; báo lỗi giữ tới khi bấm ✕).
+   • confirm → bấm là làm luôn; riêng thao tác XÓA / HỦY khó lấy lại (TB_BAM_LAI): bấm lần đầu hiện cảnh báo trong trang,
+     BẤM LẠI đúng nút đó trong 8 giây mới làm → không mất dữ liệu vì lỡ tay.  • prompt → không dùng. */
+var TB_BAM_LAI=[/chưa lưu sẽ mất/,/^Bỏ ảnh vừa gửi/];
+var TB_XN={m:'',t:0},TB_HEN=null;
+(function(){try{var st=document.createElement('style');st.textContent=
+  '.tb-noi{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9000;max-width:min(560px,calc(100vw - 24px));width:max-content;display:flex;align-items:flex-start;gap:10px;padding:12px 12px 12px 16px;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.28);font:14px/1.5 inherit;}'+
+  '.tb-noi .tb-nd{white-space:pre-line;word-break:break-word;flex:1;}'+
+  '.tb-noi .tb-x{background:transparent;border:0;color:inherit;font-size:16px;font-weight:800;cursor:pointer;padding:0 4px;min-height:0;width:auto;line-height:1.2;opacity:.75;}'+
+  '.tb-tin{background:#0f172a;color:#f8fafc;}.tb-loi{background:#fef2f2;color:#991b1b;border:1.5px solid #fca5a5;}.tb-xn{background:#fffbeb;color:#78350f;border:2px solid #f59e0b;font-weight:600;}'+
+  '@media(max-width:640px){.tb-noi{bottom:14px;}}';document.head.appendChild(st);}catch(e){}})();
+function tbNoi(m,kieu,ms){
+  m=String(m==null?'':m);
+  var o=document.getElementById('tbNoi');
+  if(!o){o=document.createElement('div');o.id='tbNoi';o.setAttribute('role','status');o.setAttribute('aria-live','polite');document.body.appendChild(o);}
+  o.className='tb-noi tb-'+(kieu||'tin');
+  o.innerHTML='<div class="tb-nd"></div><button type="button" class="tb-x" aria-label="Đóng" onclick="tbDong()">✕</button>';
+  o.querySelector('.tb-nd').textContent=m;
+  if(TB_HEN)clearTimeout(TB_HEN);
+  var t=ms||(kieu==='loi'?0:Math.min(10000,4000+m.length*40));
+  TB_HEN=t?setTimeout(tbDong,t):null;
+}
+function tbDong(){if(TB_HEN){clearTimeout(TB_HEN);TB_HEN=null;}var o=document.getElementById('tbNoi');if(o&&o.parentNode)o.parentNode.removeChild(o);}
+function tbLaLoi(m){return /^(Lỗi|Không |Chưa |Sai |⚠|❌)|lỗi|thất bại|không được|không thể|quá tải/i.test(String(m==null?'':m));}
+function tbBao(m){tbNoi(m,tbLaLoi(m)?'loi':'tin');}   // (2026-11-26) thay HẲN hộp alert của trình duyệt: báo ngay trên màn hình (tự ẩn; báo lỗi thì giữ tới khi bấm ✕)
+function tbXacNhan(m){   // (2026-11-26) thay HẲN hộp confirm: hỏi thường → làm luôn; xóa / hủy dữ liệu → bấm lại lần 2 trong 8 giây
+  m=String(m==null?'':m);
+  if(!TB_BAM_LAI.some(function(re){return re.test(m);}))return true;
+  var now=Date.now();
+  if(TB_XN.m===m&&now-TB_XN.t<8000){TB_XN={m:'',t:0};tbDong();return true;}
+  TB_XN={m:m,t:now};
+  tbNoi('⚠ '+m+'\n\n👉 Chắc chắn thì BẤM LẠI nút vừa bấm (trong 8 giây).','xn',8000);
+  return false;
+}
+function tbNhap(){tbNoi('Thao tác này cần nhập thêm thông tin — hãy tải lại trang (F5).','loi');return null;}   // (2026-11-26) thay HẲN hộp prompt: không mở hộp nhập của trình duyệt
+window.alert=tbBao;window.confirm=tbXacNhan;window.prompt=tbNhap;   // lưới an toàn: chỗ nào còn gọi tên gốc cũng KHÔNG bật hộp thoại của trình duyệt
+/* Trang chụp ảnh buổi học: chọn lớp, chọn tuần, up ảnh; máy chủ chuyển ảnh thành chữ và lưu vào sheet riêng. */
+var $=function(i){return document.getElementById(i);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var TUAN=[],DANG_GUI=false,CANH_MAX=2000;
+function nhoLop(l){try{if(l==null)return localStorage.getItem('hs_lop')||'';localStorage.setItem('hs_lop',l);}catch(e){}return '';}
+function khoiDong(lan){
+  google.script.run.withSuccessHandler(ve2).withFailureHandler(function(e){
+    if((lan||0)<2){setTimeout(function(){khoiDong((lan||0)+1);},2500);return;}
+    $('root').innerHTML='<div class="msg loi">Chưa mở được trang. Kiểm tra mạng rồi tải lại.</div>';
+  }).hsKhoiTao();
+}
+window.onload=function(){khoiDong(0);};
+function ve(r){
+  if(!r||!r.ok){$('root').innerHTML='<div class="msg loi">'+esc((r&&r.message)||'Chưa mở được trang.')+'</div>';return;}
+  if(!r.dsLop.length){$('root').innerHTML='<div class="msg loi">Chưa có lớp nào trong dữ liệu. Báo giáo viên giúp.</div>';return;}
+  var nho=nhoLop(),lop='<option value="">Chọn lớp</option>'+r.dsLop.map(function(l){return '<option'+(l===nho?' selected':'')+'>'+esc(l)+'</option>';}).join('');
+  var tuan='';TUAN=[];
+  r.ky.forEach(function(k){
+    tuan+='<optgroup label="'+esc(k.ten)+'">';
+    k.tuan.forEach(function(t){var i=TUAN.length;TUAN.push({ma:k.ma,tuan:t.tuan});tuan+='<option value="'+i+'"'+(k.ma===r.maKy&&t.tuan===r.tuan?' selected':'')+'>'+esc(t.nhan)+'</option>';});
+    tuan+='</optgroup>';
+  });
+  $('root').innerHTML='<label for="lop">Lớp</label><select id="lop" onchange="nhoLop(this.value);capNut()">'+lop+'</select>'+
+    '<label for="tuan">Tuần</label><select id="tuan">'+tuan+'</select>'+
+    '<label class="nut" id="nut">Chụp hoặc chọn ảnh<input type="file" id="anh" accept="image/*" onchange="chonAnh2(this)" aria-label="Chụp hoặc chọn ảnh buổi học"></label>'+
+    '<p class="nho">Chụp sau khi hết buổi học, xem lại kết quả và sửa nếu máy đọc sai. Mở sổ đúng tuần, chụp thẳng, đủ sáng và đủ cả 2 trang để thấy rõ các cột tiết, môn, PPCT, xếp loại và GV ký tên. Ảnh được AI (Gemini) đọc tự động và được lưu lại để nhà trường đối chiếu.</p>'+
+    '<div id="kq"></div>';
+  capNut();
+}
+function tenNhap(){var o=$('hoTenNhap');return o?o.value.replace(/\s+/g,' ').trim():'';}
+function nhoTen(t){try{if(t==null)return localStorage.getItem('hs_ten')||'';localStorage.setItem('hs_ten',t);}catch(e){}return '';}
+function capNut(){var o=$('hoTenNhap'),c=!$('lop').value||DANG_GUI||(!!o&&tenNhap().length<2)||hetLuot();if(o)o.disabled=DANG_GUI;$('nut').classList.toggle('tat',c);$('anh').disabled=c;}
+// Điện thoại chụp ảnh rất lớn: thu nhỏ trước khi gửi cho nhanh. Không đọc được bằng trình duyệt thì gửi nguyên file.
+function nenAnh(f,xong){
+  var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var w=im.naturalWidth,h=im.naturalHeight,tl=Math.min(1,CANH_MAX/Math.max(w,h)),c=document.createElement('canvas');
+    c.width=Math.round(w*tl);c.height=Math.round(h*tl);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    var d=c.toDataURL('image/jpeg',0.78);URL.revokeObjectURL(u);
+    xong(d.slice(d.indexOf(',')+1),'image/jpeg',d);
+  };
+  im.onerror=function(){
+    URL.revokeObjectURL(u);
+    var rd=new FileReader();
+    rd.onload=function(){var d=String(rd.result);xong(d.slice(d.indexOf(',')+1),f.type||(/\.heif$/i.test(f.name)?'image/heif':'image/heic'),'');};
+    rd.onerror=function(){xong('','','');};
+    rd.readAsDataURL(f);
+  };
+  im.src=u;
+}
+function chonAnh(inp){
+  var f=inp.files&&inp.files[0];inp.value='';
+  if(!f||DANG_GUI)return;
+  if(!/^image\//.test(f.type)&&!/\.(heic|heif)$/i.test(f.name)){$('kq').innerHTML='<div class="msg loi">File này không phải ảnh. Hãy chụp hoặc chọn 1 ảnh.</div>';return;}
+  var lop=$('lop').value,t=TUAN[Number($('tuan').value)];
+  if(!lop||!t)return;
+  DANG_GUI=true;capNut();$('lop').disabled=true;$('tuan').disabled=true;
+  $('kq').innerHTML='<div class="msg"><span class="spin"></span>Đang chuẩn bị ảnh…</div>';
+  nenAnh(f,function(b64,mime,xem){
+    if(!b64){ketThuc('<div class="msg loi">Không đọc được file ảnh này. Thử chụp lại.</div>');return;}
+    var anh=xem?'<img class="xem" alt="Ảnh vừa gửi" src="'+xem+'">':'';
+    $('kq').innerHTML=anh+'<div class="msg"><span class="spin"></span>Đang chuyển ảnh thành chữ, thường mất 10 đến 30 giây. Đừng tắt trang.</div>';
+    google.script.run.withSuccessHandler(function(r){
+      if(!r||!r.ok){ketThuc(anh+'<div class="msg loi">'+esc((r&&r.message)||'Chưa đọc được ảnh.')+'</div>');return;}
+      ketThuc(anh+ketQua(r));
+    }).withFailureHandler(function(){
+      ketThuc(anh+'<div class="msg loi">Mất kết nối khi gửi ảnh. Kiểm tra mạng rồi gửi lại.</div>');
+    }).hsDocAnh(lop,t.ma,t.tuan,b64,mime);
+  });
+}
+function ketThuc(h){DANG_GUI=false;$('lop').disabled=false;$('tuan').disabled=false;capNut();$('kq').innerHTML=h;try{$('kq').scrollIntoView({block:'nearest'});}catch(e){}}
+function ketQua(r){
+  var h='<div class="msg tot">'+esc(r.message)+'</div><table><thead><tr><th>Tiết</th><th>Môn</th><th>PPCT</th><th>Giờ</th><th>GV ký</th></tr></thead><tbody>',nhom=null,can=0;
+  r.dong.forEach(function(d){
+    var g=(d.thu?(d.thu==='CN'?'Chủ nhật':'Thứ '+d.thu):'Chưa rõ thứ')+' · '+d.buoi+(d.ngay?' · '+d.ngay:'');
+    if(g!==nhom){nhom=g;h+='<tr class="nhom"><td colspan="5">'+esc(g)+'</td></tr>';}
+    if(d.canXem)can++;
+    h+='<tr'+(d.canXem?' class="ngo"':'')+'><td>'+esc(d.tiet)+'</td><td class="mon">'+esc(d.mon)+(d.ghiChu?'<span class="note">'+esc(d.ghiChu)+'</span>':'')+'</td><td>'+esc(d.ppct)+'</td><td><b>'+esc(d.gio)+'</b></td><td'+(d.ky==='Chưa'?' class="chuaky"':'')+'>'+esc(d.ky)+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  if(can)h+='<p class="nho">Dòng tô vàng là chỗ chưa chắc. Nếu sai nhiều, chụp lại rõ hơn rồi gửi lại: lần gửi mới nhất của mỗi buổi sẽ được dùng.</p>';
+  return h;
+}
+/* ===== Kết quả: học sinh thấy ngay và sửa được. Đúng rồi thì không cần làm gì thêm ===== */
+var KQ=null,HEN=null,LAN_LAI=0,MAX_LAI=8,ANH_XEM='';
+function coSua(){return !!KQ&&JSON.stringify(gon(KQ.dong))!==KQ.goc;}
+function gon(ds){return ds.map(function(d){return {thu:d.thu||'',buoi:d.buoi||'',tiet:String(d.tiet==null?'':d.tiet),mon:d.mon||'',ppct:d.ppct||'',gio:d.gio||'',ky:d.ky||''};});}
+window.addEventListener('beforeunload',function(e){if(coSua2()||HEN){e.preventDefault();e.returnValue='';}});
+function chon(gt,ds){return ds.map(function(o){var v=o[0],t=o[1];return '<option value="'+esc(v)+'"'+(v===(gt||'')?' selected':'')+'>'+esc(t)+'</option>';}).join('');}
+var DS_THU=[['','Chọn'],['Hai','Thứ 2'],['Ba','Thứ 3'],['Tư','Thứ 4'],['Năm','Thứ 5'],['Sáu','Thứ 6'],['Bảy','Thứ 7'],['CN','CN']],DS_BUOI=[['','Chọn'],['Sáng','Sáng'],['Chiều','Chiều']],DS_GIO=[['','Trống'],['A','A'],['B','B'],['C','C'],['D','D']],DS_KY=[['','Không rõ'],['Có','Có'],['Chưa','Chưa']];
+function hienKQ(r){KQ={maLan:r.maLan,dong:r.dong.map(function(d){var o={};for(var k in d)o[k]=d[k];return o;})};KQ.goc=JSON.stringify(gon(KQ.dong));veKQ(r.message,r.khongDoi?'':'tot');}
+function theHtml(d,i){
+  return '<div class="the'+(d.canXem?' ngo':'')+'" data-i="'+i+'">'+
+    '<div class="c2"><label>Thứ</label><select aria-label="Thứ" onchange="doiDong('+i+',\'thu\',this.value)">'+chon(d.thu,DS_THU)+'</select></div>'+
+    '<div class="c2"><label>Buổi</label><select aria-label="Buổi" onchange="doiDong('+i+',\'buoi\',this.value)">'+chon(d.buoi,DS_BUOI)+'</select></div>'+
+    '<div class="c2"><label>Tiết</label><input inputmode="numeric" maxlength="2" aria-label="Tiết" value="'+esc(d.tiet)+'" oninput="doiDong('+i+',\'tiet\',this.value)"></div>'+
+    '<div class="c4"><label>Môn</label><input maxlength="60" aria-label="Môn" value="'+esc(d.mon)+'" oninput="doiDong('+i+',\'mon\',this.value)"></div>'+
+    '<div class="c2"><label>PPCT</label><input maxlength="20" aria-label="Tiết PPCT" value="'+esc(d.ppct)+'" oninput="doiDong('+i+',\'ppct\',this.value)"></div>'+
+    '<div class="c2"><label>Giờ</label><select aria-label="Xếp loại giờ" onchange="doiDong('+i+',\'gio\',this.value)">'+chon(d.gio,DS_GIO)+'</select></div>'+
+    '<div class="c2"><label>GV ký</label><select aria-label="Giáo viên đã ký" onchange="doiDong('+i+',\'ky\',this.value)">'+chon(d.ky,DS_KY)+'</select></div>'+
+    '<div class="c2"><button type="button" class="bo" aria-label="Bỏ dòng này" onclick="boDong('+i+')">Bỏ dòng</button></div>'+
+    (d.hsSua?'<div class="c6 sua">Đã sửa: '+esc(d.hsSua)+'</div>':'')+(d.ghiChu?'<div class="c6 note">'+esc(d.ghiChu)+'</div>':'')+'</div>';
+}
+function veKQ(msg,loai){
+  var h=(msg?'<div class="msg'+(loai?' '+loai:'')+'">'+esc(msg)+'</div>':'')+'<p class="nho">So lại với sổ. Đúng rồi thì không cần làm gì thêm. Sai chỗ nào thì sửa ngay bên dưới rồi bấm Lưu chỉnh sửa. Bấm vào ảnh để phóng to.</p>',nhom=null;
+  KQ.dong.forEach(function(d,i){
+    var g=(d.thu?(d.thu==='CN'?'Chủ nhật':'Thứ '+d.thu):'Chưa rõ thứ')+' · '+(d.buoi||'Chưa rõ buổi')+(d.ngay?' · '+d.ngay:'');
+    if(g!==nhom){nhom=g;h+='<div class="nhom">'+esc(g)+'</div>';}
+    h+=theHtml(d,i);
+  });
+  h+='<div class="hanh"><button type="button" class="nut phu nho" onclick="themDong()">+ Thêm tiết</button><button type="button" class="nut nho" id="nutLuu" onclick="luuSua(this)">Lưu chỉnh sửa</button></div><div id="kqSua"></div>';
+  $('vungKQ').innerHTML=h;capLuu();
+}
+function capLuu(){var n=$('nutLuu');if(n)n.disabled=!coSua();}
+function doiDong(i,k,v){KQ.dong[i][k]=v;capLuu();}
+function boDong(i){KQ.dong.splice(i,1);veKQ('','');}
+function themDong(){var c=KQ.dong[KQ.dong.length-1]||{};KQ.dong.push({thu:c.thu||'',buoi:c.buoi||'',tiet:'',mon:'',ppct:'',gio:'',ky:'',canXem:true,ghiChu:'',ngay:c.ngay||''});veKQ('','');var ds=document.querySelectorAll('.the');if(ds.length)ds[ds.length-1].querySelectorAll('input')[0].focus();}
+function luuSua(btn){
+  var o=$('kqSua');
+  for(var i=0;i<KQ.dong.length;i++){var d=KQ.dong[i];if(!d.thu||!d.buoi||!String(d.tiet).trim()||!String(d.mon).trim()){o.innerHTML='<div class="msg loi">Dòng '+(i+1)+': cần chọn đủ thứ, buổi, tiết và môn.</div>';return;}}
+  btn.disabled=true;btn.textContent='Đang lưu…';
+  google.script.run.withSuccessHandler(function(r){
+    if(!r||!r.ok){btn.textContent='Lưu chỉnh sửa';capLuu();o.innerHTML='<div class="msg loi">'+esc((r&&r.message)||'Chưa lưu được.')+'</div>';return;}
+    hienKQ(r);try{$('kq').scrollIntoView({block:'nearest'});}catch(e){}
+  }).withFailureHandler(function(){btn.textContent='Lưu chỉnh sửa';capLuu();o.innerHTML='<div class="msg loi">Mất kết nối. Phần đã sửa vẫn còn trên màn hình, kiểm tra mạng rồi bấm lưu lại.</div>';}).hsSuaKetQua(KQ.maLan,gon(KQ.dong));
+}
+// Nghẽn giờ cao điểm: ảnh đã lưu, trang tự xếp hàng đọc lại, học sinh chỉ cần giữ trang mở
+function xuLyDoc(r){
+  if(r&&r.luot)veLuot(r.luot);
+  if(r&&r.ok){ketThuc2();hienKQ2(r);return;}
+  if(r&&r.thuLai&&r.maLan&&LAN_LAI<MAX_LAI){LAN_LAI++;henDocLai(r.maLan,r.message);return;}
+  ketThuc2();baoLoiDoc(r&&r.message||'Chưa đọc được ảnh.',r&&r.maLan);
+}
+function henDocLai(ma,msg){
+  var giay=20+Math.floor(Math.random()*21);   // lệch nhau để các lớp không dồn cùng lúc
+  var ve=function(){$('vungKQ').innerHTML='<div class="msg"><span class="spin"></span>'+esc(msg||'Hệ thống đang bận.')+' Ảnh đã lưu. Tự đọc lại sau '+giay+' giây (lần '+LAN_LAI+'/'+MAX_LAI+'). Giữ nguyên trang này.</div><div class="hanh"><button type="button" class="nut phu nho" onclick="tuNhap2(\''+esc(ma)+'\')">Tự nhập</button></div>';};
+  ve();
+  HEN=setInterval(function(){giay--;if(giay>0){ve();return;}clearInterval(HEN);HEN=null;
+    $('vungKQ').innerHTML='<div class="msg"><span class="spin"></span>Đang đọc lại ảnh…</div>';
+    google.script.run.withSuccessHandler(xuLyDoc).withFailureHandler(function(){xuLyDoc({ok:false,thuLai:true,maLan:ma,message:'Mất kết nối.'});}).hsDocLai(ma);
+  },1000);
+}
+function baoLoiDoc(msg,ma){
+  $('vungKQ').innerHTML='<div class="msg loi">'+esc(msg)+'</div>'+(ma?'<div class="hanh"><button type="button" class="nut phu nho" onclick="docLaiTay(\''+esc(ma)+'\')">Thử đọc lại</button><button type="button" class="nut nho" onclick="tuNhap2(\''+esc(ma)+'\')">Tự nhập</button></div><p class="nho">Ảnh đã được lưu, không cần up lại.</p>':'');
+}
+function docLaiTay(ma){if(HEN||DANG_GUI)return;LAN_LAI=0;batDauCho();$('vungKQ').innerHTML='<div class="msg"><span class="spin"></span>Đang đọc lại ảnh…</div>';google.script.run.withSuccessHandler(xuLyDoc).withFailureHandler(function(){ketThuc2();baoLoiDoc('Mất kết nối. Kiểm tra mạng rồi thử lại.',ma);}).hsDocLai(ma);}
+function tuNhap(ma){if(HEN){clearInterval(HEN);HEN=null;}ketThuc2();KQ={maLan:ma,dong:[{thu:'',buoi:'',tiet:'',mon:'',ppct:'',gio:'',ky:'',canXem:true,ghiChu:''}]};KQ.goc='[]';veKQ('Nhập từng tiết theo sổ rồi bấm Lưu chỉnh sửa.','');}
+function batDauCho(){DANG_GUI=true;capNut();$('lop').disabled=true;$('tuan').disabled=true;}
+function ketThuc2(){DANG_GUI=false;$('lop').disabled=false;$('tuan').disabled=false;capNut();}
+function chonAnh2(inp){
+  var f=inp.files&&inp.files[0];inp.value='';
+  if(!f||DANG_GUI)return;
+  if(coSua2()&&!tbXacNhan('Phần vừa sửa chưa lưu sẽ mất. Vẫn gửi ảnh mới?'))return;
+  if(!/^image\//.test(f.type)&&!/\.(heic|heif)$/i.test(f.name)){$('kq').innerHTML='<div class="msg loi">File này không phải ảnh. Hãy chụp hoặc chọn 1 ảnh.</div>';return;}
+  var lop=$('lop').value,t=TUAN[Number($('tuan').value)],ten=tenNhap();
+  if(!lop||!t||ten.length<2)return;
+  KQ=null;TUAN_GUI=t;TEN_GUI=ten;LAN_LAI=0;batDauCho();
+  $('kq').innerHTML='<div class="msg"><span class="spin"></span>Đang chuẩn bị ảnh…</div>';
+  nenAnh(f,function(b64,mime,xem){
+    if(!b64){ketThuc2();$('kq').innerHTML='<div class="msg loi">Không đọc được file ảnh này. Thử chụp lại.</div>';return;}
+    $('kq').innerHTML='<div class="haiCot">'+(xem?'<div class="cotAnh"><img class="xem" alt="Ảnh vừa gửi" src="'+xem+'" onclick="this.classList.toggle(\'to\')"></div>':'')+'<div id="vungKQ"><div class="msg"><span class="spin"></span>Đang chuyển ảnh thành chữ, thường mất 10 đến 30 giây. Đừng tắt trang.</div></div></div>';
+    google.script.run.withSuccessHandler(xuLyDoc).withFailureHandler(function(){ketThuc2();baoLoiDoc('Mất kết nối khi gửi ảnh. Kiểm tra mạng rồi gửi lại.','');}).hsDocAnh(lop,t.ma,t.tuan,b64,mime,ten);
+  });
+}
+/* ===== Gửi ảnh 2 bước: (1) gửi và lưu ảnh, (2) máy đọc. Mất mạng ở bước nào cũng tự làm tiếp, không up lại, không mất thêm lượt.
+   Hàm cũ (chonAnh2, xuLyDoc, henDocLai, docLaiTay, baoLoiDoc) giữ lại, không gọi nữa. ===== */
+var GUI=null,PHIEN=0,CANH=null,CHO_TU=0,LOI_MANG=0,CHO_TOI_DA=480000,BO_TRUOC=false,LAN_SUA_MS=3600000;
+// Nhớ ảnh vừa gửi trên máy này, để lần sau gửi lại biết hỏi có phải gửi nhầm không
+function nhoLan(ma){try{if(ma)localStorage.setItem('hs_lan',JSON.stringify({ma:ma,lop:$('lop').value,so:TUAN_GUI?TUAN_GUI.so:'',luc:Date.now()}));else localStorage.removeItem('hs_lan');}catch(e){}}
+function docLan(){try{var o=JSON.parse(localStorage.getItem('hs_lan')||'null');return o&&o.ma&&Date.now()-o.luc<LAN_SUA_MS?o:null;}catch(e){return null;}}
+function hoiGuiNham(){
+  var o=docLan();if(!o)return '';
+  var d=new Date(o.luc),gio=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  return tbXacNhan('Lúc '+gio+' em đã gửi 1 ảnh của lớp '+o.lop+', tuần thứ '+o.so+'.\n\nBấm OK nếu ảnh đó GỬI NHẦM: ảnh mới sẽ thay hẳn ảnh đó.\n\nBấm Hủy (Cancel) nếu đây là trang khác của tuần: giữ cả 2 ảnh.')?o.ma:'';
+}
+function boAnh3(btn){
+  if(!KQ||!KQ.maLan)return;
+  if(!tbXacNhan('Bỏ ảnh vừa gửi?\n\nThầy cô sẽ không còn thấy kết quả của ảnh này. Lượt đã dùng không được hoàn lại.'))return;
+  var chu=btn.textContent;btn.disabled=true;btn.textContent='Đang bỏ…';
+  var loi=function(m){btn.disabled=false;btn.textContent=chu;$('kqSua').innerHTML='<div class="msg loi">'+esc(m)+'</div>';};
+  google.script.run.withSuccessHandler(function(r){
+    if(!r||!r.ok){loi((r&&r.message)||'Chưa bỏ được ảnh. Thử lại.');return;}
+    if(r.luot)veLuot(r.luot);
+    KQ=null;nhoLan('');nhoCho(null);
+    $('kq').innerHTML='<div class="msg tot">'+esc(r.message)+'</div>';
+    try{$('kq').scrollIntoView({block:'nearest'});}catch(e){}
+  }).withFailureHandler(function(){loi('Mất kết nối. Kiểm tra mạng rồi bấm lại.');}).hsBoAnh(KQ.maLan);
+}
+function maNgauNhien(){var s='';for(var i=0;i<4;i++)s+=Math.floor(Math.random()*2176782336).toString(36);return s+Date.now().toString(36);}
+function nhoCho(o){try{if(o)localStorage.setItem('hs_cho',JSON.stringify(o));else localStorage.removeItem('hs_cho');}catch(e){}}
+function docCho(){try{var o=JSON.parse(localStorage.getItem('hs_cho')||'null');return o&&o.ma&&Date.now()-o.luc<21600000?o:null;}catch(e){return null;}}
+function dungCho3(){if(HEN){clearInterval(HEN);HEN=null;}if(CANH){clearTimeout(CANH);CANH=null;}}
+function chuCho3(chu){var o=$('chuCho');if(o)o.textContent=chu;}
+function chonAnh3(inp){
+  var f=inp.files&&inp.files[0];inp.value='';
+  if(!f||DANG_GUI)return;
+  if(coSua2()&&!tbXacNhan('Phần vừa sửa chưa lưu sẽ mất. Vẫn gửi ảnh mới?'))return;
+  if(!/^image\//.test(f.type)&&!/\.(heic|heif)$/i.test(f.name)){$('kq').innerHTML='<div class="msg loi">File này không phải ảnh. Hãy chụp hoặc chọn 1 ảnh.</div>';return;}
+  var lop=$('lop').value,t=TUAN[Number($('tuan').value)],ten=tenNhap();
+  if(!lop||!t||ten.length<2)return;
+  var boLan=hoiGuiNham();
+  KQ=null;TUAN_GUI=t;TEN_GUI=ten;LAN_LAI=0;LOI_MANG=0;BO_TRUOC=false;batDauCho();
+  $('kq').innerHTML='<div class="msg"><span class="spin"></span>Đang chuẩn bị ảnh…</div>';
+  nenAnh(f,function(b64,mime,xem){
+    if(!b64){ketThuc2();$('kq').innerHTML='<div class="msg loi">Không đọc được file ảnh này. Thử chụp lại.</div>';return;}
+    GUI={lop:lop,t:t,ten:ten,b64:b64,mime:mime,ma:maNgauNhien(),lan:0,boLan:boLan};
+    $('kq').innerHTML='<div class="haiCot">'+(xem?'<div class="cotAnh"><img class="xem" alt="Ảnh vừa gửi" src="'+xem+'" onclick="this.classList.toggle(\'to\')"></div>':'')+'<div id="vungKQ"></div></div>';
+    guiAnh3();
+  });
+}
+function guiAnh3(){
+  var g=GUI;if(!g)return;
+  var p=++PHIEN,kb=Math.round(g.b64.length*0.75/1024);dungCho3();
+  if(!DANG_GUI)batDauCho();
+  $('vungKQ').innerHTML='<div class="msg"><span class="spin"></span>Bước 1/2: đang gửi ảnh ('+(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB')+')…</div>';
+  CANH=setTimeout(function(){if(p===PHIEN)loiGui3();},180000);
+  google.script.run.withSuccessHandler(function(r){if(p===PHIEN)xuLyNhan3(r);}).withFailureHandler(function(){if(p===PHIEN)loiGui3();}).hsNhanAnh(g.lop,g.t.ma,g.t.tuan,g.b64,g.mime,g.ten,g.ma,g.boLan||'');
+}
+function henGui3(giay,truoc){
+  var p=++PHIEN,o=$('vungKQ');dungCho3();
+  o.innerHTML='<div class="msg"><span class="spin"></span><span id="chuCho"></span></div>';
+  var ve=function(){chuCho3(truoc+' Tự gửi lại sau '+giay+' giây, không mất thêm lượt.');};ve();
+  HEN=setInterval(function(){if(p!==PHIEN)return;giay--;if(giay>0){ve();return;}guiAnh3();},1000);
+}
+function baoGui3(msg){
+  dungCho3();ketThuc2();PHIEN++;
+  $('vungKQ').innerHTML='<div class="msg loi">'+esc(msg)+'</div><div class="hanh"><button type="button" class="nut nho" onclick="GUI.lan=0;guiAnh3()">Gửi lại ảnh này</button></div><p class="nho">Không cần chụp lại. Bấm gửi lại không mất thêm lượt.</p>';
+}
+function loiGui3(){
+  var g=GUI;if(!g)return;
+  g.lan++;
+  if(g.lan<3){henGui3(g.lan*5,'Mạng chập chờn nên chưa gửi xong.');return;}
+  baoGui3('Mạng yếu nên chưa gửi được ảnh. Kiểm tra mạng rồi bấm gửi lại.');
+}
+function xuLyNhan3(r){
+  dungCho3();
+  if(r&&r.luot)veLuot(r.luot);
+  if(r&&r.daBo)BO_TRUOC=true;
+  if(r&&r.ok&&r.nhan){nhoLan(r.maLan);nhoCho({ma:r.maLan,lop:GUI.lop,t:GUI.t,ten:GUI.ten,luc:Date.now()});GUI=null;CHO_TU=Date.now();docTiep3(r.maLan);return;}
+  if(r&&r.ok){GUI=null;ketThuc2();hienKQ2(baoBoTruoc(r));return;}
+  if(r&&r.dangNhan){henGui3(8,'Máy đang nhận ảnh.');return;}
+  if(r&&r.hetLuot){GUI=null;ketThuc2();$('vungKQ').innerHTML='<div class="msg loi">'+esc(r.message)+'</div>';return;}
+  baoGui3((r&&r.message)||'Chưa gửi được ảnh.');
+}
+function baoBoTruoc(r){if(BO_TRUOC){r.message=(r.message||'')+' Ảnh gửi nhầm lúc trước đã được bỏ.';BO_TRUOC=false;}return r;}
+function veCho3(ma,chu){
+  $('vungKQ').innerHTML='<div class="msg"><span class="spin"></span><span id="chuCho">'+esc(chu)+'</span></div><div class="hanh"><button type="button" class="nut phu nho" onclick="tuNhap3(\''+esc(ma)+'\')">Tự nhập</button></div><p class="nho">Ảnh đã lưu và đã tính 1 lượt. Lỡ thoát trang thì mở lại sẽ đọc tiếp, không mất thêm lượt.</p>';
+}
+function giayDoc3(){return Math.max(1,Math.round((Date.now()-CHO_TU)/1000));}
+function docTiep3(ma){
+  var p=++PHIEN,chu=function(){return 'Bước 2/2: máy đang đọc ảnh, đã '+giayDoc3()+' giây…';};dungCho3();
+  veCho3(ma,chu());
+  HEN=setInterval(function(){chuCho3(chu());},1000);
+  CANH=setTimeout(function(){if(p===PHIEN)docTiep3(ma);},100000);   // lâu chưa trả lời: hỏi lại, máy chủ vẫn chạy dù kết nối cũ đã mất
+  google.script.run.withSuccessHandler(function(r){if(p===PHIEN)xuLyDoc3(r,ma);}).withFailureHandler(function(){if(p===PHIEN)matMang3(ma);}).hsDocTiep(ma);
+}
+function henLai3(ma,giay,truoc){
+  var p=++PHIEN;dungCho3();veCho3(ma,'');
+  var ve=function(){chuCho3(truoc+' Tự kiểm tra lại sau '+giay+' giây.');};ve();
+  HEN=setInterval(function(){if(p!==PHIEN)return;giay--;if(giay>0){ve();return;}docTiep3(ma);},1000);
+}
+function xuLyDoc3(r,ma){
+  dungCho3();LOI_MANG=0;
+  if(r&&r.luot)veLuot(r.luot);
+  if(r&&r.ok){nhoCho(null);ketThuc2();hienKQ2(baoBoTruoc(r));return;}
+  if(r&&r.boRoi){nhoCho(null);ketThuc2();PHIEN++;$('vungKQ').innerHTML='<div class="msg">'+esc(r.message)+'</div>';return;}
+  if(r&&r.dangDoc){
+    if(Date.now()-CHO_TU<CHO_TOI_DA){henLai3(ma,8,'Máy vẫn đang đọc ảnh, đã '+giayDoc3()+' giây.');return;}
+    nhoCho(null);ketThuc2();baoLoiDoc3('Máy đọc lâu hơn bình thường. Bấm Thử đọc lại để xem kết quả.',ma);return;
+  }
+  if(r&&r.thuLai&&LAN_LAI<MAX_LAI){
+    LAN_LAI++;
+    var giay=Math.min(90,(Number(r.cho)||20)+Math.floor(Math.random()*21));   // lệch nhau để các lớp không dồn cùng lúc
+    henLai3(ma,giay,(r.message||'Hệ thống đang bận.')+' (lần '+LAN_LAI+'/'+MAX_LAI+').');return;
+  }
+  nhoCho(null);ketThuc2();baoLoiDoc3((r&&r.message)||'Chưa đọc được ảnh.',ma);
+}
+function matMang3(ma){
+  LOI_MANG++;
+  if(LOI_MANG>6){dungCho3();ketThuc2();baoLoiDoc3('Mất kết nối. Kiểm tra mạng rồi bấm Thử đọc lại.',ma);return;}
+  henLai3(ma,10,'Mạng chập chờn, ảnh đã lưu an toàn.');
+}
+function baoLoiDoc3(msg,ma){
+  PHIEN++;
+  $('vungKQ').innerHTML='<div class="msg loi">'+esc(msg)+'</div><div class="hanh"><button type="button" class="nut phu nho" onclick="docLaiTay3(\''+esc(ma)+'\')">Thử đọc lại</button><button type="button" class="nut nho" onclick="tuNhap3(\''+esc(ma)+'\')">Tự nhập</button></div><p class="nho">Ảnh đã được lưu, không cần up lại, không mất thêm lượt.</p>';
+}
+function docLaiTay3(ma){if(DANG_GUI)return;LAN_LAI=0;LOI_MANG=0;CHO_TU=Date.now();nhoCho({ma:ma,lop:$('lop').value,t:TUAN_GUI,ten:TEN_GUI,luc:Date.now()});batDauCho();docTiep3(ma);}
+function tuNhap3(ma){PHIEN++;dungCho3();nhoCho(null);tuNhap2(ma);}
+// Mở lại trang khi ảnh trước chưa đọc xong: đọc tiếp, khỏi up lại
+function tiepCho3(){
+  var o=docCho();if(!o||DANG_GUI||KQ)return;
+  if(o.lop)$('lop').value=o.lop;
+  TUAN_GUI=o.t;TEN_GUI=o.ten||'';LAN_LAI=0;LOI_MANG=0;CHO_TU=Date.now();batDauCho();
+  $('kq').innerHTML='<div class="haiCot"><div id="vungKQ"></div></div>';
+  docTiep3(o.ma);
+}
+/* ===== GIAO DIỆN SỔ GIẤY: mỗi buổi là 1 khối tiết 1 đến 5, ô Ngày/Thứ/Buổi gộp dọc, gõ thẳng vào ô. Dòng trống để thêm tiết, xóa môn là bỏ tiết ===== */
+var TUAN_GUI=null,TEN_GUI='',THU_SO={'Hai':0,'Ba':1,'Tư':2,'Năm':3,'Sáu':4,'Bảy':5,'CN':6};
+var DS_THU2=[['','…'],['Hai','2'],['Ba','3'],['Tư','4'],['Năm','5'],['Sáu','6'],['Bảy','7'],['CN','CN']],DS_BUOI2=[['','…'],['Sáng','Sáng'],['Chiều','Chiều']],DS_GIO2=[['',''],['A','A'],['B','B'],['C','C'],['D','D']],DS_KY2=[['',''],['Có','Có'],['Chưa','Chưa']];
+function ve2(r){
+  if(!r||!r.ok){$('root').innerHTML='<div class="msg loi">'+esc((r&&r.message)||'Chưa mở được trang.')+'</div>';return;}
+  if(!r.dsLop.length){$('root').innerHTML='<div class="msg loi">Chưa có lớp nào trong dữ liệu. Báo giáo viên giúp.</div>';return;}
+  var nho=nhoLop(),lop='<option value="">Chọn lớp</option>'+r.dsLop.map(function(l){return '<option'+(l===nho?' selected':'')+'>'+esc(l)+'</option>';}).join('');
+  var tuan='';TUAN=[];
+  r.ky.forEach(function(k){
+    tuan+='<optgroup label="'+esc(k.ten)+'">';
+    k.tuan.forEach(function(t){var i=TUAN.length;TUAN.push({ma:k.ma,tuan:t.tuan,so:t.so,tu:t.tu});tuan+='<option value="'+i+'"'+(k.ma===r.maKy&&t.tuan===r.tuan?' selected':'')+'>'+esc(t.nhan)+'</option>';});
+    tuan+='</optgroup>';
+  });
+  $('root').innerHTML='<div class="dongChon"><div><label for="lop">Lớp</label><select id="lop" onchange="nhoLop(this.value);capNut();veMau();capLuot()">'+lop+'</select></div>'+
+    '<div><label for="tuan">Tuần thứ</label><select id="tuan" onchange="veMau()">'+tuan+'</select></div>'+
+    '<div class="oTen"><label for="hoTenNhap">Họ tên học sinh nhập</label><input id="hoTenNhap" maxlength="60" autocomplete="name" placeholder="Em gõ họ tên của mình" value="'+esc(nhoTen())+'" oninput="nhoTen(this.value);capNut();veMau()"></div>'+
+    '<label class="nut" id="nut">Chụp hoặc chọn ảnh<input type="file" id="anh" accept="image/*" onchange="chonAnh4(this)" aria-label="Chụp hoặc chọn ảnh buổi học"></label></div>'+
+    '<div id="luot" class="luot" role="status">Đang xem số lượt còn lại…</div>'+
+    '<p class="nho">Chụp sau khi hết buổi học: mở sổ đúng tuần, chụp thẳng, đủ sáng, đủ cả 2 trang. Máy (AI Gemini) đọc ảnh rồi điền vào bảng, sai chỗ nào thì sửa lại. Ảnh và tên người nhập được lưu để nhà trường đối chiếu.</p>'+
+    '<div id="kq"></div>';
+  capNut();veMau();capLuot();tiepCho3();
+}
+function ngayMs(s){var q=String(s||'').split('/');return q.length===3?Date.UTC(+q[2],+q[1]-1,+q[0]):0;}
+function ngayChu(ms,nam){var d=new Date(ms),n=('0'+d.getUTCDate()).slice(-2),t=('0'+(d.getUTCMonth()+1)).slice(-2);return n+'/'+t+(nam?'/'+d.getUTCFullYear():'');}
+function dauTuan(t,lop,ten){
+  var a=t?ngayMs(t.tu):0;
+  return '<div class="so-tuan"><b>TUẦN THỨ: '+esc(t?t.so:'')+'</b>'+(a?' <span class="gach">Từ ngày '+ngayChu(a,true)+'</span> <span class="gach">Đến ngày '+ngayChu(a+5*86400000,true)+'</span>':'')+(lop?' <span class="gach">· Lớp '+esc(lop)+'</span>':'')+(ten?' <span class="gach">· Học sinh nhập: '+esc(ten)+'</span>':'')+'</div>';
+}
+function dauBang(mau){
+  return '<table class="bang'+(mau?' mau':'')+'"><colgroup><col class="c1"><col class="c2"><col><col class="c4"><col class="c8"><col class="c9"></colgroup><thead><tr>'+
+    '<th>Buổi, Thứ, ngày/tháng<small>(1)</small></th><th>Tiết<small>(2)</small></th><th>Môn học<small>(3)</small></th><th>Tiết theo PPCT<small>(4)</small></th><th>Xếp loại tiết học<small>(8)</small></th><th>GV ký tên<small>(9)</small></th></tr></thead>';
+}
+function ngayKhoi(b,t){var a=t?ngayMs(t.tu):0;return a&&THU_SO[b.thu]!=null?ngayChu(a+THU_SO[b.thu]*86400000):'…';}
+function khoiTrong(thu,buoi){var h=[];for(var i=1;i<=5;i++)h.push({tiet:String(i),mon:'',ppct:'',gio:'',ky:''});return {thu:thu||'',buoi:buoi||'',hang:h};}
+// Trang sổ trống trước khi up: cho thấy máy sẽ điền vào đâu
+function veMau(){
+  var o=$('kq');if(!o||KQ||DANG_GUI||o.querySelector('.haiCot'))return;
+  var t=TUAN[Number($('tuan').value)],h=dauTuan(t,$('lop').value,tenNhap());
+  h+=dauBang(true)+khoiHtml(khoiTrong('Hai','Sáng'),0,t,true)+khoiHtml(khoiTrong('Hai','Chiều'),1,t,true)+'</table>';
+  o.innerHTML='<div class="so">'+h+'</div><p class="nho">Bảng trên là mẫu. Chụp ảnh xong, máy sẽ điền từng buổi vào đây.</p>';
+}
+function chonThe(gt,ds,lop,aria,sk,mau){return '<select class="'+lop+'" aria-label="'+aria+'"'+(mau?' disabled tabindex="-1"':' onchange="'+sk+'"')+'>'+chon(gt,ds)+'</select>';}
+function khoiHtml(b,i,t,mau){
+  var n=b.hang.length,h='<tbody>';
+  b.hang.forEach(function(d,j){
+    var sk=function(k){return 'doiO2('+i+','+j+',\''+k+'\',this)';},dis=mau?' disabled tabindex="-1"':'';
+    h+='<tr id="k'+i+'h'+j+'"'+(d.canXem?' class="ngo"':'')+'>'+
+      (j===0?'<td class="o1" rowspan="'+n+'"><div class="hang1">Ngày <b id="ng'+i+'">'+esc(ngayKhoi(b,t))+'</b></div>'+
+        '<div class="hang1">Thứ '+chonThe(b.thu,DS_THU2,b.thu?'':'thieu','Thứ của buổi '+(i+1),'doiKhoi2('+i+',\'thu\',this)',mau)+'</div>'+
+        '<div class="hang1">Buổi '+chonThe(b.buoi,DS_BUOI2,b.buoi?'':'thieu','Buổi '+(i+1),'doiKhoi2('+i+',\'buoi\',this)',mau)+'</div>'+
+        (mau?'':'<button type="button" class="boBuoi" onclick="boKhoi2('+i+')">Bỏ buổi này</button>')+'</td>':'')+
+      '<td class="tiet">'+esc(d.tiet)+'</td>'+
+      '<td class="mon"><textarea rows="1" maxlength="60" aria-label="Môn tiết '+esc(d.tiet)+'" autocomplete="off"'+dis+' onkeydown="if(event.key===\'Enter\')event.preventDefault()" oninput="'+sk('mon')+';canO(this)">'+esc(d.mon)+'</textarea>'+(d.hsSua?'<span class="ghi sua">Đã sửa: '+esc(d.hsSua)+'</span>':'')+(d.ghiChu?'<span class="ghi">'+esc(d.ghiChu)+'</span>':'')+'</td>'+
+      '<td><input maxlength="20" aria-label="Tiết PPCT tiết '+esc(d.tiet)+'" autocomplete="off" value="'+esc(d.ppct)+'"'+dis+' oninput="'+sk('ppct')+'"></td>'+
+      '<td class="oc">'+chonThe(d.gio,DS_GIO2,'','Xếp loại tiết '+d.tiet,sk('gio'),mau)+'</td>'+
+      '<td class="oc">'+chonThe(d.ky,DS_KY2,d.ky==='Chưa'?'chuaky':'','GV ký tiết '+d.tiet,sk('ky'),mau)+'</td></tr>';
+  });
+  return h+'</tbody>';
+}
+function tachKhoi(ds){
+  var khoi=[],m={};
+  ds.forEach(function(d){var k=(d.thu||'')+'|'+(d.buoi||''),b=m[k];if(!b){b={thu:d.thu||'',buoi:d.buoi||'',goc:[]};m[k]=b;khoi.push(b);}b.goc.push(d);});
+  khoi.forEach(function(b){
+    var theo={},le=[],max=5;
+    b.goc.forEach(function(d){var t=Number(d.tiet);if(t>=1&&!theo[t]){theo[t]=d;if(t>max)max=t;}else le.push(d);});
+    b.hang=[];
+    for(var t=1;t<=max;t++){var o=theo[t];b.hang.push(o?{tiet:String(t),mon:o.mon||'',ppct:o.ppct||'',gio:o.gio||'',ky:o.ky||'',canXem:!!o.canXem,ghiChu:o.ghiChu||'',hsSua:o.hsSua||''}:{tiet:String(t),mon:'',ppct:'',gio:'',ky:''});}
+    le.forEach(function(d){   // máy không đọc được số tiết: đặt vào dòng trống đầu tiên, tô vàng để học sinh kiểm tra rồi lưu
+      var h=null;for(var i=0;i<b.hang.length;i++)if(!b.hang[i].mon&&!b.hang[i].ppct){h=b.hang[i];break;}
+      if(!h){h={tiet:String(b.hang.length+1)};b.hang.push(h);}
+      h.mon=d.mon||'';h.ppct=d.ppct||'';h.gio=d.gio||'';h.ky=d.ky||'';h.canXem=true;h.hsSua=d.hsSua||'';h.ghiChu='Máy chưa đọc được số tiết, kiểm tra lại rồi lưu.'+String(d.ghiChu||'').replace(/Chưa rõ tiết(; )?/,' ').replace(/^\s+$/,'');
+    });
+    delete b.goc;
+  });
+  return khoi;
+}
+// Mỗi ngày trên sổ có đủ 2 buổi: ngày nào máy chỉ đọc được 1 buổi thì thêm khối trống cho buổi còn lại. Khối trống không gửi lên máy chủ.
+function duBuoi2(khoi){
+  var co={},out=[];
+  khoi.forEach(function(b){co[b.thu+'|'+b.buoi]=1;});
+  khoi.forEach(function(b){
+    if(b.thu&&b.buoi==='Chiều'&&!co[b.thu+'|Sáng']){co[b.thu+'|Sáng']=1;out.push(khoiTrong(b.thu,'Sáng'));}
+    out.push(b);
+    if(b.thu&&b.buoi==='Sáng'&&!co[b.thu+'|Chiều']){co[b.thu+'|Chiều']=1;out.push(khoiTrong(b.thu,'Chiều'));}
+  });
+  return out;
+}
+function phang(khoi){
+  var out=[];
+  khoi.forEach(function(b){b.hang.forEach(function(h){
+    var mon=String(h.mon||'').trim(),pp=String(h.ppct||'').trim();
+    if(mon||pp||h.gio||h.ky)out.push({thu:b.thu,buoi:b.buoi,tiet:String(h.tiet),mon:mon,ppct:pp,gio:h.gio||'',ky:h.ky||''});
+  });});
+  return out;
+}
+function khoaSo(ds){return JSON.stringify(ds.map(function(d){return [d.thu||'',d.buoi||'',String(d.tiet==null?'':d.tiet),String(d.mon||'').trim(),String(d.ppct||'').trim(),d.gio||'',d.ky||''];}).sort());}
+function coSua2(){return !!KQ&&!!KQ.khoi&&khoaSo(phang(KQ.khoi))!==KQ.goc;}
+function hienKQ2(r){KQ={maLan:r.maLan,goc:khoaSo(r.dong),khoi:duBuoi2(tachKhoi(r.dong))};nhoLan(r.maLan);veSo(r.message,r.khongDoi?'':'tot');}
+function veSo(msg,loai){
+  var t=TUAN_GUI,h='<div class="so">'+dauTuan(t,$('lop').value,TEN_GUI)+dauBang(false);
+  KQ.khoi.forEach(function(b,i){h+=khoiHtml(b,i,t,false);});
+  h+='</table></div><div class="hanh"><button type="button" class="nut phu nho" onclick="themKhoi2()">+ Thêm buổi</button><button type="button" class="nut nho" id="nutLuu" onclick="luuSua2(this)">Lưu chỉnh sửa</button><button type="button" class="nut phu nho" onclick="boAnh3(this)">Ảnh này gửi nhầm</button></div><div id="kqSua"></div>'+
+    '<p class="nho">So lại với sổ. Đúng rồi thì không cần làm gì thêm. Sai ô nào thì sửa ô đó, thiếu tiết thì điền vào dòng trống, thừa tiết thì xóa tên môn, rồi bấm Lưu chỉnh sửa. Ô tô vàng là chỗ máy chưa chắc. Bấm vào ảnh để phóng to. Gửi nhầm lớp, nhầm tuần hoặc nhầm trang thì bấm Ảnh này gửi nhầm rồi gửi lại. Gửi lại cùng buổi thì máy lấy ảnh mới nhất.</p>';
+  $('vungKQ').innerHTML=(msg?'<div class="msg'+(loai?' '+loai:'')+'">'+esc(msg)+'</div>':'')+h;
+  [].forEach.call($('vungKQ').querySelectorAll('td.mon textarea'),canO);
+  capLuu2();
+}
+// Tên môn dài thì ô tự cao lên cho đủ chữ, như viết xuống dòng trên sổ
+function canO(o){o.style.height='auto';o.style.height=Math.max(o.scrollHeight,33)+'px';}
+function capLuu2(){var n=$('nutLuu');if(n)n.disabled=!coSua2();}
+function doiO2(i,j,k,o){if(k==='mon'&&/\n/.test(o.value))o.value=o.value.replace(/\s*\n\s*/g,' ');KQ.khoi[i].hang[j][k]=o.value;if(k==='ky')o.className=o.value==='Chưa'?'chuaky':'';capLuu2();}
+function doiKhoi2(i,k,o){var b=KQ.khoi[i];b[k]=o.value;o.className=o.value?'':'thieu';if(k==='thu'){var n=$('ng'+i);if(n)n.textContent=ngayKhoi(b,TUAN_GUI);}capLuu2();}
+function boKhoi2(i){KQ.khoi.splice(i,1);if(!KQ.khoi.length)KQ.khoi.push(khoiTrong('',''));veSo('','');}
+function themKhoi2(){var c=KQ.khoi[KQ.khoi.length-1]||{};KQ.khoi.push(khoiTrong(c.buoi==='Sáng'?c.thu:'',c.buoi==='Sáng'?'Chiều':''));veSo('','');var ds=document.querySelectorAll('#vungKQ table.bang tbody');if(ds.length)try{ds[ds.length-1].scrollIntoView({block:'center'});}catch(e){}}
+function luuSua2(btn){
+  var o=$('kqSua'),ds=phang(KQ.khoi),da={},loi='';
+  if(!ds.length)loi='Phải còn ít nhất 1 tiết. Nếu chụp nhầm thì hãy gửi lại ảnh.';
+  KQ.khoi.forEach(function(b,i){
+    if(loi||!b.hang.some(function(h){return String(h.mon||'').trim()||String(h.ppct||'').trim()||h.gio||h.ky;}))return;
+    if(!b.thu||!b.buoi){loi='Khối thứ '+(i+1)+': chọn đủ thứ và buổi.';return;}
+    var k=b.thu+'|'+b.buoi;if(da[k]){loi='Thứ '+b.thu+' buổi '+b.buoi+' bị ghi 2 khối. Bỏ bớt 1 khối.';return;}da[k]=1;
+    b.hang.forEach(function(h){if(!loi&&!String(h.mon||'').trim()&&(String(h.ppct||'').trim()||h.gio||h.ky))loi='Thứ '+b.thu+' buổi '+b.buoi+' tiết '+h.tiet+': chưa có tên môn.';});
+  });
+  if(loi){o.innerHTML='<div class="msg loi">'+esc(loi)+'</div>';return;}
+  btn.disabled=true;btn.textContent='Đang lưu…';
+  google.script.run.withSuccessHandler(function(r){
+    if(!r||!r.ok){btn.textContent='Lưu chỉnh sửa';capLuu2();o.innerHTML='<div class="msg loi">'+esc((r&&r.message)||'Chưa lưu được.')+'</div>';return;}
+    hienKQ2(r);try{$('vungKQ').scrollIntoView({block:'nearest'});}catch(e){}
+  }).withFailureHandler(function(){btn.textContent='Lưu chỉnh sửa';capLuu2();o.innerHTML='<div class="msg loi">Mất kết nối. Phần đã sửa vẫn còn trên màn hình, kiểm tra mạng rồi bấm lưu lại.</div>';}).hsSuaKetQua(KQ.maLan,ds);
+}
+function tuNhap2(ma){if(HEN){clearInterval(HEN);HEN=null;}ketThuc2();KQ={maLan:ma,goc:'[]',khoi:[khoiTrong('','')]};veSo('Điền theo sổ: chọn thứ, buổi rồi gõ từng tiết, xong bấm Lưu chỉnh sửa.','');}
+/* ===== Số lượt còn lại: hết thì khóa nút, báo giờ quay lại. Các lớp tự dàn ra nhiều buổi, nhiều ngày ===== */
+var LUOT=null,HEN_LUOT=null;
+function hetLuot(){return !!LUOT&&(LUOT.conTruong<=0||(LUOT.conLop!=null&&LUOT.lop===($('lop')?$('lop').value:'')&&LUOT.conLop<=0));}
+function capLuot(){
+  if(!$('lop'))return;
+  google.script.run.withSuccessHandler(veLuot).withFailureHandler(function(){var o=$('luot');if(o&&!LUOT)o.textContent='Chưa xem được số lượt còn lại. Em vẫn thử gửi được.';}).hsLuot($('lop').value);
+}
+function veLuot(l){
+  if(!l)return;
+  LUOT=l;var o=$('luot');if(!o)return;
+  if(HEN_LUOT){clearTimeout(HEN_LUOT);HEN_LUOT=null;}
+  var het=hetLuot();
+  o.className='luot'+(het?' het':'');
+  if(l.hetGoogle)o.textContent='Hôm nay đã hết lượt đọc ảnh miễn phí của Google. Em quay lại gửi sau '+l.moi+' nhé.';
+  else if(l.conTruong<=0)o.textContent='Toàn trường đã dùng hết '+l.maxTruong+' lượt gửi ảnh. Em quay lại gửi sau '+l.moi+' nhé.';
+  else if(het)o.textContent='Lớp '+l.lop+' đã gửi đủ '+l.maxLop+' ảnh. Em quay lại gửi sau '+l.moi+' nhé.';
+  else o.innerHTML='Toàn trường còn <b>'+esc(l.conTruong)+'</b>/'+esc(l.maxTruong)+' lượt gửi ảnh'+(l.conLop!=null?' · Lớp '+esc(l.lop)+' còn <b>'+esc(l.conLop)+'</b>/'+esc(l.maxLop):'')+' · Làm mới lúc '+esc(l.moi);
+  capNut();
+  if(het)HEN_LUOT=setTimeout(capLuot,300000);   // đang hết lượt mà để trang mở: tự xem lại sau 5 phút
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!DANG_GUI)capLuot();});   // quay lại trang sau một lúc thì cập nhật số lượt
+/* (2026-11-26) Gửi ảnh — bản 4: KHÔNG dùng hộp thoại của trình duyệt. Hỏi ngay trên trang (ô hỏi đặt TRÊN khung kết quả, không xóa phần đang sửa):
+   • còn phần sửa chưa lưu → "Vẫn gửi ảnh mới" / "Thôi";
+   • vừa gửi 1 ảnh (còn trong thời gian cho sửa) → "Ảnh trước GỬI NHẦM → thay" / "Trang KHÁC của tuần → giữ cả 2" / "Thôi".
+   (chonAnh3 / hoiGuiNham giữ nguyên, không gọi nữa) */
+function hsHoi(msg,nut){
+  var cu=$('hsHoi');if(cu&&cu.parentNode)cu.parentNode.removeChild(cu);
+  var kq=$('kq');if(!kq)return;
+  var o=document.createElement('div');o.id='hsHoi';o.className='msg';
+  o.innerHTML='<div style="white-space:pre-line;font-weight:700"></div><div class="hanh hs-hoi-nut" style="flex-wrap:wrap"></div>';
+  o.firstChild.textContent=msg;
+  var w=o.querySelector('.hs-hoi-nut');
+  nut.forEach(function(b){var e=document.createElement('button');e.type='button';e.className=b.lop||'nut nho';e.textContent=b.nhan;e.onclick=function(){if(o.parentNode)o.parentNode.removeChild(o);b.fn();};w.appendChild(e);});
+  kq.parentNode.insertBefore(o,kq);
+  try{o.scrollIntoView({block:'nearest'});}catch(e){}
+}
+function chonAnh4(inp){
+  var f=inp.files&&inp.files[0];inp.value='';
+  if(!f||DANG_GUI)return;
+  if(!/^image\//.test(f.type)&&!/\.(heic|heif)$/i.test(f.name)){$('kq').innerHTML='<div class="msg loi">File này không phải ảnh. Hãy chụp hoặc chọn 1 ảnh.</div>';return;}
+  var lop=$('lop').value,t=TUAN[Number($('tuan').value)],ten=tenNhap();
+  if(!lop||!t||ten.length<2)return;
+  var buoc2=function(){
+    var o=docLan();
+    if(!o){guiAnh4(f,lop,t,ten,'');return;}
+    var d=new Date(o.luc),gio=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    hsHoi('Lúc '+gio+' em đã gửi 1 ảnh của lớp '+o.lop+', tuần thứ '+o.so+'. Ảnh mới này là:',[
+      {nhan:'Ảnh lúc '+gio+' GỬI NHẦM → thay bằng ảnh này',fn:function(){guiAnh4(f,lop,t,ten,o.ma);}},
+      {nhan:'Trang KHÁC của tuần → giữ cả 2 ảnh',fn:function(){guiAnh4(f,lop,t,ten,'');}},
+      {nhan:'Thôi, không gửi',lop:'nut phu nho',fn:function(){}}]);
+  };
+  if(coSua2()){hsHoi('Phần vừa sửa chưa lưu sẽ mất. Vẫn gửi ảnh mới?',[{nhan:'Vẫn gửi ảnh mới',fn:buoc2},{nhan:'Thôi — để em lưu phần sửa trước',lop:'nut phu nho',fn:function(){}}]);return;}
+  buoc2();
+}
+function guiAnh4(f,lop,t,ten,boLan){
+  if(DANG_GUI)return;
+  KQ=null;TUAN_GUI=t;TEN_GUI=ten;LAN_LAI=0;LOI_MANG=0;BO_TRUOC=false;batDauCho();
+  $('kq').innerHTML='<div class="msg"><span class="spin"></span>Đang chuẩn bị ảnh…</div>';
+  nenAnh(f,function(b64,mime,xem){
+    if(!b64){ketThuc2();$('kq').innerHTML='<div class="msg loi">Không đọc được file ảnh này. Thử chụp lại.</div>';return;}
+    GUI={lop:lop,t:t,ten:ten,b64:b64,mime:mime,ma:maNgauNhien(),lan:0,boLan:boLan||''};
+    $('kq').innerHTML='<div class="haiCot">'+(xem?'<div class="cotAnh"><img class="xem" alt="Ảnh vừa gửi" src="'+xem+'" onclick="this.classList.toggle(\'to\')"></div>':'')+'<div id="vungKQ"></div></div>';
+    guiAnh3();
+  });
+}
+</script><script src="assets/khoi-dong.js"></script>
+</body></html>
