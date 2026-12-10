@@ -729,7 +729,7 @@
 // TRẠNG THÁI & TIỆN ÍCH CHUNG
 // ============================================================================
 // Link Web App Google Apps Script (/exec) của trường:
-var API_URL = 'https://script.google.com/macros/s/AKfycbwplq9tbKpYPD6wREVMp_w5p7Mb87qeZQzr_u0JF-5A1_5s6m3DJCr4oiyyabcIeWEd/exec';
+var API_URL = 'https://tracuu-pnh.thptphanngochien1994.workers.dev';
 
 function getQueryParam_(name) {
   try { return new URLSearchParams(window.location.search).get(name) || ''; } catch (e) { return ''; }
@@ -882,11 +882,12 @@ function cacheSet_(key, val) {
 
 async function refreshAllWithCloud_() {
   cacheClearAll_();
+  try { await callServer('__cfPurgeCache'); } catch (e) {}
   if (STATE.gvPin) {
     try { await callServer('apiAdminClearServerCache', STATE.gvPin); } catch (e) {}
   }
   switchGvTab(STATE.gvTab);
-  toast('Đã làm mới toàn bộ dữ liệu & bộ nhớ đệm!', 'ok');
+  toast('Đã làm mới toàn bộ dữ liệu & bộ nhớ đệm Cloud!', 'ok');
 }
 
 function cacheClearAll_() {
