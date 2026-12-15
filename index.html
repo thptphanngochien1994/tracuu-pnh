@@ -2475,7 +2475,7 @@ function renderKhaoThiShell() {
             '<button class="btn btn-danger btn-sm" title="Xóa phiên đang chọn" onclick="ktQuickDeleteSelectedSession()">🗑️</button>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<button class="btn btn-success btn-sm" onclick="ktQuickSyncToTraCuu()">🚀 Đẩy sang Tra cứu HS</button>' +
+            '<button class="btn btn-success btn-sm" onclick="openKtSyncModal(false)">🔄 Đồng bộ Tra cứu</button>' +
           '</div>' +
         '</div>' +
         '<div id="ktMainHost"></div>' +
@@ -2840,8 +2840,7 @@ async function renderKtOverview() {
         '<div class="kt-kpi-card"><div class="kt-kpi-lbl">Lỗi dữ liệu</div><div class="kt-kpi-num" style="color:' + errColor + '">' + esc(errNum) + '</div><div class="kt-kpi-meta">' + esc(warnNum) + ' cảnh báo · ' + esc(chuaXep) + ' lượt chưa xếp phòng<br><a href="#" onclick="switchKtSub(\'check\');return false" style="color:#1f5fcc">Xem chi tiết</a></div></div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-head"><div><h3 class="card-title">Các bước tổ chức một kỳ thi</h3><p class="card-sub">Làm lần lượt từ trên xuống. Sang kỳ mới chỉ cần sửa cấu hình và nhập danh sách mới.</p></div>' +
-          '<button class="btn btn-success btn-sm" onclick="ktQuickSyncToTraCuu()">🔄 Đồng bộ Tra cứu HS</button></div>' +
+        '<div class="card-head"><div><h3 class="card-title">Các bước tổ chức một kỳ thi</h3><p class="card-sub">Làm lần lượt từ trên xuống. Khi xong bấm nút <strong>🔄 Đồng bộ Tra cứu</strong> ở góc trên.</p></div></div>' +
         '<div class="kt-step-list">' +
           steps.map(function(s) {
             return '<div class="kt-step-row"><div class="kt-step-left"><div class="kt-step-num">' + s.n + '</div><div><div class="kt-step-title">' + esc(s.t) + '</div><div class="kt-step-desc">' + esc(s.d) + '</div></div></div>' +
@@ -3093,8 +3092,7 @@ function drawKtTableEditor() {
     extraBtns =
       '<button class="btn btn-soft btn-sm" onclick="downloadKtTableTemplate(\'' + esc(t.name) + '\')">⬇️ Tải mẫu Excel</button>' +
       '<label class="btn btn-outline btn-sm" style="cursor:pointer">⬆️ Nhập Excel<input type="file" accept=".xlsx,.xls" hidden onchange="importKtTableExcel(this)"></label>' +
-      (t.name === 'Lịch thi' ? '<button class="btn btn-success btn-sm" onclick="openKtSyncModal(true)">🚀 Đẩy Lịch thi sang Tra cứu</button>' : '') +
-      (t.name === 'Phòng' ? '<button class="btn btn-success btn-sm" onclick="openKtRoomFixModal(\'phong\')">🔄 Đồng bộ với phòng đã xếp</button>' : '');
+      (t.name === 'Phòng' ? '<button class="btn btn-soft btn-sm" onclick="openKtRoomFixModal(\'phong\')">⚡ Cập nhật sức chứa phòng</button>' : '');
   }
   var hintHtml = '';
   if ($('ktMainHost')) $('ktMainHost').innerHTML = '<div class="card"><div class="card-head">' +
@@ -3439,8 +3437,7 @@ async function renderKtAssign() {
 
     if ($('ktMainHost')) $('ktMainHost').innerHTML =
       '<div class="card">' +
-        '<div class="card-head"><h3 class="card-title">🧩 Xếp phòng</h3>' +
-          '<button class="btn btn-success btn-sm" onclick="openKtSyncModal()">🚀 Đẩy Tra cứu</button></div>' +
+        '<div class="card-head"><h3 class="card-title">🧩 Xếp phòng</h3></div>' +
         '<div class="field mb-2"><label>Chọn Khối</label><div class="check-group">' + khoiCbs + '</div></div>' +
         '<div class="field mb-2"><label>Chọn Môn</label><div class="check-group">' + monCbs + '</div></div>' +
         '<div class="btn-row mt-2">' +
@@ -3475,8 +3472,6 @@ async function runKtAssign(mode) {
       '<div class="alert alert-ok">' +
         '<div><strong>✅ Đã hoàn tất xếp phòng!</strong> ' + esc(Array.isArray(res) ? res.join(' | ') : (res && res.msg || 'Đã xếp xong.')) + '</div>' +
         '<div class="btn-row mt-2">' +
-          '<button class="btn btn-success btn-sm" onclick="ktQuickSyncToTraCuu()">🔄 Đồng bộ với Tra cứu HS</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="openKtSyncModal()">⚙️ Chọn kỳ / khối</button>' +
           '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'seating\')">🪑 Sơ đồ chỗ ngồi</button>' +
         '</div>' +
       '</div>';
@@ -3508,8 +3503,6 @@ async function runKtAssignCombo(mode) {
       '<div class="alert alert-ok">' +
         '<div><strong>✅ Đã xếp tổ hợp xong!</strong> ' + esc(res.msg) + '</div>' +
         '<div class="btn-row mt-2">' +
-          '<button class="btn btn-success btn-sm" onclick="ktQuickSyncToTraCuu()">🔄 Đồng bộ với Tra cứu HS</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="openKtSyncModal()">⚙️ Chọn kỳ / khối</button>' +
           '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'seating\')">🪑 Sơ đồ chỗ ngồi</button>' +
           '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'multicheck\')">🔎 Mở danh sách kiểm dò</button>' +
         '</div>' +
@@ -3688,16 +3681,21 @@ function drawKtMultiCheck() {
   var q = ($('ktMcFilter') && $('ktMcFilter').value || '').trim().toLowerCase();
   var allRooms = d.rooms || [];
   var overCnt = 0, splitRoomCnt = 0, totalSt = 0;
+  function isRoomOverCap_(rm) {
+    var peak = rm.maxPerMon !== undefined ? rm.maxPerMon : rm.siSo;
+    return !!(rm.sucChua && peak > rm.sucChua);
+  }
   allRooms.forEach(function(rm) {
     totalSt += rm.siSo || 0;
-    if (rm.sucChua && rm.siSo > rm.sucChua) overCnt++;
+    if (isRoomOverCap_(rm)) overCnt++;
     if ((rm.students || []).some(function(st) { return !!st.phongKhac; })) splitRoomCnt++;
   });
   var splitTotal = (d.splitWarnings && d.splitWarnings.length) || 0;
+  var monCountChecked = (d.monsChecked || []).length;
 
   var mode = STATE.ktMcViewMode || 'all';
   var rooms = allRooms.filter(function(rm) {
-    if (mode === 'over' && !(rm.sucChua && rm.siSo > rm.sucChua)) return false;
+    if (mode === 'over' && !isRoomOverCap_(rm)) return false;
     if (mode === 'split' && !(rm.students || []).some(function(st) { return !!st.phongKhac; })) return false;
     if (!q) return true;
     if (rm.phong.toLowerCase().indexOf(q) >= 0) return true;
@@ -3707,20 +3705,24 @@ function drawKtMultiCheck() {
   var html = '<div class="stat-grid mb-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">' +
     '<div class="card" style="padding:10px 12px;margin:0"><div class="muted" style="font-size:.78rem">Số phòng</div><div style="font-size:1.25rem;font-weight:700">' + allRooms.length + '</div></div>' +
     '<div class="card" style="padding:10px 12px;margin:0"><div class="muted" style="font-size:.78rem">Tổng lượt HS</div><div style="font-size:1.25rem;font-weight:700">' + totalSt + '</div></div>' +
-    '<div class="card" style="padding:10px 12px;margin:0"><div class="muted" style="font-size:.78rem">Phòng vượt sức chứa</div><div style="font-size:1.25rem;font-weight:700;color:' + (overCnt ? 'var(--red-600,#dc2626)' : 'var(--green-700,#15803d)') + '">' + overCnt + '</div></div>' +
-    '<div class="card" style="padding:10px 12px;margin:0"><div class="muted" style="font-size:.78rem">HS bị tách phòng</div><div style="font-size:1.25rem;font-weight:700;color:' + (splitTotal ? '#b45309' : 'var(--green-700,#15803d)') + '">' + splitTotal + '</div></div>' +
+    '<div class="card" style="padding:10px 12px;margin:0"><div class="muted" style="font-size:.78rem">Vượt sức chứa (theo từng môn)</div><div style="font-size:1.25rem;font-weight:700;color:' + (overCnt ? 'var(--red-600,#dc2626)' : 'var(--green-700,#15803d)') + '">' + overCnt + '</div></div>' +
+    '<div class="card" style="padding:10px 12px;margin:0"><div class="muted" style="font-size:.78rem">HS đổi phòng giữa các môn</div><div style="font-size:1.25rem;font-weight:700;color:' + (splitTotal ? (monCountChecked > 5 ? '#475569' : '#b45309') : 'var(--green-700,#15803d)') + '">' + splitTotal + '</div></div>' +
   '</div>';
 
   html += '<div class="btn-row mb-3">' +
     '<button class="btn btn-sm ' + (mode === 'all' ? 'btn-primary' : 'btn-outline') + '" onclick="ktMcSetView(\'all\')">Tất cả (' + allRooms.length + ')</button>' +
-    '<button class="btn btn-sm ' + (mode === 'split' ? 'btn-primary' : 'btn-outline') + '" onclick="ktMcSetView(\'split\')">⚠️ Phòng có HS tách (' + splitRoomCnt + ')</button>' +
+    '<button class="btn btn-sm ' + (mode === 'split' ? 'btn-primary' : 'btn-outline') + '" onclick="ktMcSetView(\'split\')">🔄 Phòng có HS đổi phòng (' + splitRoomCnt + ')</button>' +
     '<button class="btn btn-sm ' + (mode === 'over' ? 'btn-primary' : 'btn-outline') + '" onclick="ktMcSetView(\'over\')">🔴 Phòng vượt sức chứa (' + overCnt + ')</button>' +
   '</div>';
 
   if (splitTotal) {
-    html += '<div class="alert alert-warn mb-3">⚠️ Có <strong>' + splitTotal + ' học sinh</strong> bị xếp khác phòng giữa các môn đang chọn (' + esc((d.monsChecked || []).join(', ')) + '). Bấm tab <strong>⚠️ Phòng có HS tách</strong> để lọc xem ngay.</div>';
+    if (monCountChecked > 5) {
+      html += '<div class="alert alert-info mb-3">ℹ️ Đang xem tổng hợp <strong>' + monCountChecked + ' môn</strong>: có <strong>' + splitTotal + ' học sinh</strong> thi các môn ở nhiều phòng khác nhau (hoàn toàn bình thường nếu trường thi từng môn riêng lẻ). Muốn kiểm tra HS thi <strong>cùng 1 buổi</strong> có phải chạy đổi phòng hay không, hãy chỉ tích chọn các môn thi chung buổi đó rồi bấm Xem.</div>';
+    } else {
+      html += '<div class="alert alert-warn mb-3">⚠️ Trong nhóm ' + monCountChecked + ' môn đang chọn (' + esc((d.monsChecked || []).join(', ')) + '), có <strong>' + splitTotal + ' học sinh</strong> phải đổi phòng giữa các môn. Bấm tab <strong>🔄 Phòng có HS đổi phòng</strong> để xem chi tiết.</div>';
+    }
   } else if (allRooms.length) {
-    html += '<div class="alert alert-ok mb-3">✅ Không có học sinh nào bị tách phòng trong nhóm môn đã chọn (' + esc((d.monsChecked || []).join(', ')) + ').</div>';
+    html += '<div class="alert alert-ok mb-3">✅ Tất cả học sinh đều ngồi cố định 1 phòng cho các môn đã chọn (' + esc((d.monsChecked || []).join(', ')) + ').</div>';
   }
   if (!rooms.length) {
     if (host) host.innerHTML = html + '<div class="alert alert-info">Không có phòng nào khớp bộ lọc hiện tại.</div>';
@@ -3729,15 +3731,16 @@ function drawKtMultiCheck() {
 
   // Bảng 1: Tổng hợp số lượng đề từng môn theo phòng
   html += '<h4 class="card-title mb-2">1. Bảng tổng hợp số đề từng môn (' + rooms.length + ' phòng)</h4>' +
-    '<div class="table-wrap mb-3"><table class="tbl"><thead><tr><th>Phòng</th><th>Vị trí</th><th>Sĩ số / SC</th><th>Thi ≥2 môn</th><th>Số đề từng môn</th><th style="width:90px">Chi tiết</th></tr></thead><tbody>' +
+    '<div class="table-wrap mb-3"><table class="tbl"><thead><tr><th>Phòng</th><th>Vị trí</th><th>Đông nhất/môn · SC</th><th>Thi ≥2 môn</th><th>Số đề từng môn</th><th style="width:90px">Chi tiết</th></tr></thead><tbody>' +
     rooms.map(function(rm) {
-      var over = rm.sucChua && rm.siSo > rm.sucChua;
+      var peak = rm.maxPerMon !== undefined ? rm.maxPerMon : rm.siSo;
+      var over = isRoomOverCap_(rm);
       var hasSp = (rm.students || []).some(function(st) { return !!st.phongKhac; });
       var mTags = Object.keys(rm.monCounts || {}).map(function(m) {
         return '<span class="badge badge-blue" style="margin:2px">' + esc(m) + ': ' + rm.monCounts[m] + '</span>';
       }).join(' ');
-      return '<tr><td><strong>' + esc(rm.phong) + '</strong>' + (hasSp ? ' <span class="badge badge-amber" style="font-size:.7rem">Tách</span>' : '') + '</td><td>' + esc(rm.viTri || '—') + '</td>' +
-        '<td><span class="badge ' + (over ? 'badge-red' : 'badge-green') + '">' + rm.siSo + (rm.sucChua ? '/' + rm.sucChua : '') + '</span></td>' +
+      return '<tr><td><strong>' + esc(rm.phong) + '</strong>' + (hasSp && monCountChecked <= 5 ? ' <span class="badge badge-amber" style="font-size:.7rem">Đổi phòng</span>' : '') + '</td><td>' + esc(rm.viTri || '—') + '</td>' +
+        '<td><span class="badge ' + (over ? 'badge-red' : 'badge-green') + '">' + peak + (rm.sucChua ? '/' + rm.sucChua : '') + '</span></td>' +
         '<td><strong>' + rm.multiCount + '</strong></td><td>' + mTags + '</td>' +
         '<td><button class="btn btn-outline btn-sm" onclick="ktMcJumpRoom(\'' + esc(rm.phong) + '\')">Xem HS</button></td></tr>';
     }).join('') + '</tbody></table></div>';
@@ -5421,7 +5424,7 @@ async function renderKtCheck() {
     });
     var html = '<div class="card"><div class="card-head"><h3 class="card-title">🩺 Kiểm tra &amp; Sửa nhanh</h3>' +
       '<div class="btn-row">' +
-        (hasCapOrUnk ? '<button class="btn btn-success btn-sm" onclick="openKtRoomFixModal(\'check\')">⚡ Đồng bộ bảng Phòng</button>' : '') +
+        (hasCapOrUnk ? '<button class="btn btn-success btn-sm" onclick="openKtRoomFixModal(\'check\')">⚡ Cập nhật sức chứa phòng</button>' : '') +
         (hasNorm ? '<button class="btn btn-soft btn-sm" onclick="ktQuickNormalizeFromCheck()">✨ Chuẩn hoá dữ liệu</button>' : '') +
         (hasSbdPre ? '<button class="btn btn-soft btn-sm" onclick="ktQuickFixSbdPrefix()">🔧 Sửa quy tắc SBD</button>' : '') +
         '<button class="btn btn-outline btn-sm" onclick="renderKtCheck()">🔄 Kiểm tra lại</button>' +
@@ -5431,7 +5434,7 @@ async function renderKtCheck() {
     } else {
       html += '<div class="alert alert-info mb-3">' +
         'Phát hiện <strong>' + errCnt + ' lỗi</strong> và <strong>' + warnCnt + ' cảnh báo</strong>. ' +
-        (hasCapOrUnk ? 'Với các phòng có sĩ số lớn hơn sức chứa (25–27 em), bấm <strong>⚡ Đồng bộ bảng Phòng</strong> để tự động nâng sức chứa bên bảng Phòng; phiếu in &amp; sơ đồ chỗ ngồi sẽ tự nhảy đủ số hàng phù hợp.' : 'Bấm nút sửa nhanh tương ứng ở từng dòng bên dưới để xử lý trực tiếp.') +
+        (hasCapOrUnk ? 'Với các phòng có sĩ số lớn hơn sức chứa (25–27 em), bấm <strong>⚡ Cập nhật sức chứa phòng</strong> để tự động nâng sức chứa bên bảng Phòng; phiếu in &amp; sơ đồ chỗ ngồi sẽ tự nhảy đủ số hàng phù hợp.' : 'Bấm nút sửa nhanh tương ứng ở từng dòng bên dưới để xử lý trực tiếp.') +
       '</div>';
       html += '<div class="table-wrap"><table class="tbl"><thead><tr><th style="width:96px">Mức</th><th>Chi tiết &amp; Hướng dẫn</th><th style="width:66px;text-align:center">SL</th><th style="width:190px">Sửa nhanh</th></tr></thead><tbody>' +
         issues.map(function(it) {
@@ -5443,7 +5446,7 @@ async function renderKtCheck() {
           var cls = lv.indexOf('LỖI') >= 0 ? 'badge-red' : 'badge-amber';
           var act = '';
           if (kind === 'unknown' || txt.indexOf('sức chứa') >= 0 || txt.indexOf('Đồng bộ với phòng đã xếp') >= 0) {
-            act = '<button class="btn btn-success btn-sm" onclick="openKtRoomFixModal(\'check\')">⚡ Đồng bộ Phòng</button>';
+            act = '<button class="btn btn-success btn-sm" onclick="openKtRoomFixModal(\'check\')">⚡ Cập nhật sức chứa</button>';
           } else if (kind === 'norm' || txt.indexOf('Chuẩn hoá dữ liệu') >= 0) {
             act = '<button class="btn btn-primary btn-sm" onclick="ktQuickNormalizeFromCheck()">✨ Chuẩn hoá ngay</button>';
           } else if (kind === 'sbdpre' || txt.indexOf('Sửa quy tắc SBD') >= 0) {
@@ -6480,7 +6483,7 @@ function renderGvDiemTab() {
   if ($('gvTabHost')) $('gvTabHost').innerHTML =
     '<div class="card">' +
       '<div class="card-head"><h3 class="card-title">📊 Điểm thi</h3>' +
-        '<div class="btn-row"><button class="btn btn-success btn-sm" onclick="openKtSyncModal()">🚀 Đồng bộ HS</button><button class="btn btn-danger btn-sm" onclick="openClearDataModal()">🗑️ Xóa dữ liệu</button></div></div>' +
+        '<div class="btn-row"><button class="btn btn-danger btn-sm" onclick="openClearDataModal()">🗑️ Xóa dữ liệu</button></div></div>' +
       '<div class="form-grid">' +
         '<div class="field"><label>Năm học</label><select id="dmNam" class="select">' + STATE.lists.namHoc.map(function(x) { return '<option' + (x === defNam ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Kỳ thi</label><select id="dmKy" class="select">' + STATE.lists.kyThi.map(function(x) { return '<option' + (x === defKy ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
@@ -6691,7 +6694,7 @@ async function gvLoadDiemStatus() {
     var nam = $('dmNam').value, ky = $('dmKy').value;
     var st = await callServer('apiDiemStatus', STATE.gvPin, '', '', nam, ky);
     if (!st.hasRoster) {
-      if ($('dmBodyHost')) $('dmBodyHost').innerHTML = '<div class="alert alert-warn">Chưa có danh sách học sinh cho kỳ <strong>' + esc(ky) + ' (' + esc(nam) + ')</strong>. Thầy hãy bấm nút <strong>🚀 Đồng bộ HS</strong> ở góc trên để đẩy danh sách học sinh từ Sắp phòng thi sang trước khi nhập điểm.</div>';
+      if ($('dmBodyHost')) $('dmBodyHost').innerHTML = '<div class="alert alert-warn">Chưa có danh sách học sinh cho kỳ <strong>' + esc(ky) + ' (' + esc(nam) + ')</strong>. Thầy vào tab <strong>Khảo thí</strong> và bấm nút <strong>🔄 Đồng bộ Tra cứu</strong> ở góc trên để đẩy danh sách học sinh sang trước khi nhập điểm.</div>';
       return;
     }
     var fmtPart = function(p) {
