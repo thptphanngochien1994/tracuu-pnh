@@ -5546,6 +5546,33 @@ function renderKtExportHistoryTable_() {
   }).join('') + '</tbody></table></div>';
 }
 
+function openKtFixExportPermsModal() {
+  openModal('🔓 Mở quyền xem tất cả file đã xuất',
+    '<div class="alert alert-info mb-3">Bấm nút bên dưới để tự động bật quyền xem (<em>Ai có link đều xem được</em>) cho toàn bộ file Sheet &amp; PDF đã xuất trước đây và thư mục kỳ thi hiện tại.</div>' +
+    '<div class="field mb-3"><label>Thêm Gmail cá nhân được quyền chỉnh sửa trực tiếp (không bắt buộc, có thể nhập nhiều email cách nhau dấu phẩy)</label>' +
+      '<input id="ktShareEmailInp" class="input" placeholder="VD: nguyenpnh01022023@gmail.com"></div>' +
+    '<div class="muted mb-3" style="font-size:12.5px">Email đã nhập sẽ được lưu tự động cho các lần xuất file sau này.</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn btn-primary" onclick="runKtFixExportPerms()">🔓 Mở quyền ngay</button>' +
+      '<button class="btn btn-outline" onclick="closeModal()">Đóng</button>' +
+    '</div>'
+  );
+}
+
+async function runKtFixExportPerms() {
+  var em = ($('ktShareEmailInp') && $('ktShareEmailInp').value || '').trim();
+  closeModal();
+  setBusy(true, 'Đang mở quyền truy cập cho các file đã xuất...');
+  try {
+    var r = await ktCall('ktApiFixExportPermissions', em);
+    if (r.failed && !r.updated) {
+      toast('Không mở được quyền: ' + (r.lastError || 'Google Drive chặn chia sẻ công khai, hãy nhập Gmail cá nhân để cấp quyền trực tiếp.'), 'err');
+    } else {
+      toast('Đã mở quyền thành công cho ' + r.updated + ' mục' + (r.savedEmails && r.savedEmails.length ? (' (đã cấp quyền cho: ' + r.savedEmails.join(', ') + ')') : '') + '!', 'ok');
+    }
+  } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+}
+
 async function reloadKtExportHistory() {
   try {
     var h = await ktCall('ktApiListExportHistory');
@@ -5630,6 +5657,7 @@ async function renderKtExport() {
               '<option value="">Tất cả khối</option>' + khois.map(function(k) { return '<option value="' + esc(k) + '">Khối ' + esc(k) + '</option>'; }).join('') +
             '</select>' +
             '<input id="ktExHistQ" class="input" style="width:180px" placeholder="Lọc môn / mẫu..." oninput="renderKtExportHistoryTable_()">' +
+            '<button class="btn btn-soft btn-sm" onclick="openKtFixExportPermsModal()">🔓 Mở quyền xem file</button>' +
             '<button class="btn btn-outline btn-sm" onclick="reloadKtExportHistory()">🔄 Tải lại</button>' +
             '<button class="btn btn-outline btn-sm" onclick="deleteKtExportHistory(\'ALL\')">🧹 Xóa lịch sử</button>' +
           '</div>' +
