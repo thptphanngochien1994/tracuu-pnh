@@ -1090,7 +1090,7 @@ function callServer(fnName) {
     }
     if (IN_FLIGHT_[cacheKey]) return IN_FLIGHT_[cacheKey];
   }
-  var isMutating = !CACHEABLE_READ_FNS_[fnName] && /Save|Delete|Clear|Import|Assign|Move|Sync|Upload|Update|Submit|Toggle|Approve|XuLy|Init|Setup|Normalize|SBD|NewSession|LoadSession|Drop|Fix|Dedupe|DoiTen|Set|Adjust/i.test(fnName);
+  var isMutating = !CACHEABLE_READ_FNS_[fnName] && /Save|Delete|Clear|Import|Assign|Move|Sync|Upload|Update|Submit|Toggle|Approve|XuLy|Init|Setup|Normalize|SBD|NewSession|LoadSession|Drop|Fix|Dedupe|DoiTen|Set|Adjust|Export/i.test(fnName);
   var wrapPromise = function(p) {
     var wrapped = p.then(function(res) {
       if (cacheKey) delete IN_FLIGHT_[cacheKey];
@@ -2246,11 +2246,21 @@ async function toLoadPaperList() {
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
+function toSearchPaperList(clearFlag) {
+  STATE.toPaperQuery = clearFlag ? '' : (($('tpvFilter') && $('tpvFilter').value) || '').trim();
+  drawToPaperList();
+}
+
 function drawToPaperList() {
-  var q = ($('tpvFilter') && $('tpvFilter').value || '').trim().toLowerCase();
+  var qRaw = STATE.toPaperQuery !== undefined ? String(STATE.toPaperQuery) : (($('tpvFilter') && $('tpvFilter').value) || '').trim();
+  var q = qRaw.toLowerCase();
+  var qNo = q.normalize ? q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd') : q;
   var list = STATE.toPaperListCache.filter(function(st) {
     if (!q) return true;
-    return (st.sbd + ' ' + st.hoTen + ' ' + st.lop).toLowerCase().indexOf(q) >= 0;
+    var hay = (st.sbd + ' ' + st.hoTen + ' ' + st.lop).toLowerCase();
+    if (hay.indexOf(q) >= 0) return true;
+    var hayNo = hay.normalize ? hay.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd') : hay;
+    return hayNo.indexOf(qNo) >= 0;
   });
   var nam = $('tpvNam').value, ky = $('tpvKy').value, mon = $('tpvMon').value;
   var rows = list.slice(0, 120).map(function(st) {
@@ -2259,7 +2269,12 @@ function drawToPaperList() {
       '<td>' + (st.n > 0 ? '<button class="btn btn-soft btn-sm" onclick="viewAppealPapers(\'' + esc(st.sbd) + '\',\'' + esc(mon) + '\',\'' + esc(nam) + '\',\'' + esc(ky) + '\',false)">🖼️ Xem ảnh</button>' : '—') + '</td></tr>';
   }).join('');
   if ($('tpvHost')) $('tpvHost').innerHTML =
-    '<div class="btn-row mb-2"><input id="tpvFilter" class="input" style="max-width:300px" value="' + esc(q) + '" placeholder="Lọc SBD, họ tên, lớp..." oninput="drawToPaperList()"><span class="muted">' + list.length + ' học sinh</span></div>' +
+    '<div class="btn-row mb-2">' +
+      '<input id="tpvFilter" class="input" style="max-width:300px" value="' + esc(qRaw) + '" placeholder="Nhập SBD, họ tên, lớp rồi bấm Tìm..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();toSearchPaperList()}">' +
+      '<button class="btn btn-primary btn-sm" onclick="toSearchPaperList()">🔍 Tìm kiếm</button>' +
+      (qRaw ? '<button class="btn btn-outline btn-sm" onclick="toSearchPaperList(true)">✕ Hiện tất cả</button>' : '') +
+      '<span class="muted">' + list.length + ' học sinh</span>' +
+    '</div>' +
     '<div class="table-wrap"><table class="tbl"><thead><tr><th>SBD</th><th>Họ và tên</th><th>Lớp</th><th>Ảnh bài</th><th>Xem</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
 
@@ -2456,7 +2471,7 @@ function renderKhaoThiShell() {
         '<button class="kt-nav-btn" data-ktsub="sessions" onclick="switchKtSub(\'sessions\')">Phiên sắp phòng</button>' +
         '<button class="kt-nav-btn" data-ktsub="students" onclick="switchKtSub(\'students\')">Học sinh</button>' +
         '<button class="kt-nav-btn" data-ktsub="assign" onclick="switchKtSub(\'assign\')">Xếp phòng</button>' +
-        '<button class="kt-nav-btn" data-ktsub="seating" onclick="switchKtSub(\'seating\')">🪑 Sơ đồ chỗ ngồi</button>' +
+        '<button class="kt-nav-btn" data-ktsub="seating" onclick="switchKtSub(\'seating\')">Sơ đồ chỗ ngồi</button>' +
         '<button class="kt-nav-btn" data-ktsub="multicheck" onclick="switchKtSub(\'multicheck\')">Kiểm dò nhiều môn</button>' +
         '<button class="kt-nav-btn" data-ktsub="check" onclick="switchKtSub(\'check\')">Kiểm tra dữ liệu</button>' +
         '<button class="kt-nav-btn" data-ktsub="export" onclick="switchKtSub(\'export\')">Xuất file in</button>' +
@@ -2487,6 +2502,8 @@ function renderKhaoThiShell() {
 
 function ktResetClientState_() {
   STATE.ktOverview = null;
+  STATE.ktStudentQuery = '';
+  STATE.ktStudentPage = 1;
   STATE.ktAssignMeta = null;
   STATE.ktMultiCheckData = null;
   STATE.ktRoomData = null;
@@ -3273,19 +3290,31 @@ async function renderKtStudents() {
     if (myReq !== KT_SUB_REQ_ID_) return;
     STATE.ktStudents = data;
     STATE.ktStudentPage = 1;
+    STATE.ktStudentQuery = '';
     drawKtStudents();
   } catch (e) { if (myReq === KT_SUB_REQ_ID_) { toast(e.message, 'err'); if ($('ktMainHost')) $('ktMainHost').innerHTML = '<div class="card"><div class="alert alert-err">Lỗi tải dữ liệu: ' + esc(e.message) + '</div><button class="btn btn-primary btn-sm mt-2" onclick="switchKtSub(STATE.ktSub)">🔄 Thử tải lại</button></div>'; } } finally { if (myReq === KT_SUB_REQ_ID_) setBusy(false); }
+}
+
+function ktSearchStudents(clearFlag) {
+  STATE.ktStudentQuery = clearFlag ? '' : (($('ktStSearch') && $('ktStSearch').value) || '').trim();
+  STATE.ktStudentPage = 1;
+  drawKtStudents();
 }
 
 function drawKtStudents() {
   var d = STATE.ktStudents;
   if (!d) return;
-  var q = ($('ktStSearch') && $('ktStSearch').value || '').trim().toLowerCase();
+  var qRaw = STATE.ktStudentQuery !== undefined ? String(STATE.ktStudentQuery) : (($('ktStSearch') && $('ktStSearch').value) || '').trim();
+  var q = qRaw.toLowerCase();
   var header = d.H || d.header || [];
   var rows = d.rows || [];
+  var qNo = q.normalize ? q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd') : q;
   var filtered = rows.filter(function(item) {
     if (!q) return true;
-    return item.v.join(' ').toLowerCase().indexOf(q) >= 0;
+    var hay = item.v.join(' ').toLowerCase();
+    if (hay.indexOf(q) >= 0) return true;
+    var hayNo = hay.normalize ? hay.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd') : hay;
+    return hayNo.indexOf(qNo) >= 0;
   });
   var pageSize = 40;
   var totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -3309,7 +3338,9 @@ function drawKtStudents() {
         '<button class="btn btn-danger btn-sm" onclick="openKtClearModal()">🗑️ Xóa HS</button>' +
       '</div></div>' +
     '<div class="btn-row mb-2">' +
-      '<input id="ktStSearch" class="input" style="max-width:300px;height:32px" value="' + esc(q) + '" placeholder="Tìm theo SBD, họ tên, lớp..." oninput="STATE.ktStudentPage=1;drawKtStudents()">' +
+      '<input id="ktStSearch" class="input" style="max-width:300px;height:32px" value="' + esc(qRaw) + '" placeholder="Nhập SBD, họ tên, lớp rồi bấm Tìm..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();ktSearchStudents()}">' +
+      '<button class="btn btn-primary btn-sm" onclick="ktSearchStudents()">🔍 Tìm kiếm</button>' +
+      (qRaw ? '<button class="btn btn-outline btn-sm" onclick="ktSearchStudents(true)" title="Xóa tìm kiếm">✕ Hiện tất cả</button>' : '') +
       '<span class="muted">Trang ' + STATE.ktStudentPage + '/' + totalPages + '</span>' +
       '<button class="btn btn-outline btn-sm" onclick="if(STATE.ktStudentPage>1){STATE.ktStudentPage--;drawKtStudents()}">◀</button>' +
       '<button class="btn btn-outline btn-sm" onclick="if(STATE.ktStudentPage<' + totalPages + '){STATE.ktStudentPage++;drawKtStudents()}">▶</button>' +
@@ -3472,7 +3503,7 @@ async function runKtAssign(mode) {
       '<div class="alert alert-ok">' +
         '<div><strong>✅ Đã hoàn tất xếp phòng!</strong> ' + esc(Array.isArray(res) ? res.join(' | ') : (res && res.msg || 'Đã xếp xong.')) + '</div>' +
         '<div class="btn-row mt-2">' +
-          '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'seating\')">🪑 Sơ đồ chỗ ngồi</button>' +
+          '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'seating\')">Sơ đồ chỗ ngồi</button>' +
         '</div>' +
       '</div>';
     toast('Xếp phòng xong! Bạn có thể bấm Đẩy sang Cổng Tra cứu ngay.', 'ok');
@@ -3503,7 +3534,7 @@ async function runKtAssignCombo(mode) {
       '<div class="alert alert-ok">' +
         '<div><strong>✅ Đã xếp tổ hợp xong!</strong> ' + esc(res.msg) + '</div>' +
         '<div class="btn-row mt-2">' +
-          '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'seating\')">🪑 Sơ đồ chỗ ngồi</button>' +
+          '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'seating\')">Sơ đồ chỗ ngồi</button>' +
           '<button class="btn btn-soft btn-sm" onclick="switchKtSub(\'multicheck\')">🔎 Mở danh sách kiểm dò</button>' +
         '</div>' +
       '</div>' +
@@ -3941,6 +3972,7 @@ function ktSeatLoadSaved_() {
         if (p.rows != null) STATE.ktSeat.rows = Number(p.rows) || 0;
         if (p.door === 'left' || p.door === 'right') STATE.ktSeat.door = p.door;
         if (['a4_2up_port', 'a4_2up_land', 'a4_1up_land', 'a4_1up_port'].indexOf(p.paper) >= 0) STATE.ktSeat.paper = p.paper;
+        if (['full', 'sbd', 'stt'].indexOf(p.displayMode) >= 0) STATE.ktSeat.displayMode = p.displayMode;
       }
     }
   } catch (e) {}
@@ -3950,7 +3982,7 @@ function ktSeatSaveAll_() {
   try { localStorage.setItem(KT_SEAT_BLOCKED_KEY, JSON.stringify(STATE.ktSeat.blockedByRoom || {})); } catch (e) {}
   try {
     localStorage.setItem(KT_SEAT_PREFS_KEY, JSON.stringify({
-      cols: STATE.ktSeat.cols, rows: STATE.ktSeat.rows, door: STATE.ktSeat.door, paper: STATE.ktSeat.paper
+      cols: STATE.ktSeat.cols, rows: STATE.ktSeat.rows, door: STATE.ktSeat.door, paper: STATE.ktSeat.paper, displayMode: STATE.ktSeat.displayMode || 'full'
     }));
   } catch (e) {}
 }
@@ -4359,21 +4391,52 @@ function renderKtSeatMonPlan_() {
 }
 
 async function saveKtSeatingCloud_() {
-  setBusy(true, 'Đang lưu cấu hình Sơ đồ chỗ ngồi lên Google Sheet...');
+  setBusy(true, 'Đang tạo thư mục & lưu Sơ đồ chỗ ngồi lên Google Drive...');
   try {
     ktSeatSaveAll_();
+    var st = STATE.ktSeat;
+    var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0];
+    var exportRooms = [];
+    if (st.rv && st.rv.rooms && st.rv.by) {
+      st.rv.rooms.forEach(function(rm) {
+        if (!st.rv.by[rm.ma] || !st.rv.by[rm.ma].length) return;
+        var model = getKtSeatingModel_(rm.ma);
+        var rows = ktSeatExtractRosterRows_(model, 'seat');
+        exportRooms.push({
+          room: rm.ma,
+          cols: model.cols || st.cols || 4,
+          rowsCount: model.rows || 0,
+          rows: rows
+        });
+      });
+    }
     var payload = {
-      byMon: STATE.ktSeat.byMon || {},
-      blockedByRoom: STATE.ktSeat.blockedByRoom || {},
+      khoi: st.khoi || '',
+      mon: st.mon || '',
+      monLabel: ktSeatMonDisplay_(st.mon || ''),
+      patternName: pat.name || '',
+      exportRooms: exportRooms,
+      byMon: st.byMon || {},
+      blockedByRoom: st.blockedByRoom || {},
       prefs: {
-        cols: STATE.ktSeat.cols || 4,
-        rows: STATE.ktSeat.rows || 0,
-        door: STATE.ktSeat.door || 'left',
-        paper: STATE.ktSeat.paper || 'a4_2up_port'
+        cols: st.cols || 4,
+        rows: st.rows || 0,
+        door: st.door || 'left',
+        paper: st.paper || 'a4_2up_port',
+        displayMode: st.displayMode || 'full'
       }
     };
     var res = await ktCall('ktApiSaveSeatingPrefs', payload);
-    toast('Đã lưu toàn bộ mẫu & vị trí sơ đồ lên Google Sheet (' + ((res && res.updatedAt) || 'xong') + ')! Mở máy khác vẫn giữ nguyên.', 'ok');
+    var msgBox = $('ktSeatCloudResult');
+    if (msgBox && res && (res.folderUrl || res.sheetUrl)) {
+      msgBox.innerHTML = '<div class="alert alert-ok mt-2" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+        '<span>✅ Đã lưu sơ đồ &amp; tạo file trong thư mục <strong>Sơ đồ chỗ ngồi</strong> (' + esc(res.updatedAt || 'xong') + ').</span>' +
+        '<span class="btn-row">' +
+          (res.folderUrl ? '<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="' + esc(res.folderUrl) + '">📂 Mở thư mục Drive</a>' : '') +
+          (res.sheetUrl ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + esc(res.sheetUrl) + '">📄 Mở Google Sheet</a>' : '') +
+        '</span></div>';
+    }
+    toast('Đã lưu Sơ đồ chỗ ngồi vào thư mục trên Google Drive (' + ((res && res.updatedAt) || 'xong') + ')!', 'ok');
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -4399,6 +4462,7 @@ async function renderKtSeating() {
             if (cd.prefs.rows != null) STATE.ktSeat.rows = Number(cd.prefs.rows) || 0;
             if (cd.prefs.door) STATE.ktSeat.door = cd.prefs.door;
             if (cd.prefs.paper) STATE.ktSeat.paper = cd.prefs.paper;
+            if (['full', 'sbd', 'stt'].indexOf(cd.prefs.displayMode) >= 0) STATE.ktSeat.displayMode = cd.prefs.displayMode;
           }
           ktSeatSaveAll_();
         }
@@ -4443,7 +4507,7 @@ async function renderKtSeating() {
     if ($('ktMainHost')) $('ktMainHost').innerHTML =
       '<div class="card">' +
         '<div class="card-head">' +
-          '<div><h3 class="card-title">🪑 Sắp xếp chỗ ngồi theo Số báo danh (24 kiểu + Mẫu GV tự điền · Riêng từng môn)</h3>' +
+          '<div><h3 class="card-title">Sắp xếp chỗ ngồi theo Số báo danh (24 kiểu + Mẫu GV tự điền · Riêng từng môn)</h3>' +
             '<p class="card-sub">Mỗi môn dùng một kiểu đánh SBD riêng, in khổ A4 chia 2 phòng/tờ để cắt đôi dán cửa &amp; bàn giám thị.</p></div>' +
           '<span class="badge badge-red">🔒 Nội bộ Hội đồng thi · Không công bố cho HS</span>' +
         '</div>' +
@@ -4473,26 +4537,44 @@ async function renderKtSeating() {
             '<option value="left"' + (STATE.ktSeat.door === 'left' ? ' selected' : '') + '>Cửa bên Trái</option>' +
             '<option value="right"' + (STATE.ktSeat.door === 'right' ? ' selected' : '') + '>Cửa bên Phải</option>' +
           '</select></div>' +
-          '<div class="field"><label>Khổ giấy in (mặc định A4 · 2 phòng/tờ)</label><select id="ktStPaper" class="select" onchange="STATE.ktSeat.paper=this.value;ktSeatSaveAll_()">' +
-            '<option value="a4_2up_port"' + (STATE.ktSeat.paper === 'a4_2up_port' ? ' selected' : '') + '>A4 dọc — 2 phòng / tờ (Cắt đôi, mặc định)</option>' +
+          '<div class="field"><label>Khổ giấy in sơ đồ</label><select id="ktStPaper" class="select" onchange="STATE.ktSeat.paper=this.value;ktSeatSaveAll_()">' +
+            '<option value="a4_2up_port"' + (STATE.ktSeat.paper === 'a4_2up_port' ? ' selected' : '') + '>A4 dọc — 2 phòng / tờ (Cắt đôi)</option>' +
             '<option value="a4_2up_land"' + (STATE.ktSeat.paper === 'a4_2up_land' ? ' selected' : '') + '>A4 ngang — 2 phòng / tờ (Trái - Phải)</option>' +
             '<option value="a4_1up_land"' + (STATE.ktSeat.paper === 'a4_1up_land' ? ' selected' : '') + '>A4 ngang — 1 phòng / tờ (Chữ to)</option>' +
             '<option value="a4_1up_port"' + (STATE.ktSeat.paper === 'a4_1up_port' ? ' selected' : '') + '>A4 dọc — 1 phòng / tờ (Chữ to)</option>' +
           '</select></div>' +
+          '<div class="field"><label>Loại nội dung hiển thị khi in</label><select id="ktStDispMode" class="select" onchange="STATE.ktSeat.displayMode=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
+            '<option value="full"' + ((!STATE.ktSeat.displayMode || STATE.ktSeat.displayMode === 'full') ? ' selected' : '') + '>Đầy đủ: SBD + Họ tên + Lớp</option>' +
+            '<option value="sbd"' + (STATE.ktSeat.displayMode === 'sbd' ? ' selected' : '') + '>Chỉ Số báo danh (SBD)</option>' +
+            '<option value="stt"' + (STATE.ktSeat.displayMode === 'stt' ? ' selected' : '') + '>Chỉ Số thứ tự (STT / Số ghế)</option>' +
+          '</select></div>' +
         '</div>' +
-        '<div class="btn-row mt-3">' +
-          '<button class="btn btn-soft btn-sm" id="ktStModeSwap" onclick="STATE.ktSeat.toolMode=\'swap\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🔄 Chế độ: Đổi chỗ tay</button>' +
-          '<button class="btn btn-outline btn-sm" id="ktStModeBlock" onclick="STATE.ktSeat.toolMode=\'block\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🚫 Chế độ: Khóa bàn hỏng</button>' +
-          '<button class="btn btn-warning btn-sm" id="ktStModeDesign" onclick="openKtSeatDesigner_()">✏️ Tự điền mẫu số (1..24)</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="ktSeatSetMonField_(\'seed\',Math.floor(Math.random()*900000+100000))">🎲 Xáo ngẫu nhiên mới</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="STATE.ktSeat.blockedByRoom[STATE.ktSeat.room]={};ktSeatSaveAll_();STATE.ktSeat.manualByRoom={};drawKtSeatingBoard()">♻️ Đặt lại phòng này</button>' +
-          '<button class="btn btn-primary btn-sm" onclick="printKtSeating(false)">🖨️ In sơ đồ phòng này</button>' +
-          '<button class="btn btn-success btn-sm" onclick="printKtSeating(true)">🖨️ In tất cả phòng (môn này)</button>' +
-          '<button class="btn btn-soft btn-sm" onclick="printKtSeatLabels(false)">🏷️ In tem bàn phòng này</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="printKtSeatLabels(true)">🏷️ In tem bàn TẤT CẢ phòng</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="exportKtSeatingExcel()">⬇️ Xuất Excel sơ đồ</button>' +
-          '<button class="btn btn-primary btn-sm" onclick="saveKtSeatingCloud_()" title="Lưu toàn bộ mẫu chỗ ngồi, mẫu #25 & ghế hỏng lên Google Sheet để dùng chung mọi máy">☁️ Lưu sơ đồ lên Sheet</button>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;margin-top:12px">' +
+          '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px">' +
+            '<div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px">1. Chỉnh sửa vị trí trên sơ đồ</div>' +
+            '<div class="btn-row">' +
+              '<button class="btn btn-soft btn-sm" id="ktStModeSwap" onclick="STATE.ktSeat.toolMode=\'swap\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🔄 Đổi chỗ tay</button>' +
+              '<button class="btn btn-outline btn-sm" id="ktStModeBlock" onclick="STATE.ktSeat.toolMode=\'block\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🚫 Khóa bàn hỏng</button>' +
+              '<button class="btn btn-warning btn-sm" id="ktStModeDesign" onclick="openKtSeatDesigner_()">✏️ Tự điền mẫu (1..24)</button>' +
+              '<button class="btn btn-outline btn-sm" onclick="ktSeatSetMonField_(\'seed\',Math.floor(Math.random()*900000+100000))">🎲 Xáo mới</button>' +
+              '<button class="btn btn-outline btn-sm" onclick="STATE.ktSeat.blockedByRoom[STATE.ktSeat.room]={};ktSeatSaveAll_();STATE.ktSeat.manualByRoom={};drawKtSeatingBoard()">♻️ Đặt lại</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px">' +
+            '<div style="font-size:12px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px">2. In ấn &amp; Lưu thư mục Google Drive</div>' +
+            '<div class="btn-row">' +
+              '<button class="btn btn-primary btn-sm" onclick="printKtSeating(false)">🖨️ In sơ đồ phòng này</button>' +
+              '<button class="btn btn-success btn-sm" onclick="printKtSeating(true)">🖨️ In sơ đồ tất cả phòng</button>' +
+              '<button class="btn btn-primary btn-sm" onclick="printKtSeatRoster(false)">📋 In DS phòng này</button>' +
+              '<button class="btn btn-soft btn-sm" onclick="openKtSeatRosterSelectModal()">📋 Chọn phòng in DS</button>' +
+              '<button class="btn btn-outline btn-sm" onclick="printKtSeatLabels(false)">🏷️ Tem bàn phòng này</button>' +
+              '<button class="btn btn-outline btn-sm" onclick="printKtSeatLabels(true)">🏷️ Tem bàn tất cả</button>' +
+              '<button class="btn btn-outline btn-sm" onclick="exportKtSeatingExcel()">⬇️ Xuất Excel</button>' +
+              '<button class="btn btn-success btn-sm" onclick="saveKtSeatingCloud_()" title="Tạo thư mục Sơ đồ chỗ ngồi trên Drive và lưu file Google Sheet">☁️ Lưu lên Drive/Sheet</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
+        '<div id="ktSeatCloudResult"></div>' +
         '<div id="ktSeatDesc" class="muted mt-2" style="font-size:12.5px"></div>' +
       '</div>' +
       '<div id="ktSeatMonPlanHost"></div>' +
@@ -4842,11 +4924,22 @@ function drawKtSeatingBoard() {
           '<div class="seat-top"><span class="seat-pos">D' + (c2 + 1) + '-B' + (r + 1) + '</span><span>🚫</span></div>' +
           '<div style="text-align:center;font-size:11px;font-weight:700">Bàn khóa / Trống</div></div>';
       } else if (cell.st) {
-        cellsHtml += '<div class="' + cls + '" onclick="onKtSeatClick(' + r + ',' + c2 + ')">' +
-          '<div class="seat-top"><span class="seat-num">#' + cell.seatNo + '</span><span class="seat-pos">D' + (c2 + 1) + '·B' + (r + 1) + '</span></div>' +
-          '<div class="seat-sbd">' + esc(cell.st.sbd || '—') + '</div>' +
-          '<div class="seat-name">' + esc(cell.st.name || '') + '</div>' +
-          '<div class="seat-lop">Lớp ' + esc(cell.st.lop || '') + '</div></div>';
+        var pvMode = STATE.ktSeat.displayMode || 'full';
+        if (pvMode === 'stt') {
+          cellsHtml += '<div class="' + cls + '" onclick="onKtSeatClick(' + r + ',' + c2 + ')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px">' +
+            '<div style="font-size:24px;font-weight:800;color:#1d4ed8;line-height:1.1">' + cell.seatNo + '</div>' +
+            '<div class="seat-pos" style="margin-top:3px">Dãy ' + (c2 + 1) + ' · Bàn ' + (r + 1) + '</div></div>';
+        } else if (pvMode === 'sbd') {
+          cellsHtml += '<div class="' + cls + '" onclick="onKtSeatClick(' + r + ',' + c2 + ')" style="min-height:74px">' +
+            '<div class="seat-top"><span class="seat-num">#' + cell.seatNo + '</span><span class="seat-pos">D' + (c2 + 1) + '·B' + (r + 1) + '</span></div>' +
+            '<div class="seat-sbd" style="font-size:15px;text-align:center;margin-top:10px">' + esc(cell.st.sbd || '—') + '</div></div>';
+        } else {
+          cellsHtml += '<div class="' + cls + '" onclick="onKtSeatClick(' + r + ',' + c2 + ')">' +
+            '<div class="seat-top"><span class="seat-num">#' + cell.seatNo + '</span><span class="seat-pos">D' + (c2 + 1) + '·B' + (r + 1) + '</span></div>' +
+            '<div class="seat-sbd">' + esc(cell.st.sbd || '—') + '</div>' +
+            '<div class="seat-name">' + esc(cell.st.name || '') + '</div>' +
+            '<div class="seat-lop">Lớp ' + esc(cell.st.lop || '') + '</div></div>';
+        }
       } else {
         cellsHtml += '<div class="' + cls + '" onclick="onKtSeatClick(' + r + ',' + c2 + ')">' +
           '<div class="seat-top"><span class="seat-pos">D' + (c2 + 1) + '·B' + (r + 1) + '</span></div>' +
@@ -4927,7 +5020,9 @@ function ktSeatGetSchoolInfo_() {
   if (metaCfg.loaiKy) kyParts.push(metaCfg.loaiKy);
   if (metaCfg.hocKy) kyParts.push(metaCfg.hocKy);
   if (metaCfg.namHoc) kyParts.push('NH ' + metaCfg.namHoc);
-  return { soGd: soGd, truong: truong, kyStr: kyParts.join(' · ') };
+  var kyThiOnly = [metaCfg.loaiKy, metaCfg.hocKy].filter(Boolean).join(' ') || gCfg.KY_THI_MAC_DINH || '';
+  var namHocOnly = metaCfg.namHoc || gCfg.NAM_HOC_MAC_DINH || '';
+  return { soGd: soGd, truong: truong, kyStr: kyParts.join(' · '), kyThi: kyThiOnly, namHoc: namHocOnly };
 }
 
 function ktSeatMonDisplay_(monMa) {
@@ -4958,10 +5053,18 @@ function ktSeatBuildCardHtml_(schoolInfo, khoi, monMa, rmMa, m, pat, doorSide, p
       var cell = m.grid[r][c2];
       if (cell.blocked) trs += '<td class="p-blk" style="height:' + cellH + 'px">Bàn khóa</td>';
       else if (cell.st) {
-        trs += '<td style="height:' + cellH + 'px"><div class="p-top"><span>#' + cell.seatNo + '</span><span>D' + (c2 + 1) + '-B' + (r + 1) + '</span></div>' +
-          '<div class="p-sbd">' + esc(cell.st.sbd || 'Chưa SBD') + '</div>' +
-          '<div class="p-name">' + esc(cell.st.name) + '</div>' +
-          '<div class="p-lop">' + esc(cell.st.lop) + '</div></td>';
+        var dMode = STATE.ktSeat.displayMode || 'full';
+        if (dMode === 'stt') {
+          trs += '<td style="height:' + cellH + 'px;text-align:center;vertical-align:middle"><div style="font-size:18px;font-weight:800;line-height:1.1">' + cell.seatNo + '</div><div style="font-size:8px;color:#555">D' + (c2 + 1) + '-B' + (r + 1) + '</div></td>';
+        } else if (dMode === 'sbd') {
+          trs += '<td style="height:' + cellH + 'px;text-align:center;vertical-align:middle"><div class="p-top"><span>#' + cell.seatNo + '</span><span>D' + (c2 + 1) + '-B' + (r + 1) + '</span></div>' +
+            '<div class="p-sbd" style="font-size:13px;margin-top:2px">' + esc(cell.st.sbd || 'Chưa SBD') + '</div></td>';
+        } else {
+          trs += '<td style="height:' + cellH + 'px"><div class="p-top"><span>#' + cell.seatNo + '</span><span>D' + (c2 + 1) + '-B' + (r + 1) + '</span></div>' +
+            '<div class="p-sbd">' + esc(cell.st.sbd || 'Chưa SBD') + '</div>' +
+            '<div class="p-name">' + esc(cell.st.name) + '</div>' +
+            '<div class="p-lop">' + esc(cell.st.lop) + '</div></td>';
+        }
       } else trs += '<td class="p-emp" style="height:' + cellH + 'px"></td>';
     }
     trs += '</tr>';
@@ -5099,6 +5202,166 @@ function printKtSeating(allRooms) {
   }
 }
 
+function ktSeatExtractRosterRows_(model, sortMode) {
+  var rows = [];
+  if (!model || !model.grid) return rows;
+  for (var r = 0; r < model.rows; r++) {
+    for (var c = 0; c < model.cols; c++) {
+      var cell = model.grid[r][c];
+      if (!cell || !cell.st) continue;
+      rows.push({
+        seatNo: Number(cell.seatNo) || 0,
+        day: c + 1,
+        ban: r + 1,
+        sbd: cell.st.sbd || '',
+        name: cell.st.name || '',
+        lop: cell.st.lop || ''
+      });
+    }
+  }
+  if (sortMode === 'sbd') {
+    rows.sort(function(a, b) {
+      return String(a.sbd || a.name).localeCompare(String(b.sbd || b.name), 'vi', { numeric: true });
+    });
+  } else {
+    rows.sort(function(a, b) {
+      if (a.seatNo !== b.seatNo) return a.seatNo - b.seatNo;
+      return String(a.sbd || a.name).localeCompare(String(b.sbd || b.name), 'vi', { numeric: true });
+    });
+  }
+  return rows;
+}
+
+function openKtSeatRosterSelectModal() {
+  var st = STATE.ktSeat;
+  if (!st.rv || !st.rv.rooms) { toast('Chưa tải dữ liệu phòng thi.', 'warn'); return; }
+  var validRooms = st.rv.rooms.filter(function(rm) {
+    return st.rv.by && st.rv.by[rm.ma] && st.rv.by[rm.ma].length > 0;
+  });
+  if (!validRooms.length) { toast('Không có phòng nào có học sinh để in.', 'warn'); return; }
+  var cbs = validRooms.map(function(rm) {
+    var cnt = st.rv.by[rm.ma].length;
+    var checked = rm.ma === st.room ? ' checked' : '';
+    return '<label class="check-pill"><input type="checkbox" class="ktSeatRosterRmCb" value="' + esc(rm.ma) + '"' + checked + '> ' + esc(rm.ma) + ' (' + cnt + ' HS)</label>';
+  }).join('');
+  openModal('📋 Chọn phòng in Danh sách chỗ ngồi (' + esc(ktSeatMonDisplay_(st.mon)) + ')',
+    '<div class="field mb-3">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
+        '<label style="margin:0"><strong>Chọn phòng cần in</strong> (mỗi phòng 1 tờ A4 riêng)</label>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="document.querySelectorAll(\'.ktSeatRosterRmCb\').forEach(function(c){c.checked=true})">Chọn hết</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="document.querySelectorAll(\'.ktSeatRosterRmCb\').forEach(function(c){c.checked=false})">Bỏ chọn</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="check-group">' + cbs + '</div>' +
+    '</div>' +
+    '<div class="field mb-3"><label>Sắp xếp danh sách theo</label>' +
+      '<select id="ktSeatRosterSort" class="select">' +
+        '<option value="seat">Số ghế (1 → hết phòng)</option>' +
+        '<option value="sbd">Số báo danh (SBD tăng dần)</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn btn-primary" onclick="runKtSeatRosterSelected()">🖨️ In các phòng đã chọn</button>' +
+      '<button class="btn btn-outline" onclick="closeModal()">Đóng</button>' +
+    '</div>'
+  );
+}
+
+function runKtSeatRosterSelected() {
+  var rooms = Array.from(document.querySelectorAll('.ktSeatRosterRmCb:checked')).map(function(x) { return x.value; });
+  var sortMode = ($('ktSeatRosterSort') && $('ktSeatRosterSort').value) || 'seat';
+  if (!rooms.length) { toast('Hãy chọn ít nhất 1 phòng để in.', 'warn'); return; }
+  closeModal();
+  printKtSeatRoster(rooms, sortMode);
+}
+
+function printKtSeatRoster(targetRooms, sortMode) {
+  var st = STATE.ktSeat;
+  if (!st.rv || !st.rv.rooms) return;
+  var roomList = [];
+  if (Array.isArray(targetRooms)) {
+    roomList = targetRooms;
+  } else if (targetRooms === true) {
+    roomList = st.rv.rooms.filter(function(rm) { return st.rv.by && st.rv.by[rm.ma] && st.rv.by[rm.ma].length > 0; }).map(function(rm) { return rm.ma; });
+  } else if (st.room) {
+    roomList = [st.room];
+  }
+  if (!roomList.length) { toast('Không có phòng thi nào để in danh sách chỗ ngồi.', 'warn'); return; }
+
+  var schoolInfo = ktSeatGetSchoolInfo_();
+  var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0];
+  var monDisp = ktSeatMonDisplay_(st.mon);
+  var pages = roomList.map(function(rmMa, idx) {
+    var model = getKtSeatingModel_(rmMa);
+    var rows = ktSeatExtractRosterRows_(model, sortMode || 'seat');
+    var dMode = STATE.ktSeat.displayMode || 'full';
+    var trs = rows.map(function(r, i) {
+      if (dMode === 'stt') {
+        return '<tr><td class="c">' + (i + 1) + '</td><td class="c b">' + (r.seatNo || (i + 1)) + '</td><td class="c">Dãy ' + r.day + ' · Bàn ' + r.ban + '</td><td></td></tr>';
+      }
+      if (dMode === 'sbd') {
+        return '<tr><td class="c">' + (i + 1) + '</td><td class="c b">' + (r.seatNo || (i + 1)) + '</td><td class="c">Dãy ' + r.day + ' · Bàn ' + r.ban + '</td><td class="c b">' + esc(r.sbd) + '</td><td></td></tr>';
+      }
+      return '<tr>' +
+        '<td class="c">' + (i + 1) + '</td>' +
+        '<td class="c b">' + (r.seatNo || (i + 1)) + '</td>' +
+        '<td class="c">Dãy ' + r.day + ' · Bàn ' + r.ban + '</td>' +
+        '<td class="c b">' + esc(r.sbd) + '</td>' +
+        '<td class="l">' + esc(r.name) + '</td>' +
+        '<td class="c">' + esc(r.lop) + '</td>' +
+        '<td></td>' +
+      '</tr>';
+    }).join('');
+    var theadCols = dMode === 'stt'
+      ? '<th style="width:45px">STT</th><th style="width:90px">Số ghế</th><th style="width:150px">Vị trí</th><th>Ghi chú</th>'
+      : (dMode === 'sbd'
+        ? '<th style="width:40px">STT</th><th style="width:72px">Số ghế</th><th style="width:125px">Vị trí</th><th style="width:130px">Số báo danh (SBD)</th><th>Ghi chú</th>'
+        : '<th style="width:36px">STT</th><th style="width:58px">Số ghế</th><th style="width:105px">Vị trí</th><th style="width:86px">SBD</th><th>Họ và tên</th><th style="width:64px">Lớp</th><th style="width:92px">Ghi chú</th>');
+    return '<div class="page' + (idx < roomList.length - 1 ? ' pb' : '') + '">' +
+      '<div class="hd">' +
+        '<div class="hd-l"><div class="u">' + esc(schoolInfo.soGd || '') + '</div><div class="b">' + esc(schoolInfo.truong || 'TRƯỜNG THPT PHAN NGỌC HIỂN') + '</div></div>' +
+        '<div class="hd-r"><div class="b">' + esc(schoolInfo.kyThi || '') + '</div><div>' + esc(schoolInfo.namHoc ? ('Năm học: ' + schoolInfo.namHoc) : '') + '</div></div>' +
+      '</div>' +
+      '<div class="ttl">DANH SÁCH CHỖ NGỒI PHÒNG THI</div>' +
+      '<div class="meta">' +
+        '<span><strong>Phòng:</strong> ' + esc(rmMa) + '</span>' +
+        '<span><strong>Khối:</strong> ' + esc(st.khoi) + '</span>' +
+        '<span><strong>Môn:</strong> ' + esc(monDisp) + '</span>' +
+        '<span><strong>Sĩ số:</strong> ' + rows.length + ' thí sinh</span>' +
+      '</div>' +
+      '<div class="sub">Kiểu đánh chỗ ngồi: ' + esc(pat.name || '') + ' · Bố cục ' + (model.cols || 4) + ' dãy × ' + (model.rows || 0) + ' hàng</div>' +
+      '<table><thead><tr>' + theadCols + '</tr></thead><tbody>' + trs + '</tbody></table>' +
+      '<div class="ft">' +
+        '<div>Tổng số thí sinh trong phòng: <strong>' + rows.length + '</strong></div>' +
+        '<div class="sign"><strong>Giáo viên coi kiểm tra</strong><div style="font-style:italic;font-size:11px">(Ký và ghi rõ họ tên)</div></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var win = window.open('', '_blank');
+  if (!win) { toast('Trình duyệt đang chặn cửa sổ bật lên (popup). Hãy cho phép mở popup rồi bấm lại.', 'warn'); return; }
+  win.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách chỗ ngồi - ' + esc(monDisp) + '</title><style>' +
+    '@page{size:A4 portrait;margin:10mm 12mm}' +
+    'body{font-family:"Times New Roman",Times,serif;color:#111;margin:0;font-size:12.5px;line-height:1.25}' +
+    '.page{width:100%}.pb{page-break-after:always;break-after:page}' +
+    '.hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;font-size:12px}' +
+    '.hd-l,.hd-r{text-align:center}.u{text-transform:uppercase}.b{font-weight:bold}' +
+    '.ttl{text-align:center;font-size:15.5px;font-weight:bold;margin:4px 0 6px;letter-spacing:.3px}' +
+    '.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:3px;font-size:13px}' +
+    '.sub{font-size:11.5px;color:#444;font-style:italic;margin-bottom:7px}' +
+    'table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:4px 6px}' +
+    'th{background:#f1f5f9;font-weight:bold;text-align:center;font-size:12px}' +
+    '.c{text-align:center}.l{text-align:left}' +
+    '.ft{display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;font-size:12.5px}' +
+    '.sign{text-align:center;min-width:190px}' +
+    '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+    '</style></head><body>' + pages +
+    '<script>window.onload=function(){window.print();};<\/script></body></html>');
+  win.document.close();
+  toast('Đã mở bản in Danh sách chỗ ngồi (' + roomList.length + ' phòng, mỗi phòng 1 tờ A4)!', 'ok');
+}
+
 async function ktSeatFetchAllRoomsByMon_(khoi, mons) {
   var st = STATE.ktSeat, out = {};
   for (var i = 0; i < mons.length; i += 4) {
@@ -5167,7 +5430,22 @@ function printKtSeatLabels(allRooms) {
       }
     }
     items.sort(function(a, b) { return a.seatNo - b.seatNo; });
+    var dMode = STATE.ktSeat.displayMode || 'full';
     var cards = items.map(function(x) {
+      if (dMode === 'stt') {
+        return '<div class="lbl">' +
+          '<div class="l-school">' + esc(schoolInfo.truong) + '</div>' +
+          '<div class="l-top">Phòng <strong>' + esc(rmMa) + '</strong> · Môn <strong>' + esc(monLabel) + '</strong> (K' + esc(st.khoi) + ')</div>' +
+          '<div class="l-sbd">SỐ ' + x.seatNo + '</div>' +
+          '<div class="l-name"><strong>Dãy ' + x.d + ' · Bàn ' + x.b + '</strong></div></div>';
+      }
+      if (dMode === 'sbd') {
+        return '<div class="lbl">' +
+          '<div class="l-school">' + esc(schoolInfo.truong) + '</div>' +
+          '<div class="l-top">Phòng <strong>' + esc(rmMa) + '</strong> · Môn <strong>' + esc(monLabel) + '</strong> (K' + esc(st.khoi) + ')</div>' +
+          '<div class="l-sbd">' + esc(x.st.sbd || 'Chưa SBD') + '</div>' +
+          '<div class="l-name"><strong>Số ghế #' + x.seatNo + ' (D' + x.d + '-B' + x.b + ')</strong></div></div>';
+      }
       return '<div class="lbl">' +
         '<div class="l-school">' + esc(schoolInfo.truong) + '</div>' +
         '<div class="l-top">Phòng <strong>' + esc(rmMa) + '</strong> · Môn <strong>' + esc(monLabel) + '</strong> (K' + esc(st.khoi) + ')</div>' +
