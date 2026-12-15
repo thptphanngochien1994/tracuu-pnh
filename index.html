@@ -424,6 +424,94 @@
     .mb-2 { margin-bottom: 8px; }
     .mb-3 { margin-bottom: 12px; }
 
+    /* THỜI KHÓA BIỂU LỊCH THI TRỰC QUAN (CHỐNG NHẦM BUỔI / KHỐI / NGÀY) */
+    .tkb-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .tkb-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .tkb-pill {
+      display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px;
+      border-radius: 999px; border: 1.5px solid var(--slate-200); background: #fff;
+      color: var(--slate-700); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .15s ease;
+    }
+    .tkb-pill:hover { border-color: var(--blue-500); color: var(--blue-700); }
+    .tkb-pill.active { background: var(--blue-700); border-color: var(--blue-700); color: #fff; }
+    .tkb-pill.sang.active { background: #d97706; border-color: #d97706; color: #fff; }
+    .tkb-pill.chieu.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .tkb-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--slate-200);
+      font-size: 12px; color: var(--slate-700); margin-bottom: 12px;
+    }
+    .tkb-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .tkb-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .tkb-board { display: flex; flex-direction: column; gap: 10px; }
+    .tkb-head-row {
+      display: grid; grid-template-columns: 158px minmax(0, 1fr) minmax(0, 1fr); gap: 0;
+      border-radius: 11px; overflow: hidden; border: 1.5px solid var(--slate-200); font-weight: 800; font-size: 13px;
+    }
+    .tkb-head-date { background: #0f172a; color: #f8fafc; padding: 10px 12px; display: flex; align-items: center; gap: 6px; }
+    .tkb-head-sang { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; padding: 10px 14px; border-left: 1.5px solid #fcd34d; display: flex; align-items: center; justify-content: space-between; }
+    .tkb-head-chieu { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #3730a3; padding: 10px 14px; border-left: 1.5px solid #a5b4fc; display: flex; align-items: center; justify-content: space-between; }
+    .tkb-day-row {
+      display: grid; grid-template-columns: 158px minmax(0, 1fr) minmax(0, 1fr);
+      border: 1.5px solid var(--slate-200); border-radius: 12px; overflow: hidden;
+      background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); break-inside: avoid;
+    }
+    .tkb-day-row.tkb-today { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, .18); }
+    .tkb-day-row.tkb-tomorrow { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, .16); }
+    .tkb-day-row.tkb-past { opacity: .8; }
+    .tkb-date-col {
+      background: #f8fafc; padding: 12px; border-right: 1.5px solid var(--slate-200);
+      display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    }
+    .tkb-day-row.tkb-today .tkb-date-col { background: #fef2f2; border-right-color: #fecaca; }
+    .tkb-day-row.tkb-tomorrow .tkb-date-col { background: #fffbeb; border-right-color: #fde68a; }
+    .tkb-weekday { font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: .3px; }
+    .tkb-datestr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 800; color: var(--blue-800); }
+    .tkb-status-tag { display: inline-flex; align-items: center; width: fit-content; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-top: 2px; }
+    .tkb-status-tag.today { background: #dc2626; color: #fff; }
+    .tkb-status-tag.tomorrow { background: #f59e0b; color: #fff; }
+    .tkb-status-tag.past { background: #e2e8f0; color: #475569; }
+    .tkb-cell { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 74px; }
+    .tkb-cell-sang { background: #fffdf5; border-right: 1.5px solid #f1f5f9; }
+    .tkb-cell-chieu { background: #f8faff; }
+    .tkb-cell-mob-lbl { display: none; font-size: 11.5px; font-weight: 800; letter-spacing: .3px; padding: 3px 8px; border-radius: 6px; width: fit-content; margin-bottom: 2px; }
+    .tkb-cell-mob-lbl.sang { background: #fef3c7; color: #92400e; }
+    .tkb-cell-mob-lbl.chieu { background: #e0e7ff; color: #3730a3; }
+    .tkb-empty { color: #94a3b8; font-size: 12px; font-style: italic; margin: auto 0; text-align: center; padding: 8px 4px; }
+    .tkb-card {
+      background: #fff; border: 1px solid var(--slate-200); border-left: 5px solid #2563eb;
+      border-radius: 9px; padding: 9px 11px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+      display: flex; flex-direction: column; gap: 5px; transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .tkb-card:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 23, 42, .08); }
+    .tkb-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .tkb-mon { font-size: 14.5px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .tkb-time-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .tkb-time {
+      display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 800;
+      background: #0f172a; color: #fff;
+    }
+    .tkb-dur {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: #334155;
+    }
+    .tkb-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .tkb-khoi { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .tkb-khoi-10 { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .tkb-khoi-11 { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .tkb-khoi-12 { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }
+    .tkb-khoi-all { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .tkb-note { font-size: 12px; color: #475569; background: #f8fafc; border-radius: 6px; padding: 4px 8px; border-left: 2.5px solid #cbd5e1; }
+    .tkb-room-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px;
+      padding-top: 6px; border-top: 1px dashed var(--slate-200);
+    }
+    .tkb-loc { font-size: 12.5px; font-weight: 700; color: #1e3a8a; }
+    .tkb-buoi-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .tkb-buoi-badge.sang { background: #fef3c7; color: #92400e; }
+    .tkb-buoi-badge.chieu { background: #e0e7ff; color: #3730a3; }
+
     /* RESPONSIVE: TABLET (<=1024px) */
     @media (max-width: 1024px) {
       .main-container { padding: 0 12px; margin: 12px auto 24px; }
@@ -494,12 +582,21 @@
       table.tbl th, table.tbl td { padding: 5px 6px; font-size: 11.5px; }
       .alert { padding: 8px 10px; font-size: 12px; margin-bottom: 8px; }
       .lb-bar { padding: 6px 8px; gap: 5px; }
+      .tkb-head-row { display: none; }
+      .tkb-day-row { grid-template-columns: 1fr; }
+      .tkb-date-col { flex-direction: row; align-items: center; justify-content: space-between; border-right: 0; border-bottom: 1.5px solid var(--slate-200); padding: 9px 11px; }
+      .tkb-cell-sang { border-right: 0; border-bottom: 1.5px dashed #e2e8f0; }
+      .tkb-cell-mob-lbl { display: inline-flex; }
+      .tkb-cell { min-height: auto; padding: 9px 10px; }
+      .tkb-empty { display: none; }
+      .tkb-cell.tkb-cell-is-empty { display: none; }
     }
 
     @media print {
       .top-header, .sub-tabs, .kt-side, .kt-session-bar, .no-print { display: none !important; }
-      body { background: #fff; }
+      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .card, .kt-wrap { box-shadow: none; border: 1px solid #cbd5e1; }
+      .tkb-day-row { break-inside: avoid; page-break-inside: avoid; }
     }
 
     /* SƠ ĐỒ CHỖ NGỒI PHÒNG THI (NỘI BỘ HỘI ĐỒNG THI) */
@@ -1223,35 +1320,238 @@ function switchHsSub(sub) {
   if (sub === 'lich') loadLichThiPublic();
 }
 
+STATE.lichThiData = null;
+STATE.lichThiView = 'tkb';
+STATE.lichThiBuoi = 'ALL';
+STATE.lichThiSearch = '';
+STATE.ptViewMode = 'tkb';
+
+function tkbParseDate_(str) {
+  var s = String(str || '').trim();
+  var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (!m) return { valid: false, raw: s || 'Chưa có ngày', weekday: '', rel: '', sortKey: '99999999' };
+  var d = parseInt(m[1], 10), mo = parseInt(m[2], 10), y = parseInt(m[3], 10);
+  if (y < 100) y += 2000;
+  var dt = new Date(y, mo - 1, d);
+  var names = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  var now = new Date();
+  var today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var diffDays = Math.round((dt.getTime() - today0) / 86400000);
+  var rel = diffDays === 0 ? 'today' : (diffDays === 1 ? 'tomorrow' : (diffDays < 0 ? 'past' : 'future'));
+  var dd = ('0' + d).slice(-2), mm = ('0' + mo).slice(-2);
+  return { valid: true, raw: dd + '/' + mm + '/' + y, weekday: names[dt.getDay()] || '', rel: rel, sortKey: String(y) + mm + dd };
+}
+
+function tkbBuoiKey_(buoi, gio) {
+  var b = normVnKeyClient_(buoi || '');
+  if (b.indexOf('chieu') >= 0 || b.indexOf('pm') >= 0) return 'chieu';
+  if (b.indexOf('sang') >= 0 || b.indexOf('am') >= 0) return 'sang';
+  var m = String(gio || '').match(/^(\d{1,2})/);
+  if (m && parseInt(m[1], 10) >= 12) return 'chieu';
+  return 'sang';
+}
+
+function tkbSubjectColor_(mon) {
+  var k = normVnKeyClient_(mon || '');
+  if (k.indexOf('toan') >= 0) return '#2563eb';
+  if (k.indexOf('van') >= 0) return '#e11d48';
+  if (k.indexOf('anh') >= 0 || k.indexOf('phap') >= 0 || k.indexOf('ngoai ngu') >= 0) return '#0d9488';
+  if (k.indexOf('vat l') >= 0 || k === 'li' || k === 'ly') return '#7c3aed';
+  if (k.indexOf('hoa') >= 0) return '#d97706';
+  if (k.indexOf('sinh') >= 0) return '#16a34a';
+  if (k.indexOf('su') >= 0) return '#b45309';
+  if (k.indexOf('dia') >= 0) return '#0284c7';
+  if (k.indexOf('tin') >= 0) return '#4f46e5';
+  if (k.indexOf('gdkt') >= 0 || k.indexOf('kinh te') >= 0 || k.indexOf('gdcd') >= 0) return '#db2777';
+  if (k.indexOf('cong nghe') >= 0 || k === 'cncn' || k === 'cnnn') return '#059669';
+  return '#475569';
+}
+
+function tkbKhoiBadgesHtml_(khoiStr) {
+  var s = String(khoiStr || '').trim();
+  if (!s) return '<span class="tkb-khoi tkb-khoi-all">Toàn trường</span>';
+  var parts = s.split(/[,;\s]+/).filter(Boolean);
+  if (!parts.length) return '<span class="tkb-khoi tkb-khoi-all">Toàn trường</span>';
+  return parts.map(function(k) {
+    var num = k.replace(/[^\d]/g, '');
+    var cls = (num === '10' || num === '11' || num === '12') ? ('tkb-khoi-' + num) : 'tkb-khoi-all';
+    return '<span class="tkb-khoi ' + cls + '">Khối ' + esc(num || k) + '</span>';
+  }).join('');
+}
+
+function tkbStatusBadgeHtml_(rel) {
+  if (rel === 'today') return '<span class="tkb-status-tag today">🔴 HÔM NAY</span>';
+  if (rel === 'tomorrow') return '<span class="tkb-status-tag tomorrow">🟠 NGÀY MAI</span>';
+  if (rel === 'past') return '<span class="tkb-status-tag past">✅ Đã thi</span>';
+  return '';
+}
+
+function setLichThiView(mode) {
+  STATE.lichThiView = mode;
+  renderLichThiPublicView_();
+}
+
+function setLichThiBuoi(b) {
+  STATE.lichThiBuoi = b;
+  renderLichThiPublicView_();
+}
+
+function setLichThiQuickKhoi(k) {
+  if ($('ltKhoi')) $('ltKhoi').value = k;
+  loadLichThiPublic();
+}
+
+function onLichThiSearch(val) {
+  STATE.lichThiSearch = String(val || '');
+  renderLichThiPublicView_();
+  var inp = $('ltQuickSearch');
+  if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+}
+
 async function loadLichThiPublic() {
   setBusy(true, 'Đang tải lịch thi...');
   try {
     var res = await callServer('apiGetLichThi', $('ltNamHoc').value, $('ltKyThi').value, $('ltKhoi').value);
-    var host = $('ltResultHost');
-    if (!res.items || !res.items.length) {
-      if (host) host.innerHTML = '<div class="card"><div class="alert alert-warn">Chưa có lịch thi được công bố cho kỳ <strong>' + esc(res.kyThi) + ' (' + esc(res.namHoc) + ')</strong>.</div></div>';
-      return;
+    STATE.lichThiData = res;
+    renderLichThiPublicView_();
+  } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+}
+
+function renderLichThiPublicView_() {
+  var res = STATE.lichThiData;
+  var host = $('ltResultHost');
+  if (!host || !res) return;
+  var allItems = res.items || [];
+  if (!allItems.length) {
+    host.innerHTML = '<div class="card"><div class="alert alert-warn">Chưa có lịch thi được công bố cho kỳ <strong>' + esc(res.kyThi) + ' (' + esc(res.namHoc) + ')</strong>.</div></div>';
+    return;
+  }
+  var kw = normVnKeyClient_(STATE.lichThiSearch || '');
+  var items = allItems.filter(function(it) {
+    var bk = tkbBuoiKey_(it.buoi, it.gio);
+    if (STATE.lichThiBuoi !== 'ALL' && bk !== STATE.lichThiBuoi) return false;
+    if (kw && normVnKeyClient_(it.mon + ' ' + (it.ghiChu || '') + ' ' + (it.ngay || '')).indexOf(kw) < 0) return false;
+    return true;
+  });
+
+  var curKhoi = $('ltKhoi') ? $('ltKhoi').value : 'ALL';
+  var khoiPills = [['ALL', 'Tất cả khối'], ['10', 'Khối 10'], ['11', 'Khối 11'], ['12', 'Khối 12']].map(function(p) {
+    return '<button type="button" class="tkb-pill' + (curKhoi === p[0] ? ' active' : '') + '" onclick="setLichThiQuickKhoi(\'' + p[0] + '\')">' + p[1] + '</button>';
+  }).join('');
+
+  var sangCount = 0, chieuCount = 0, dayMap = {}, dayOrder = [];
+  items.forEach(function(it) {
+    var dInfo = tkbParseDate_(it.ngay);
+    var bk = tkbBuoiKey_(it.buoi, it.gio);
+    if (bk === 'chieu') chieuCount++; else sangCount++;
+    var dk = dInfo.sortKey + '|' + dInfo.raw;
+    if (!dayMap[dk]) {
+      dayMap[dk] = { dInfo: dInfo, sang: [], chieu: [] };
+      dayOrder.push(dk);
     }
-    var rows = res.items.map(function(it, idx) {
+    dayMap[dk][bk].push(it);
+  });
+  dayOrder.sort();
+
+  var headerHtml =
+    '<div class="tkb-toolbar">' +
+      '<div>' +
+        '<h3 class="card-title">📅 Thời khóa biểu thi ' + esc(res.kyThi) + ' · Năm học ' + esc(res.namHoc) + '</h3>' +
+        '<div class="muted">' + dayOrder.length + ' ngày thi · ' + items.length + ' lượt môn (☀️ Sáng: ' + sangCount + ' · 🌇 Chiều: ' + chieuCount + ')' + (res.capNhat ? ' · Cập nhật: ' + esc(res.capNhat) : '') + '</div>' +
+      '</div>' +
+      '<div class="btn-row no-print">' +
+        '<button type="button" class="btn btn-sm ' + (STATE.lichThiView === 'tkb' ? 'btn-primary' : 'btn-outline') + '" onclick="setLichThiView(\'tkb\')">🗓️ Thời khóa biểu</button>' +
+        '<button type="button" class="btn btn-sm ' + (STATE.lichThiView === 'table' ? 'btn-primary' : 'btn-outline') + '" onclick="setLichThiView(\'table\')">📋 Dạng bảng</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tkb-filter-row no-print">' +
+      khoiPills +
+      '<span style="width:1px;height:20px;background:var(--slate-200);margin:0 2px"></span>' +
+      '<button type="button" class="tkb-pill' + (STATE.lichThiBuoi === 'ALL' ? ' active' : '') + '" onclick="setLichThiBuoi(\'ALL\')">Cả ngày</button>' +
+      '<button type="button" class="tkb-pill sang' + (STATE.lichThiBuoi === 'sang' ? ' active' : '') + '" onclick="setLichThiBuoi(\'sang\')">☀️ Sáng</button>' +
+      '<button type="button" class="tkb-pill chieu' + (STATE.lichThiBuoi === 'chieu' ? ' active' : '') + '" onclick="setLichThiBuoi(\'chieu\')">🌇 Chiều</button>' +
+      '<input id="ltQuickSearch" class="input" style="height:30px;width:185px;font-size:12.5px;margin-left:auto" placeholder="🔍 Lọc nhanh môn..." value="' + esc(STATE.lichThiSearch) + '" oninput="onLichThiSearch(this.value)">' +
+    '</div>' +
+    '<div class="tkb-legend">' +
+      '<span class="tkb-legend-item"><span class="tkb-dot" style="background:#f59e0b"></span>☀️ Buổi Sáng</span>' +
+      '<span class="tkb-legend-item"><span class="tkb-dot" style="background:#6366f1"></span>🌇 Buổi Chiều</span>' +
+      '<span class="tkb-legend-item"><span class="tkb-khoi tkb-khoi-10">Khối 10</span></span>' +
+      '<span class="tkb-legend-item"><span class="tkb-khoi tkb-khoi-11">Khối 11</span></span>' +
+      '<span class="tkb-legend-item"><span class="tkb-khoi tkb-khoi-12">Khối 12</span></span>' +
+    '</div>';
+
+  var bodyHtml = '';
+  if (!items.length) {
+    bodyHtml = '<div class="alert alert-info">Không có môn thi nào khớp bộ lọc đang chọn.</div>';
+  } else if (STATE.lichThiView === 'table') {
+    var rows = items.map(function(it, idx) {
+      var dInfo = tkbParseDate_(it.ngay);
+      var bk = tkbBuoiKey_(it.buoi, it.gio);
+      var buoiHtml = bk === 'chieu'
+        ? '<span class="tkb-buoi-badge chieu">🌇 Chiều</span>'
+        : '<span class="tkb-buoi-badge sang">☀️ Sáng</span>';
       return '<tr>' +
         '<td class="text-center">' + (idx + 1) + '</td>' +
-        '<td><strong>' + esc(it.ngay || '—') + '</strong></td>' +
-        '<td>' + esc(it.buoi || '—') + '</td>' +
-        '<td>' + esc(it.gio || '—') + '</td>' +
-        '<td><strong>' + esc(it.mon) + '</strong></td>' +
-        '<td>' + (it.khoi ? 'Khối ' + esc(it.khoi) : 'Toàn trường') + '</td>' +
-        '<td>' + (it.thoiGian ? esc(it.thoiGian) + ' phút' : '—') + '</td>' +
+        '<td><strong>' + esc(dInfo.raw) + '</strong>' + (dInfo.weekday ? '<div class="muted" style="font-size:11.5px">' + esc(dInfo.weekday) + '</div>' : '') + '</td>' +
+        '<td>' + buoiHtml + '</td>' +
+        '<td><span class="tkb-time">' + esc(it.gio || '—') + '</span></td>' +
+        '<td><strong style="color:#0f172a">' + esc(it.mon) + '</strong></td>' +
+        '<td><div class="tkb-meta-row">' + tkbKhoiBadgesHtml_(it.khoi) + '</div></td>' +
+        '<td>' + (it.thoiGian ? '<span class="tkb-dur">' + esc(it.thoiGian) + ' phút</span>' : '—') + '</td>' +
         '<td>' + esc(it.ghiChu || '—') + '</td>' +
       '</tr>';
     }).join('');
-    if (host) host.innerHTML = '<div class="card">' +
-      '<div class="card-head"><h3 class="card-title">Lịch thi ' + esc(res.kyThi) + ' · Năm học ' + esc(res.namHoc) + '</h3>' +
-        (res.capNhat ? '<span class="badge badge-blue">Cập nhật: ' + esc(res.capNhat) + '</span>' : '') + '</div>' +
-      '<div class="table-wrap"><table class="tbl"><thead><tr>' +
-        '<th class="text-center" style="width:46px">STT</th><th>Ngày thi</th><th>Buổi</th><th>Giờ bắt đầu</th>' +
-        '<th>Môn thi</th><th>Khối</th><th>Thời gian</th><th>Ghi chú</th>' +
-      '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
-  } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+    bodyHtml = '<div class="table-wrap"><table class="tbl"><thead><tr>' +
+      '<th class="text-center" style="width:44px">STT</th><th>Ngày / Thứ</th><th>Buổi</th><th>Giờ thi</th>' +
+      '<th>Môn thi</th><th>Khối</th><th>Thời gian</th><th>Ghi chú</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  } else {
+    var renderCard = function(it) {
+      var col = tkbSubjectColor_(it.mon);
+      return '<div class="tkb-card" style="border-left-color:' + col + '">' +
+        '<div class="tkb-card-top">' +
+          '<div class="tkb-mon">' + esc(it.mon) + '</div>' +
+          '<div class="tkb-time-group">' +
+            (it.gio ? '<span class="tkb-time">⏰ ' + esc(it.gio) + '</span>' : '') +
+            (it.thoiGian ? '<span class="tkb-dur">⏱ ' + esc(it.thoiGian) + 'p</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="tkb-meta-row">' + tkbKhoiBadgesHtml_(it.khoi) + '</div>' +
+        (it.ghiChu ? '<div class="tkb-note">📌 ' + esc(it.ghiChu) + '</div>' : '') +
+      '</div>';
+    };
+    bodyHtml = '<div class="tkb-board">' +
+      '<div class="tkb-head-row">' +
+        '<div class="tkb-head-date">📅 Ngày / Thứ</div>' +
+        '<div class="tkb-head-sang"><span>☀️ BUỔI SÁNG</span><span style="font-size:11.5px;opacity:.85">' + sangCount + ' môn</span></div>' +
+        '<div class="tkb-head-chieu"><span>🌇 BUỔI CHIỀU</span><span style="font-size:11.5px;opacity:.85">' + chieuCount + ' môn</span></div>' +
+      '</div>' +
+      dayOrder.map(function(dk) {
+        var g = dayMap[dk];
+        var dInfo = g.dInfo;
+        var rowCls = 'tkb-day-row' + (dInfo.rel === 'today' ? ' tkb-today' : (dInfo.rel === 'tomorrow' ? ' tkb-tomorrow' : (dInfo.rel === 'past' ? ' tkb-past' : '')));
+        var sangHtml = g.sang.length
+          ? '<span class="tkb-cell-mob-lbl sang">☀️ BUỔI SÁNG</span>' + g.sang.map(renderCard).join('')
+          : '<div class="tkb-empty">— Không có môn thi buổi sáng —</div>';
+        var chieuHtml = g.chieu.length
+          ? '<span class="tkb-cell-mob-lbl chieu">🌇 BUỔI CHIỀU</span>' + g.chieu.map(renderCard).join('')
+          : '<div class="tkb-empty">— Không có môn thi buổi chiều —</div>';
+        return '<div class="' + rowCls + '">' +
+          '<div class="tkb-date-col">' +
+            '<div>' +
+              (dInfo.weekday ? '<div class="tkb-weekday">' + esc(dInfo.weekday) + '</div>' : '') +
+              '<div class="tkb-datestr">' + esc(dInfo.raw) + '</div>' +
+            '</div>' +
+            tkbStatusBadgeHtml_(dInfo.rel) +
+          '</div>' +
+          '<div class="tkb-cell tkb-cell-sang' + (g.sang.length ? '' : ' tkb-cell-is-empty') + '">' + sangHtml + '</div>' +
+          '<div class="tkb-cell tkb-cell-chieu' + (g.chieu.length ? '' : ' tkb-cell-is-empty') + '">' + chieuHtml + '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  host.innerHTML = '<div class="card">' + headerHtml + bodyHtml + '</div>';
 }
 
 // ============================================================================
@@ -1317,33 +1617,127 @@ function pickFoundSbd(sbd) {
   searchStudent();
 }
 
+function switchPtViewMode(mode) {
+  STATE.ptViewMode = mode;
+  if (STATE.lastSearch) renderStudentResult(STATE.lastSearch, STATE.lastDiem);
+}
+
 function renderPhongThiTableHtml(pt) {
   if (!pt || !pt.items || !pt.items.length) {
     return '<div class="alert alert-warn">Chưa có thông tin môn thi / phòng thi cho học sinh này.</div>';
   }
-  var rows = pt.items.map(function(it, idx) {
+  var mode = STATE.ptViewMode || 'tkb';
+  var toggleBar = '<div class="tkb-toolbar no-print" style="margin-bottom:8px">' +
+    '<div class="tkb-legend" style="margin-bottom:0;padding:5px 10px">' +
+      '<span class="tkb-legend-item"><span class="tkb-dot" style="background:#f59e0b"></span>☀️ Sáng</span>' +
+      '<span class="tkb-legend-item"><span class="tkb-dot" style="background:#6366f1"></span>🌇 Chiều</span>' +
+      '<span class="tkb-legend-item"><span class="room-pill" style="padding:1px 7px;font-size:11px">Phòng thi</span></span>' +
+      '<span class="tkb-legend-item"><span class="room-pill by-class" style="padding:1px 7px;font-size:11px">Tại lớp</span></span>' +
+    '</div>' +
+    '<div class="btn-row">' +
+      '<button type="button" class="btn btn-sm ' + (mode === 'tkb' ? 'btn-primary' : 'btn-outline') + '" onclick="switchPtViewMode(\'tkb\')">🗓️ Thời khóa biểu</button>' +
+      '<button type="button" class="btn btn-sm ' + (mode === 'table' ? 'btn-primary' : 'btn-outline') + '" onclick="switchPtViewMode(\'table\')">📋 Dạng bảng</button>' +
+    '</div>' +
+  '</div>';
+
+  if (mode === 'table') {
+    var rows = pt.items.map(function(it, idx) {
+      var pill = !it.daXep
+        ? '<span class="room-pill unassigned">Chưa xếp phòng</span>'
+        : '<span class="room-pill' + (it.theoLop ? ' by-class' : '') + '">' + esc(it.phong) + (it.theoLop ? ' (Tại lớp)' : '') + '</span>';
+      var vtHtml = it.viTri
+        ? '<span style="font-weight:600;color:var(--blue-900)">📍 ' + esc(it.viTri) + '</span>'
+        : '<span class="muted">—</span>';
+      var dInfo = tkbParseDate_(it.ngay);
+      var bk = tkbBuoiKey_(it.buoi, it.gio);
+      var buoiHtml = it.buoi ? (bk === 'chieu' ? '<span class="tkb-buoi-badge chieu">🌇 Chiều</span>' : '<span class="tkb-buoi-badge sang">☀️ Sáng</span>') : '—';
+      return '<tr>' +
+        '<td class="text-center">' + (idx + 1) + '</td>' +
+        '<td><strong>' + esc(it.mon) + '</strong></td>' +
+        '<td>' + pill + '</td>' +
+        '<td>' + vtHtml + '</td>' +
+        '<td><strong>' + esc(dInfo.valid ? dInfo.raw : (it.ngay || '—')) + '</strong>' + (dInfo.weekday ? '<div class="muted" style="font-size:11px">' + esc(dInfo.weekday) + '</div>' : '') + '</td>' +
+        '<td>' + buoiHtml + '</td>' +
+        '<td>' + (it.gio ? '<span class="tkb-time">' + esc(it.gio) + '</span>' : '—') + '</td>' +
+        '<td>' + (it.thoiGian ? '<span class="tkb-dur">' + esc(it.thoiGian) + 'p</span>' : '—') + '</td>' +
+        '<td>' + esc(it.ghiChuLich || '—') + '</td>' +
+      '</tr>';
+    }).join('');
+    return toggleBar + '<div class="table-wrap"><table class="tbl"><thead><tr>' +
+      '<th class="text-center" style="width:44px">STT</th><th>Môn thi</th><th>Phòng thi</th><th>Vị trí phòng</th>' +
+      '<th>Ngày / Thứ</th><th>Buổi</th><th>Giờ thi</th><th>Thời gian</th><th>Ghi chú</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  var dayMap = {}, dayOrder = [], noDate = [];
+  pt.items.forEach(function(it) {
+    var dInfo = tkbParseDate_(it.ngay);
+    if (!dInfo.valid) { noDate.push(it); return; }
+    var bk = tkbBuoiKey_(it.buoi, it.gio);
+    var dk = dInfo.sortKey + '|' + dInfo.raw;
+    if (!dayMap[dk]) { dayMap[dk] = { dInfo: dInfo, sang: [], chieu: [] }; dayOrder.push(dk); }
+    dayMap[dk][bk].push(it);
+  });
+  dayOrder.sort();
+
+  var renderPtCard = function(it) {
+    var col = tkbSubjectColor_(it.mon);
     var pill = !it.daXep
       ? '<span class="room-pill unassigned">Chưa xếp phòng</span>'
-      : '<span class="room-pill' + (it.theoLop ? ' by-class' : '') + '">' + esc(it.phong) + (it.theoLop ? ' (Tại lớp)' : '') + '</span>';
-    var vtHtml = it.viTri
-      ? '<span style="font-weight:600;color:var(--blue-900)">📍 ' + esc(it.viTri) + '</span>'
-      : '<span class="muted">—</span>';
-    return '<tr>' +
-      '<td class="text-center">' + (idx + 1) + '</td>' +
-      '<td><strong>' + esc(it.mon) + '</strong></td>' +
-      '<td>' + pill + '</td>' +
-      '<td>' + vtHtml + '</td>' +
-      '<td>' + esc(it.ngay || '—') + '</td>' +
-      '<td>' + esc(it.buoi || '—') + '</td>' +
-      '<td>' + esc(it.gio || '—') + '</td>' +
-      '<td>' + (it.thoiGian ? esc(it.thoiGian) + ' phút' : '—') + '</td>' +
-      '<td>' + esc(it.ghiChuLich || '—') + '</td>' +
-    '</tr>';
-  }).join('');
-  return '<div class="table-wrap"><table class="tbl"><thead><tr>' +
-    '<th class="text-center" style="width:46px">STT</th><th>Môn thi</th><th>Phòng thi</th><th>Vị trí phòng</th>' +
-    '<th>Ngày thi</th><th>Buổi</th><th>Giờ bắt đầu</th><th>Thời gian</th><th>Ghi chú</th>' +
-    '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      : '<span class="room-pill' + (it.theoLop ? ' by-class' : '') + '">🏫 ' + esc(it.phong) + (it.theoLop ? ' (Tại lớp)' : '') + '</span>';
+    return '<div class="tkb-card" style="border-left-color:' + col + '">' +
+      '<div class="tkb-card-top">' +
+        '<div class="tkb-mon">' + esc(it.mon) + '</div>' +
+        '<div class="tkb-time-group">' +
+          (it.gio ? '<span class="tkb-time">⏰ ' + esc(it.gio) + '</span>' : '') +
+          (it.thoiGian ? '<span class="tkb-dur">⏱ ' + esc(it.thoiGian) + 'p</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="tkb-room-bar">' +
+        pill +
+        (it.viTri ? '<span class="tkb-loc">📍 ' + esc(it.viTri) + '</span>' : '') +
+      '</div>' +
+      (it.ghiChuLich ? '<div class="tkb-note">📌 ' + esc(it.ghiChuLich) + '</div>' : '') +
+    '</div>';
+  };
+
+  var boardHtml = '';
+  if (dayOrder.length) {
+    boardHtml += '<div class="tkb-board">' +
+      '<div class="tkb-head-row">' +
+        '<div class="tkb-head-date">📅 Ngày / Thứ</div>' +
+        '<div class="tkb-head-sang"><span>☀️ BUỔI SÁNG</span></div>' +
+        '<div class="tkb-head-chieu"><span>🌇 BUỔI CHIỀU</span></div>' +
+      '</div>' +
+      dayOrder.map(function(dk) {
+        var g = dayMap[dk], dInfo = g.dInfo;
+        var rowCls = 'tkb-day-row' + (dInfo.rel === 'today' ? ' tkb-today' : (dInfo.rel === 'tomorrow' ? ' tkb-tomorrow' : (dInfo.rel === 'past' ? ' tkb-past' : '')));
+        var sangHtml = g.sang.length
+          ? '<span class="tkb-cell-mob-lbl sang">☀️ BUỔI SÁNG</span>' + g.sang.map(renderPtCard).join('')
+          : '<div class="tkb-empty">— Nghỉ buổi sáng —</div>';
+        var chieuHtml = g.chieu.length
+          ? '<span class="tkb-cell-mob-lbl chieu">🌇 BUỔI CHIỀU</span>' + g.chieu.map(renderPtCard).join('')
+          : '<div class="tkb-empty">— Nghỉ buổi chiều —</div>';
+        return '<div class="' + rowCls + '">' +
+          '<div class="tkb-date-col">' +
+            '<div>' +
+              '<div class="tkb-weekday">' + esc(dInfo.weekday) + '</div>' +
+              '<div class="tkb-datestr">' + esc(dInfo.raw) + '</div>' +
+            '</div>' +
+            tkbStatusBadgeHtml_(dInfo.rel) +
+          '</div>' +
+          '<div class="tkb-cell tkb-cell-sang' + (g.sang.length ? '' : ' tkb-cell-is-empty') + '">' + sangHtml + '</div>' +
+          '<div class="tkb-cell tkb-cell-chieu' + (g.chieu.length ? '' : ' tkb-cell-is-empty') + '">' + chieuHtml + '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+  if (noDate.length) {
+    boardHtml += '<div class="mt-2"><div class="muted mb-1"><strong>📌 Môn thi chưa có ngày thi cụ thể (' + noDate.length + '):</strong></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">' +
+      noDate.map(renderPtCard).join('') + '</div></div>';
+  }
+  return toggleBar + boardHtml;
 }
 
 async function searchStudent() {
@@ -2170,6 +2564,7 @@ async function renderKtSessions() {
         '<div class="btn-row">' +
           '<button class="btn btn-primary btn-sm" onclick="openKtSaveSessionModal(\'\')">💾 Lưu phiên hiện tại</button>' +
           '<button class="btn btn-outline btn-sm" onclick="openKtNewSessionModal()">✨ Tạo phiên mới</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="openKtClearWorkspaceModal()" title="Xóa sạch Học sinh & Lịch thi đang tồn tại trên bảng làm việc">🧹 Dọn trắng bảng làm việc</button>' +
         '</div></div>' +
       (rows
         ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>Tên phiên</th><th>Kỳ thi</th><th>Dữ liệu</th><th>Lưu lúc</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -2260,13 +2655,105 @@ async function ktLoadSessionById(id) {
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
-async function ktDeleteSessionById(id) {
-  if (!(await confirmInline('Xóa vĩnh viễn phiên làm việc này?'))) return;
-  setBusy(true, 'Đang xóa phiên...');
+function ktDeleteSessionById(id) {
+  var s = (STATE.ktSessions || []).find(function(x) { return x.maPhien === id; });
+  var isActive = !!(s && s.trangThai === 'Đang mở');
+  var hasPeriod = !!(s && s.namHoc && s.kyThi);
+  var hasOtherSame = hasPeriod && (STATE.ktSessions || []).some(function(x) {
+    return x.maPhien !== id && x.namHoc === s.namHoc && x.kyThi === s.kyThi;
+  });
+  var title = s ? ('🗑️ Xóa phiên: ' + s.tenPhien) : '🗑️ Xóa phiên làm việc';
+  var periodLabel = hasPeriod ? (s.kyThi + ' · ' + s.namHoc) : 'Chưa gắn kỳ thi';
+  var body =
+    '<div class="alert alert-warn" style="margin-bottom:12px">' +
+      '<div><strong>Phiên:</strong> ' + esc(s ? s.tenPhien : id) + ' <span class="badge ' + (isActive ? 'badge-green' : 'badge-slate') + '">' + esc(s ? (s.trangThai || 'Đã lưu') : '') + '</span></div>' +
+      '<div style="margin-top:4px;font-size:13px"><strong>Kỳ thi:</strong> ' + esc(periodLabel) + (s ? (' · ' + esc(s.soHS) + ' HS · ' + esc(s.soLuotPhong) + ' lượt phòng') : '') + '</div>' +
+    '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">' +
+      '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px">' +
+        '<input type="checkbox" id="delKtWs" ' + (isActive || (STATE.ktSessions || []).length <= 1 ? 'checked' : '') + ' style="margin-top:3px">' +
+        '<span><strong>Xóa sạch Học sinh, Lịch thi (TKB), Kiểm tra &amp; Sơ đồ chỗ ngồi</strong> đang mở trên bảng làm việc hiện tại</span>' +
+      '</label>' +
+      (hasPeriod
+        ? '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px">' +
+            '<input type="checkbox" id="delKtTraCuu" ' + (!hasOtherSame ? 'checked' : '') + ' style="margin-top:3px">' +
+            '<span><strong>Xóa luôn Danh sách HS, Phòng thi &amp; Thời khóa biểu (Lịch thi)</strong> của kỳ <em>' + esc(periodLabel) + '</em> trên Cổng Tra cứu công khai' +
+              (hasOtherSame ? ' <span class="muted">(Lưu ý: còn phiên khác dùng chung kỳ thi này)</span>' : '') +
+            '</span>' +
+          '</label>'
+        : '') +
+    '</div>' +
+    '<div class="muted" style="font-size:12.5px;margin-bottom:12px">✅ Danh mục dùng chung (Phòng, Môn, Khối, Cấu hình) và Điểm thi / Phúc khảo luôn được giữ an toàn.</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn btn-danger" onclick="runKtDeleteSession(\'' + esc(id) + '\')">🗑️ Xác nhận xóa phiên</button>' +
+      '<button class="btn btn-outline" onclick="closeModal()">Hủy</button>' +
+    '</div>';
+  openModal(title, body);
+}
+
+async function runKtDeleteSession(id) {
+  var clearWorkspace = !!($('delKtWs') && $('delKtWs').checked);
+  var alsoClearTraCuu = !!($('delKtTraCuu') && $('delKtTraCuu').checked);
+  closeModal();
+  setBusy(true, 'Đang xóa phiên và dọn dữ liệu liên quan...');
   try {
-    await ktCall('ktApiDeleteSession', id);
-    toast('Đã xóa phiên!', 'ok');
-    if (STATE.ktSub === 'sessions') renderKtSessions(); else ktRefreshSessionBar();
+    var r = await ktCall('ktApiDeleteSession', id, {
+      clearWorkspace: clearWorkspace,
+      alsoClearTraCuu: alsoClearTraCuu
+    });
+    ktResetClientState_();
+    cacheClearAll_();
+    var parts = [];
+    if (r.clearedStudents || r.clearedLich) {
+      parts.push('bảng làm việc: ' + (r.clearedStudents || 0) + ' HS, ' + (r.clearedLich || 0) + ' dòng TKB');
+    }
+    if (r.clearedRoster || r.clearedLichTraCuu) {
+      parts.push('Cổng Tra cứu: ' + (r.clearedRoster || 0) + ' HS, ' + (r.clearedLichTraCuu || 0) + ' dòng TKB');
+    }
+    if (r.clearedExports) parts.push(r.clearedExports + ' link lịch sử xuất');
+    toast('Đã xóa phiên' + (r.tenPhien ? (' "' + r.tenPhien + '"') : '') + (parts.length ? (' (' + parts.join('; ') + ')') : '') + '!', 'ok');
+    if (STATE.ktSub === 'sessions') renderKtSessions(); else { ktRefreshSessionBar(); switchKtSub(STATE.ktSub || 'overview'); }
+  } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+}
+
+function openKtClearWorkspaceModal() {
+  var cur = getCurrentStudentPeriod_();
+  var periodLabel = (cur.kyThi && cur.namHoc) ? (cur.kyThi + ' · ' + cur.namHoc) : '';
+  openModal('🧹 Dọn trắng bảng làm việc',
+    '<div class="alert alert-warn" style="margin-bottom:12px">Dùng khi bạn đã xóa phiên cũ trước đó nhưng <strong>Học sinh</strong> và <strong>Lịch thi (TKB)</strong> vẫn còn tồn tại trên bảng làm việc.</div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">' +
+      '<div style="font-size:13.5px">• Xóa sạch sheet <strong>Học sinh</strong>, <strong>Lịch thi (TKB)</strong>, <strong>Kiểm tra</strong> và <strong>Sơ đồ chỗ ngồi</strong> hiện tại.</div>' +
+      (periodLabel
+        ? '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px">' +
+            '<input type="checkbox" id="clrWsTraCuu" checked style="margin-top:3px">' +
+            '<span>Xóa luôn Danh sách HS, Phòng thi &amp; Thời khóa biểu (Lịch thi) kỳ <strong>' + esc(periodLabel) + '</strong> trên Cổng Tra cứu công khai</span>' +
+          '</label>'
+        : '') +
+    '</div>' +
+    '<div class="muted" style="font-size:12.5px;margin-bottom:12px">✅ Không ảnh hưởng đến Phòng, Môn, Khối, Cấu hình, các phiên đã lưu hay Điểm thi / Phúc khảo.</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn btn-danger" onclick="runKtClearWorkspace()">🧹 Xác nhận dọn trắng</button>' +
+      '<button class="btn btn-outline" onclick="closeModal()">Hủy</button>' +
+    '</div>'
+  );
+}
+
+async function runKtClearWorkspace() {
+  var cur = getCurrentStudentPeriod_();
+  var alsoClearTraCuu = !!($('clrWsTraCuu') && $('clrWsTraCuu').checked);
+  closeModal();
+  setBusy(true, 'Đang dọn trắng Học sinh & Lịch thi...');
+  try {
+    var r = await ktCall('ktApiClearWorkspace', {
+      namHoc: cur.namHoc || '',
+      kyThi: cur.kyThi || '',
+      alsoClearTraCuu: alsoClearTraCuu
+    });
+    ktResetClientState_();
+    cacheClearAll_();
+    toast('Đã dọn sạch ' + (r.clearedStudents || 0) + ' HS, ' + (r.clearedLich || 0) + ' dòng TKB trên bảng làm việc' +
+      (alsoClearTraCuu ? (' và ' + (r.clearedRoster || 0) + ' HS, ' + (r.clearedLichTraCuu || 0) + ' dòng TKB trên Tra cứu!') : '!'), 'ok');
+    if (STATE.ktSub === 'sessions') renderKtSessions(); else { ktRefreshSessionBar(); switchKtSub(STATE.ktSub || 'overview'); }
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
