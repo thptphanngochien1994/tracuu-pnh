@@ -4073,6 +4073,8 @@ STATE.ktSeat = {
   blockedByRoom: {},
   manualByRoom: {},
   byMon: {},
+  byMonRoom: {},
+  perRoomEdit: false,
   monsList: [],
   metaMons: [],
   lichMap: {},
@@ -4080,6 +4082,7 @@ STATE.ktSeat = {
 };
 
 var KT_SEAT_STORAGE_KEY = 'pnh_kt_seat_by_mon_v1';
+var KT_SEAT_ROOM_STORAGE_KEY = 'pnh_kt_seat_by_room_v1';
 var KT_SEAT_BLOCKED_KEY = 'pnh_kt_seat_blocked_v1';
 var KT_SEAT_PREFS_KEY = 'pnh_kt_seat_prefs_v1';
 function ktSeatLoadSaved_() {
@@ -4088,6 +4091,11 @@ function ktSeatLoadSaved_() {
     if (raw) {
       var parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') STATE.ktSeat.byMon = parsed;
+    }
+    var rawR = localStorage.getItem(KT_SEAT_ROOM_STORAGE_KEY);
+    if (rawR) {
+      var parsedR = JSON.parse(rawR);
+      if (parsedR && typeof parsedR === 'object') STATE.ktSeat.byMonRoom = parsedR;
     }
     var rawB = localStorage.getItem(KT_SEAT_BLOCKED_KEY);
     if (rawB) {
@@ -4109,6 +4117,7 @@ function ktSeatLoadSaved_() {
 }
 function ktSeatSaveAll_() {
   try { localStorage.setItem(KT_SEAT_STORAGE_KEY, JSON.stringify(STATE.ktSeat.byMon || {})); } catch (e) {}
+  try { localStorage.setItem(KT_SEAT_ROOM_STORAGE_KEY, JSON.stringify(STATE.ktSeat.byMonRoom || {})); } catch (e) {}
   try { localStorage.setItem(KT_SEAT_BLOCKED_KEY, JSON.stringify(STATE.ktSeat.blockedByRoom || {})); } catch (e) {}
   try {
     localStorage.setItem(KT_SEAT_PREFS_KEY, JSON.stringify({
@@ -4146,16 +4155,57 @@ function ktSeatGetMonCfg_(khoi, mon) {
   ktSeatSaveAll_();
   return cfg;
 }
-function ktSeatApplyMonCfg_(khoi, mon) {
-  var cfg = ktSeatGetMonCfg_(khoi, mon);
+function ktSeatRoomKey_(khoi, mon, room) {
+  return String(khoi || '') + '::' + String(mon || '') + '::' + String(room || '');
+}
+function ktSeatGetRoomCfg_(khoi, mon, room) {
+  var mCfg = ktSeatGetMonCfg_(khoi, mon);
+  if (!room || !STATE.ktSeat.byMonRoom) return mCfg;
+  var rk = ktSeatRoomKey_(khoi, mon, room);
+  var rCfg = STATE.ktSeat.byMonRoom[rk];
+  if (!rCfg || !rCfg.pattern) return mCfg;
+  return {
+    pattern: rCfg.pattern,
+    sortBy: rCfg.sortBy || mCfg.sortBy || 'sbd_asc',
+    seed: rCfg.seed || mCfg.seed || 2026,
+    customOrder: rCfg.customOrder || mCfg.customOrder || null,
+    isRoomCustom: true
+  };
+}
+function ktSeatApplyRoomCfg_(khoi, mon, room) {
+  var cfg = ktSeatGetRoomCfg_(khoi, mon, room);
   STATE.ktSeat.pattern = cfg.pattern;
   STATE.ktSeat.sortBy = cfg.sortBy || 'sbd_asc';
   STATE.ktSeat.seed = cfg.seed || 2026;
   if ($('ktStPattern')) $('ktStPattern').value = STATE.ktSeat.pattern;
   if ($('ktStSort')) $('ktStSort').value = STATE.ktSeat.sortBy;
+  var cb = $('ktStPerRoomCb');
+  if (cb) cb.checked = !!(cfg.isRoomCustom || STATE.ktSeat.perRoomEdit);
+}
+function ktSeatApplyMonCfg_(khoi, mon) {
+  ktSeatApplyRoomCfg_(khoi, mon, STATE.ktSeat.room);
 }
 function ktSeatSetMonField_(field, val) {
   var st = STATE.ktSeat;
+  var usePerRoom = !!(st.room && (($('ktStPerRoomCb') && $('ktStPerRoomCb').checked) || (st.byMonRoom && st.byMonRoom[ktSeatRoomKey_(st.khoi, st.mon, st.room)])));
+  if (usePerRoom) {
+    if (!st.byMonRoom) st.byMonRoom = {};
+    var rk = ktSeatRoomKey_(st.khoi, st.mon, st.room);
+    var base = ktSeatGetRoomCfg_(st.khoi, st.mon, st.room);
+    var cur = st.byMonRoom[rk] || { pattern: base.pattern, sortBy: base.sortBy, seed: base.seed, customOrder: base.customOrder || null };
+    cur[field] = val;
+    st.byMonRoom[rk] = cur;
+    st[field] = val;
+    delete st.manualByRoom[st.room];
+    st.selectedKey = null;
+    ktSeatSaveAll_();
+    if (field === 'pattern' && val === 'custom_manual' && (!Array.isArray(cur.customOrder) || !cur.customOrder.length)) {
+      openKtSeatDesigner_(false);
+      return;
+    }
+    drawKtSeatingBoard();
+    return;
+  }
   var cfg = ktSeatGetMonCfg_(st.khoi, st.mon);
   cfg[field] = val;
   st[field] = val;
@@ -4169,6 +4219,48 @@ function ktSeatSetMonField_(field, val) {
     return;
   }
   drawKtSeatingBoard();
+}
+function ktSeatAutoAssignRoomsForMon_(randomize) {
+  var st = STATE.ktSeat;
+  if (!st.rv || !st.rv.rooms || !st.rv.by) { toast('Chưa có danh sách phòng của môn này.', 'warn'); return; }
+  var activeRooms = st.rv.rooms.filter(function(rm) { return st.rv.by[rm.ma] && st.rv.by[rm.ma].length > 0; });
+  if (!activeRooms.length) { toast('Môn này chưa có phòng nào có học sinh.', 'warn'); return; }
+  var pool = KT_SEAT_PATTERNS.filter(function(p) { return p.id !== 'custom_manual'; }).map(function(p) { return p.id; });
+  if (randomize) {
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+  }
+  if (!st.byMonRoom) st.byMonRoom = {};
+  var mCfg = ktSeatGetMonCfg_(st.khoi, st.mon);
+  activeRooms.forEach(function(rm, idx) {
+    var rk = ktSeatRoomKey_(st.khoi, st.mon, rm.ma);
+    st.byMonRoom[rk] = {
+      pattern: pool[idx % pool.length],
+      sortBy: mCfg.sortBy || 'sbd_asc',
+      seed: Math.floor(Math.random() * 900000 + 100000) + idx * 97
+    };
+  });
+  st.perRoomEdit = true;
+  st.manualByRoom = {};
+  st.selectedKey = null;
+  ktSeatSaveAll_();
+  ktSeatApplyRoomCfg_(st.khoi, st.mon, st.room);
+  drawKtSeatingBoard();
+  toast('Đã chia ' + activeRooms.length + ' kiểu sắp chỗ ngồi khác nhau cho ' + activeRooms.length + ' phòng môn ' + st.mon + '!', 'ok');
+}
+function ktSeatTogglePerRoom_(checked) {
+  var st = STATE.ktSeat;
+  st.perRoomEdit = !!checked;
+  if (!checked && st.byMonRoom && st.room) {
+    delete st.byMonRoom[ktSeatRoomKey_(st.khoi, st.mon, st.room)];
+    delete st.manualByRoom[st.room];
+    ktSeatSaveAll_();
+    ktSeatApplyRoomCfg_(st.khoi, st.mon, st.room);
+    drawKtSeatingBoard();
+    toast('Phòng ' + st.room + ' đã trở về dùng kiểu chung của môn ' + st.mon + '.', 'ok');
+  }
 }
 function ktSeatChangeMonPatternInline_(monMa, patId) {
   var st = STATE.ktSeat;
@@ -4561,8 +4653,11 @@ async function saveKtSeatingCloud_() {
           }
           grid.push(rowArr);
         }
+        var rCfgD = ktSeatGetRoomCfg_(st.khoi, st.mon, rm.ma);
+        var rPatD = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfgD.pattern; }) || pat;
         exportRooms.push({
           room: rm.ma,
+          patternName: rPatD.name || pat.name || '',
           cols: model.cols || st.cols || 4,
           rowsCount: model.rows || 0,
           rows: rows,
@@ -4580,6 +4675,7 @@ async function saveKtSeatingCloud_() {
       exportPdf: true,
       exportRooms: exportRooms,
       byMon: st.byMon || {},
+      byMonRoom: st.byMonRoom || {},
       blockedByRoom: st.blockedByRoom || {},
       prefs: {
         cols: st.cols || 4,
@@ -4617,6 +4713,9 @@ async function renderKtSeating() {
           var cd = cloud.data;
           if (cd.byMon && typeof cd.byMon === 'object') {
             STATE.ktSeat.byMon = Object.assign({}, cd.byMon, STATE.ktSeat.byMon || {});
+          }
+          if (cd.byMonRoom && typeof cd.byMonRoom === 'object') {
+            STATE.ktSeat.byMonRoom = Object.assign({}, cd.byMonRoom, STATE.ktSeat.byMonRoom || {});
           }
           if (cd.blockedByRoom && typeof cd.blockedByRoom === 'object') {
             STATE.ktSeat.blockedByRoom = Object.assign({}, cd.blockedByRoom, STATE.ktSeat.blockedByRoom || {});
@@ -4690,7 +4789,7 @@ async function renderKtSeating() {
           '<div class="field"><label>Môn thi</label><select id="ktStMon" class="select" onchange="loadKtSeatingData()">' +
             mons.map(function(m) { return '<option value="' + esc(m) + '"' + (m === STATE.ktSeat.mon ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
           '</select></div>' +
-          '<div class="field"><label>Phòng thi</label><select id="ktStRoom" class="select" onchange="STATE.ktSeat.room=this.value;STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()"></select></div>' +
+          '<div class="field"><label>Phòng thi</label><select id="ktStRoom" class="select" onchange="STATE.ktSeat.room=this.value;STATE.ktSeat.selectedKey=null;ktSeatApplyRoomCfg_(STATE.ktSeat.khoi,STATE.ktSeat.mon,this.value);drawKtSeatingBoard()"></select></div>' +
           '<div class="field"><label>Kiểu đánh vị trí (24 kiểu + Mẫu tự điền)</label><select id="ktStPattern" class="select" onchange="ktSeatSetMonField_(\'pattern\',this.value)">' + patOpts + '</select></div>' +
           '<div class="field"><label>Hiển thị ô ghế</label><select id="ktStDispMode" class="select" onchange="STATE.ktSeat.displayMode=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
             '<option value="full"' + ((!STATE.ktSeat.displayMode || STATE.ktSeat.displayMode === 'full') ? ' selected' : '') + '>Đầy đủ (SBD + Tên)</option>' +
@@ -4731,6 +4830,8 @@ async function renderKtSeating() {
             '<button class="btn btn-soft btn-sm" id="ktStModeSwap" onclick="STATE.ktSeat.toolMode=\'swap\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🔄 Đổi chỗ</button>' +
             '<button class="btn btn-outline btn-sm" id="ktStModeBlock" onclick="STATE.ktSeat.toolMode=\'block\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🚫 Khóa bàn</button>' +
             '<button class="btn btn-warning btn-sm" id="ktStModeDesign" onclick="openKtSeatDesigner_()">✏️ Tự điền mẫu</button>' +
+            '<button class="btn btn-soft btn-sm" onclick="ktSeatAutoAssignRoomsForMon_(true)" title="Tự chia mỗi phòng của môn này 1 kiểu sắp chỗ ngồi khác nhau">🔀 Khác nhau từng phòng</button>' +
+            '<label class="check-pill" style="padding:4px 9px;font-size:12px" title="Tick để chỉnh kiểu xếp chỉ riêng phòng đang chọn"><input id="ktStPerRoomCb" type="checkbox" onchange="ktSeatTogglePerRoom_(this.checked)"> Riêng phòng này</label>' +
             '<button class="btn btn-outline btn-sm" onclick="ktSeatSetMonField_(\'seed\',Math.floor(Math.random()*900000+100000))" title="Xáo ngẫu nhiên kiểu đánh">🎲 Xáo</button>' +
             '<button class="btn btn-outline btn-sm" onclick="STATE.ktSeat.blockedByRoom[STATE.ktSeat.room]={};ktSeatSaveAll_();STATE.ktSeat.manualByRoom={};drawKtSeatingBoard()" title="Đặt lại phòng này">♻️ Đặt lại</button>' +
           '</div>' +
@@ -4832,6 +4933,7 @@ async function loadKtSeatingData() {
         }).join('');
       }
     }
+    ktSeatApplyRoomCfg_(khoi, mon, STATE.ktSeat.room);
     drawKtSeatingBoard();
   } catch (e) { if (myReq === KT_SUB_REQ_ID_ && mySeatLoad === KT_SEAT_LOAD_ID_) toast(e.message, 'err'); } finally { if (myReq === KT_SUB_REQ_ID_ && mySeatLoad === KT_SEAT_LOAD_ID_) setBusy(false); }
 }
@@ -4840,11 +4942,11 @@ function getKtSeatingModel_(roomMa) {
   var st = STATE.ktSeat;
   if (st.manualByRoom[roomMa]) return st.manualByRoom[roomMa];
   var list = (st.rv && st.rv.by && st.rv.by[roomMa]) || [];
-  var mCfg = ktSeatGetMonCfg_(st.khoi, st.mon);
+  var rCfg = ktSeatGetRoomCfg_(st.khoi, st.mon, roomMa);
   var model = ktBuildRoomSeating_(roomMa, list, {
     cols: st.cols, rows: st.rows, blockedByRoom: st.blockedByRoom,
-    sortBy: st.sortBy, pattern: st.pattern, seed: st.seed, mon: st.mon,
-    customOrder: mCfg.customOrder || []
+    sortBy: rCfg.sortBy || st.sortBy, pattern: rCfg.pattern || st.pattern, seed: rCfg.seed || st.seed, mon: st.mon,
+    customOrder: rCfg.customOrder || []
   });
   st.manualByRoom[roomMa] = model;
   return model;
@@ -5396,7 +5498,9 @@ function printKtSeating(allRooms) {
   var is2Up = st.paper === 'a4_2up_port' || st.paper === 'a4_2up_land';
   var cards = roomList.map(function(rmMa) {
     var m = getKtSeatingModel_(rmMa);
-    return ktSeatBuildCardHtml_(schoolInfo, st.khoi, st.mon, rmMa, m, pat, st.door, st.paper || 'a4_2up_port');
+    var rCfg = ktSeatGetRoomCfg_(st.khoi, st.mon, rmMa);
+    var rPat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfg.pattern; }) || pat;
+    return ktSeatBuildCardHtml_(schoolInfo, st.khoi, st.mon, rmMa, m, rPat, st.door, st.paper || 'a4_2up_port');
   });
   var doubledSingle = (!allRooms && is2Up && cards.length === 1);
   if (doubledSingle) cards.push(cards[0]);
@@ -5599,14 +5703,16 @@ async function printKtSeatingAllMons() {
       var mCfg = ktSeatGetMonCfg_(st.khoi, monMa);
       var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === mCfg.pattern; }) || KT_SEAT_PATTERNS[0];
       activeRooms.forEach(function(rm) {
+        var rCfg = ktSeatGetRoomCfg_(st.khoi, monMa, rm.ma);
+        var rPat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfg.pattern; }) || pat;
         var m = (monMa === st.mon)
           ? getKtSeatingModel_(rm.ma)
           : ktBuildRoomSeating_(rm.ma, rv.by[rm.ma], {
               cols: st.cols, rows: st.rows, blockedByRoom: st.blockedByRoom,
-              sortBy: mCfg.sortBy || 'sbd_asc', pattern: mCfg.pattern, seed: mCfg.seed || 2026, mon: monMa,
-              customOrder: mCfg.customOrder || []
+              sortBy: rCfg.sortBy || 'sbd_asc', pattern: rCfg.pattern, seed: rCfg.seed || 2026, mon: monMa,
+              customOrder: rCfg.customOrder || []
             });
-        cards.push(ktSeatBuildCardHtml_(schoolInfo, st.khoi, monMa, rm.ma, m, pat, st.door, st.paper || 'a4_2up_port'));
+        cards.push(ktSeatBuildCardHtml_(schoolInfo, st.khoi, monMa, rm.ma, m, rPat, st.door, st.paper || 'a4_2up_port'));
       });
     }
     if (!cards.length) { toast('Chưa có phòng thi nào có học sinh ở Khối ' + st.khoi + '.', 'warn'); return; }
@@ -5695,6 +5801,8 @@ function exportKtSeatingWord(allRooms) {
 
   var pagesHtml = roomList.map(function(rmMa, idx) {
     var m = getKtSeatingModel_(rmMa);
+    var rCfgW = ktSeatGetRoomCfg_(st.khoi, st.mon, rmMa);
+    var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfgW.pattern; }) || (KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0]);
     var colW = Math.floor(100 / Math.max(m.cols, 1)) + '%';
     var dense = m.rows >= 8 || m.cols >= 6;
     var cellH = dMode === 'full'
@@ -5824,6 +5932,8 @@ function exportKtSeatingExcel() {
 
   activeRooms.forEach(function(rm) {
     var m = getKtSeatingModel_(rm.ma);
+    var rCfgX = ktSeatGetRoomCfg_(st.khoi, st.mon, rm.ma);
+    var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfgX.pattern; }) || (KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0]);
     var mkBlank = function(txt) { var arr = Array.from({ length: m.cols }, function() { return ''; }); arr[0] = txt || ''; return arr; };
     var frontRow = Array.from({ length: m.cols }, function() { return ''; });
     if (st.door === 'right') {
@@ -5924,18 +6034,20 @@ async function exportKtSeatingExcelAllMons() {
       var lichStr = (st.lichMap && st.lichMap[st.khoi + '::' + monMa]) || '';
       activeRooms.forEach(function(rm) {
         totalRooms++;
+        var rCfg = ktSeatGetRoomCfg_(st.khoi, monMa, rm.ma);
+        var rPat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfg.pattern; }) || pat;
         var m = (monMa === st.mon)
           ? getKtSeatingModel_(rm.ma)
           : ktBuildRoomSeating_(rm.ma, rv.by[rm.ma], {
               cols: st.cols, rows: st.rows, blockedByRoom: st.blockedByRoom,
-              sortBy: mCfg.sortBy || 'sbd_asc', pattern: mCfg.pattern, seed: mCfg.seed || 2026, mon: monMa,
-              customOrder: mCfg.customOrder || []
+              sortBy: rCfg.sortBy || 'sbd_asc', pattern: rCfg.pattern, seed: rCfg.seed || 2026, mon: monMa,
+              customOrder: rCfg.customOrder || []
             });
         var items = [];
         for (var r = 0; r < m.rows; r++) {
           for (var c = 0; c < m.cols; c++) {
             var cell = m.grid[r][c];
-            if (cell.st) items.push([schoolInfo.truong, st.khoi, monLabel, lichStr, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', cell.st.name, cell.st.lop, pat.name]);
+            if (cell.st) items.push([schoolInfo.truong, st.khoi, monLabel, lichStr, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', cell.st.name, cell.st.lop, rPat.name]);
           }
         }
         items.sort(function(a, b) { return a[5] - b[5]; });
