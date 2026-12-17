@@ -613,7 +613,7 @@
     .seat-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 3px; }
     .seat-num { font-size: 11px; font-weight: 800; color: #1d4ed8; background: #dbeafe; padding: 1px 6px; border-radius: 99px; }
     .seat-pos { font-size: 10px; color: #64748b; font-weight: 600; }
-    .seat-sbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; font-weight: 800; color: #0f172a; letter-spacing: .3px; }
+    .seat-sbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16.5px; font-weight: 900; color: #000; letter-spacing: .4px; }
     .seat-name { font-size: 11.5px; font-weight: 600; color: #1e293b; line-height: 1.25; margin-top: 2px; }
     .seat-lop { font-size: 10.5px; color: #475569; margin-top: 2px; }
     .seat-cell.same-lop-warn { border-color: #f59e0b; background: #fffbeb; }
@@ -628,7 +628,12 @@
     .kt-seat-step-ttl { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #0f172a; }
     .kt-seat-step-num { width: 21px; height: 21px; border-radius: 99px; background: #1d4ed8; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .kt-seat-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; align-items: end; }
-    @media (max-width: 780px) { .kt-seat-grid-3 { grid-template-columns: 1fr; } }
+    .kt-seat-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; align-items: end; }
+    @media (max-width: 960px) { .kt-seat-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 780px) { .kt-seat-grid-3, .kt-seat-grid-4 { grid-template-columns: 1fr; } }
+    .kt-seat-grid-4 .field { margin: 0; }
+    .kt-seat-grid-4 .field label { font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .kt-seat-grid-4 .select { padding: 7px 9px; font-size: 13px; }
     .kt-seat-grid-3 .field { margin: 0; }
     .kt-seat-grid-3 .field label { font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
     .kt-seat-grid-3 .select { padding: 7px 9px; font-size: 13px; }
@@ -4086,6 +4091,7 @@ STATE.ktSeat = {
   cols: 4, rows: 0,
   door: 'left',
   paper: 'a4_2up_port',
+  maDeOrder: 'col_tl',
   sortBy: 'sbd_asc',
   seed: 2026,
   toolMode: 'swap',
@@ -4140,6 +4146,7 @@ function ktSeatLoadSaved_() {
         if (['a4_4up_land', 'a4_4up_port', 'a4_2up_port', 'a4_2up_land', 'a4_1up_land', 'a4_1up_port'].indexOf(p.paper) >= 0) STATE.ktSeat.paper = p.paper;
         if (['full', 'full_made', 'sbd', 'sbd_made', 'stt', 'stt_made'].indexOf(p.displayMode) >= 0) STATE.ktSeat.displayMode = p.displayMode;
         if (typeof p.mergeLinkedPrint === 'boolean') STATE.ktSeat.mergeLinkedPrint = p.mergeLinkedPrint;
+        if (['col_tl', 'col_tr', 'zz_tl', 'zz_tr', 'sole_4'].indexOf(p.maDeOrder) >= 0) STATE.ktSeat.maDeOrder = p.maDeOrder;
       }
     }
   } catch (e) {}
@@ -4153,6 +4160,7 @@ function ktSeatSaveAll_() {
     localStorage.setItem(KT_SEAT_PREFS_KEY, JSON.stringify({
       cols: STATE.ktSeat.cols, rows: STATE.ktSeat.rows, door: STATE.ktSeat.door, paper: STATE.ktSeat.paper,
       displayMode: STATE.ktSeat.displayMode || 'full',
+      maDeOrder: STATE.ktSeat.maDeOrder || 'col_tl',
       mergeLinkedPrint: STATE.ktSeat.mergeLinkedPrint !== false
     }));
   } catch (e) {}
@@ -4940,8 +4948,30 @@ function renderKtSeatMonPlan_() {
     '</details>';
 }
 
-function ktSeatMaDeNo_(r, c) {
-  return (((Number(r) || 0) + ((Number(c) || 0) % 2) * 2) % 4) + 1;
+function ktSeatMaDeNo_(r, c, rows, cols) {
+  var rr = Math.max(0, Number(r) || 0);
+  var cc = Math.max(0, Number(c) || 0);
+  var totalR = Math.max(1, Number(rows) || Number(STATE.ktSeat.rows) || 6);
+  var totalC = Math.max(1, Number(cols) || Number(STATE.ktSeat.cols) || 4);
+  var ord = (STATE.ktSeat && STATE.ktSeat.maDeOrder) || 'col_tl';
+  if (ord === 'sole_4') {
+    return ((rr + (cc % 2) * 2) % 4) + 1;
+  }
+  if (ord === 'col_tr') {
+    var cR = Math.max(0, (totalC - 1) - cc);
+    return ((cR * totalR + rr) % 4) + 1;
+  }
+  if (ord === 'zz_tl') {
+    var inColL = (cc % 2 === 0) ? rr : Math.max(0, (totalR - 1) - rr);
+    return ((cc * totalR + inColL) % 4) + 1;
+  }
+  if (ord === 'zz_tr') {
+    var cRz = Math.max(0, (totalC - 1) - cc);
+    var inColR = (cRz % 2 === 0) ? rr : Math.max(0, (totalR - 1) - rr);
+    return ((cRz * totalR + inColR) % 4) + 1;
+  }
+  // Default: col_tl (Từ trên xuống, từ Trái qua Phải)
+  return ((cc * totalR + rr) % 4) + 1;
 }
 
 function ktSeatModeInfo_(dMode) {
@@ -4952,12 +4982,12 @@ function ktSeatModeInfo_(dMode) {
   return { base: base, hasMaDe: hasMaDe, raw: hasMaDe ? (base + '_made') : base };
 }
 
-function ktSeatFormatCellText_(cell, dMode, r, c) {
+function ktSeatFormatCellText_(cell, dMode, r, c, rows, cols) {
   if (!cell) return '';
   if (cell.blocked) return '[Bàn khóa]';
   if (!cell.st) return '';
   var mi = ktSeatModeInfo_(dMode);
-  var mdLine = mi.hasMaDe ? ('\nMã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c) + ': ………') : '';
+  var mdLine = mi.hasMaDe ? ('\nMã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c, rows, cols) + ': ………') : '';
   if (mi.base === 'stt') return String(cell.seatNo) + mdLine;
   if (mi.base === 'sbd') return '#' + cell.seatNo + '\n' + (cell.st.sbd || 'Chưa SBD') + mdLine;
   return '#' + cell.seatNo + ' | ' + (cell.st.sbd || 'Chưa SBD') + '\n' + (cell.st.name || '') + '\n(' + (cell.st.lop || '') + ')' + mdLine;
@@ -4980,7 +5010,7 @@ async function saveKtSeatingCloud_() {
         for (var r = 0; r < model.rows; r++) {
           var rowArr = [];
           for (var c2 = 0; c2 < model.cols; c2++) {
-            rowArr.push(ktSeatFormatCellText_(model.grid[r][c2], dMode, r, c2));
+            rowArr.push(ktSeatFormatCellText_(model.grid[r][c2], dMode, r, c2, model.rows, model.cols));
           }
           grid.push(rowArr);
         }
@@ -5015,6 +5045,7 @@ async function saveKtSeatingCloud_() {
         door: st.door || 'left',
         paper: st.paper || 'a4_2up_port',
         displayMode: dMode,
+        maDeOrder: st.maDeOrder || 'col_tl',
         linkedGroups: st.linkedGroups || {},
         mergeLinkedPrint: st.mergeLinkedPrint !== false
       }
@@ -5064,6 +5095,7 @@ async function renderKtSeating() {
               STATE.ktSeat.linkedGroups = Object.assign({}, cd.prefs.linkedGroups, STATE.ktSeat.linkedGroups || {});
             }
             if (typeof cd.prefs.mergeLinkedPrint === 'boolean') STATE.ktSeat.mergeLinkedPrint = cd.prefs.mergeLinkedPrint;
+            if (['col_tl', 'col_tr', 'zz_tl', 'zz_tr', 'sole_4'].indexOf(cd.prefs.maDeOrder) >= 0) STATE.ktSeat.maDeOrder = cd.prefs.maDeOrder;
           }
           ktSeatSaveAll_();
         }
@@ -5143,13 +5175,13 @@ async function renderKtSeating() {
           '<div id="ktSeatLinkedBarHost"></div>' +
         '</div>' +
 
-        '<!-- BƯỚC 2: KIỂU XẾP, HIỂN THỊ & KHỔ GIẤY IN -->' +
+        '<!-- BƯỚC 2: KIỂU XẾP, HIỂN THỊ, CÁCH PHÁT ĐỀ & KHỔ GIẤY IN -->' +
         '<div class="kt-seat-step">' +
           '<div class="kt-seat-step-hd">' +
-            '<div class="kt-seat-step-ttl"><span class="kt-seat-step-num">2</span> Kiểu xếp chỗ, hiển thị ô ghế &amp; khổ giấy in</div>' +
+            '<div class="kt-seat-step-ttl"><span class="kt-seat-step-num">2</span> Kiểu xếp chỗ, hiển thị ô ghế, cách phát đề &amp; khổ giấy in</div>' +
             '<div id="ktSeatDesc" class="muted" style="font-size:11.5px"></div>' +
           '</div>' +
-          '<div class="kt-seat-grid-3">' +
+          '<div class="kt-seat-grid-4">' +
             '<div class="field"><label>Kiểu đánh vị trí (24 kiểu + Tự điền)</label><select id="ktStPattern" class="select" onchange="ktSeatSetMonField_(\'pattern\',this.value)">' + patOpts + '</select></div>' +
             '<div class="field"><label>Hiển thị trên ô ghế</label><select id="ktStDispMode" class="select" onchange="STATE.ktSeat.displayMode=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
               '<option value="full"' + ((!STATE.ktSeat.displayMode || STATE.ktSeat.displayMode === 'full') ? ' selected' : '') + '>Đầy đủ (SBD + Họ tên + Lớp)</option>' +
@@ -5158,6 +5190,13 @@ async function renderKtSeating() {
               '<option value="sbd_made"' + (STATE.ktSeat.displayMode === 'sbd_made' ? ' selected' : '') + '>SBD + Mã đề (…)</option>' +
               '<option value="stt"' + (STATE.ktSeat.displayMode === 'stt' ? ' selected' : '') + '>Chỉ Số thứ tự (STT)</option>' +
               '<option value="stt_made"' + (STATE.ktSeat.displayMode === 'stt_made' ? ' selected' : '') + '>STT + Mã đề (…)</option>' +
+            '</select></div>' +
+            '<div class="field"><label>Cách phát đề (Vị trí phát 1–4)</label><select id="ktStMaDeOrder" class="select" onchange="STATE.ktSeat.maDeOrder=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
+              '<option value="col_tl"' + ((!STATE.ktSeat.maDeOrder || STATE.ktSeat.maDeOrder === 'col_tl') ? ' selected' : '') + '>Từ trên xuống — Trái qua Phải</option>' +
+              '<option value="col_tr"' + (STATE.ktSeat.maDeOrder === 'col_tr' ? ' selected' : '') + '>Từ trên xuống — Phải qua Trái</option>' +
+              '<option value="zz_tl"' + (STATE.ktSeat.maDeOrder === 'zz_tl' ? ' selected' : '') + '>Zích-zắc từ bên Trái qua</option>' +
+              '<option value="zz_tr"' + (STATE.ktSeat.maDeOrder === 'zz_tr' ? ' selected' : '') + '>Zích-zắc từ bên Phải qua</option>' +
+              '<option value="sole_4"' + (STATE.ktSeat.maDeOrder === 'sole_4' ? ' selected' : '') + '>So le 4 mã (chống trùng bàn cạnh)</option>' +
             '</select></div>' +
             '<div class="field"><label>Khổ giấy in sơ đồ</label><select id="ktStPaper" class="select" onchange="STATE.ktSeat.paper=this.value;ktSeatSaveAll_()">' +
               '<option value="a4_2up_port"' + (STATE.ktSeat.paper === 'a4_2up_port' ? ' selected' : '') + '>A4 dọc — 2 phòng/tờ (Rõ, cắt đôi)</option>' +
@@ -5604,7 +5643,7 @@ function drawKtSeatingBoard() {
       } else if (cell.st) {
         var pvMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
         var mdBadge = pvMi.hasMaDe
-          ? '<div style="text-align:center;margin-top:3px;font-size:11px;font-weight:700;color:#0f172a;background:#f1f5f9;border-radius:4px;padding:1px 4px">Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c2) + ': ………</div>'
+          ? '<div style="text-align:center;margin-top:3px;font-size:11px;font-weight:700;color:#0f172a;background:#f1f5f9;border-radius:4px;padding:1px 4px">Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c2, model.rows, model.cols) + ': ………</div>'
           : '';
         if (pvMi.base === 'stt') {
           cellsHtml += '<div class="' + cls + '" onclick="onKtSeatClick(' + r + ',' + c2 + ')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px">' +
@@ -5753,7 +5792,7 @@ function ktSeatBuildCardHtml_(schoolInfo, khoi, monMa, rmMa, m, pat, doorSide, p
       if (cell.blocked) trs += '<td class="p-blk" style="height:' + cellH + 'px">Bàn khóa</td>';
       else if (cell.st) {
         var pMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
-        var vtNo = ktSeatMaDeNo_(r, c2);
+        var vtNo = ktSeatMaDeNo_(r, c2, m.rows, m.cols);
         var mdText = is4Up ? ('Mã đề - VT phát ' + vtNo + ': ……') : ('Mã đề - Vị trí phát ' + vtNo + ': ………');
         var pMdHtml = pMi.hasMaDe ? ('<div class="p-made">' + mdText + '</div>') : '';
         if (pMi.base === 'stt') {
@@ -5882,7 +5921,7 @@ function ktSeatOpenPrintWindow_(cardsOrGroups, paperMode, titleStr) {
       '.p-4up .p-mon-title{font-size:9.2px;margin-top:1px}.p-4up .p-meta-line{font-size:7.2px;color:#334155;margin-top:0}.p-4up .p-linked-tag{font-size:6.8px;padding:0 3px}' +
       '.p-4up .p-front{margin-bottom:2px;gap:3px}.p-4up .p-door,.p-4up .p-board{padding:1.5px 3px;font-size:8px}' +
       '.p-4up .p-tbl th{font-size:8.5px;padding:1.5px 2px}.p-4up .p-tbl td{padding:1px 2px}' +
-      '.p-4up .p-top{font-size:7.2px;margin-bottom:0}.p-4up .p-no{font-size:8px}.p-4up .p-sbd{font-size:10.8px;line-height:1.05}.p-4up .p-sbd-big{font-size:12.5px;margin-top:1px}.p-4up .p-stt-big{font-size:17px;font-weight:900}.p-4up .p-stt-sm{font-size:13.5px;font-weight:900}.p-4up .p-pos-sub{font-size:6.8px}' +
+      '.p-4up .p-top{font-size:7.2px;margin-bottom:0}.p-4up .p-no{font-size:8px}.p-4up .p-sbd{font-size:13.5px;font-weight:900;line-height:1.05}.p-4up .p-sbd-big{font-size:16px;font-weight:900;margin-top:1px}.p-4up .p-stt-big{font-size:17px;font-weight:900}.p-4up .p-stt-sm{font-size:13.5px;font-weight:900}.p-4up .p-pos-sub{font-size:6.8px}' +
       '.p-4up .p-name{font-size:8.2px;font-weight:bold;line-height:1.06;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-4up .p-lop{font-size:7.2px;line-height:1}' +
       '.p-4up .p-made{font-size:7.2px;font-weight:bold;margin-top:1px;padding-top:.5px}.p-4up .p-sign{margin-top:2px;font-size:7.8px}';
   } else if (is2UpPort) {
@@ -5897,7 +5936,7 @@ function ktSeatOpenPrintWindow_(cardsOrGroups, paperMode, titleStr) {
       '.p-room-title{font-size:14px;font-weight:bold}.p-room-badge{font-size:16px;background:#0f172a;color:#fff;padding:0 7px;border-radius:3px}' +
       '.p-mon-title{font-size:12.5px;margin-top:1.5px}.p-meta-line{font-size:9.5px;color:#334155;margin-top:1px}' +
       '.p-front{margin-bottom:3px}.p-door,.p-board{padding:2.5px 6px;font-size:10.5px}' +
-      '.p-tbl th{font-size:10.5px;padding:2px 3px}.p-tbl td{padding:1.5px 3px}.p-top{font-size:9px}.p-no{font-size:10.5px}.p-sbd{font-size:13.5px;line-height:1.08}.p-sbd-big{font-size:16.5px;margin-top:2px}.p-stt-big{font-size:26px;font-weight:900;line-height:1}.p-stt-sm{font-size:20px;font-weight:900}.p-pos-sub{font-size:9px}.p-name{font-size:10.5px;font-weight:bold;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:9px}.p-made{font-size:9.2px;font-weight:bold}.p-sign{margin-top:3px;font-size:10.5px}';
+      '.p-tbl th{font-size:10.5px;padding:2px 3px}.p-tbl td{padding:1.5px 3px}.p-top{font-size:9px}.p-no{font-size:10.5px}.p-sbd{font-size:18px;font-weight:900;line-height:1.06}.p-sbd-big{font-size:22px;font-weight:900;margin-top:2px}.p-stt-big{font-size:26px;font-weight:900;line-height:1}.p-stt-sm{font-size:20px;font-weight:900}.p-pos-sub{font-size:9px}.p-name{font-size:10.5px;font-weight:bold;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:9px}.p-made{font-size:9.2px;font-weight:bold}.p-sign{margin-top:3px;font-size:10.5px}';
   } else if (is2UpLand) {
     pageCss = '@page{size:A4 landscape;margin:4.5mm}' +
       '.p-sheet-land2{display:flex;flex-direction:row;height:199mm;box-sizing:border-box;page-break-after:always;background:#fff}' +
@@ -5910,7 +5949,7 @@ function ktSeatOpenPrintWindow_(cardsOrGroups, paperMode, titleStr) {
       '.p-room-title{font-size:13.5px;font-weight:bold}.p-room-badge{font-size:15.5px;background:#0f172a;color:#fff;padding:0 6px;border-radius:3px}' +
       '.p-mon-title{font-size:12px;margin-top:1.5px}.p-meta-line{font-size:9px;color:#334155;margin-top:1px}' +
       '.p-front{margin-bottom:3.5px}.p-door,.p-board{padding:2.5px 5px;font-size:10px}' +
-      '.p-tbl th{font-size:10.5px;padding:2px 3px}.p-tbl td{padding:1.8px 3px}.p-top{font-size:8.8px}.p-no{font-size:10px}.p-sbd{font-size:13px;line-height:1.08}.p-sbd-big{font-size:16px;margin-top:2px}.p-stt-big{font-size:25px;font-weight:900;line-height:1}.p-stt-sm{font-size:19px;font-weight:900}.p-pos-sub{font-size:8.8px}.p-name{font-size:10px;font-weight:bold;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:8.8px}.p-made{font-size:8.8px;font-weight:bold}.p-sign{margin-top:5px;font-size:10.5px}';
+      '.p-tbl th{font-size:10.5px;padding:2px 3px}.p-tbl td{padding:1.8px 3px}.p-top{font-size:8.8px}.p-no{font-size:10px}.p-sbd{font-size:17px;font-weight:900;line-height:1.06}.p-sbd-big{font-size:21px;font-weight:900;margin-top:2px}.p-stt-big{font-size:25px;font-weight:900;line-height:1}.p-stt-sm{font-size:19px;font-weight:900}.p-pos-sub{font-size:8.8px}.p-name{font-size:10px;font-weight:bold;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:8.8px}.p-made{font-size:8.8px;font-weight:bold}.p-sign{margin-top:5px;font-size:10.5px}';
   } else if (paperMode === 'a4_1up_port') {
     pageCss = '@page{size:A4 portrait;margin:7mm}' +
       '.p-sheet-1up{page-break-after:always;padding:1.5mm;background:#fff}.p-sheet-1up:last-child{page-break-after:auto}' +
@@ -5919,7 +5958,7 @@ function ktSeatOpenPrintWindow_(cardsOrGroups, paperMode, titleStr) {
       '.p-room-title{font-size:18px;font-weight:bold}.p-room-badge{font-size:20px;background:#0f172a;color:#fff;padding:1px 9px;border-radius:3px}' +
       '.p-mon-title{font-size:15.5px;margin-top:3px}.p-meta-line{font-size:11.5px;color:#334155;margin-top:2px}' +
       '.p-front{margin-bottom:7px}.p-door,.p-board{padding:6px 9px;font-size:13.5px}' +
-      '.p-tbl th{font-size:13.5px;padding:5px}.p-tbl td{padding:4px 5px}.p-top{font-size:11.5px}.p-no{font-size:13px}.p-sbd{font-size:18px;line-height:1.1}.p-sbd-big{font-size:22px;margin-top:3px}.p-stt-big{font-size:36px;font-weight:900;line-height:1}.p-stt-sm{font-size:28px;font-weight:900}.p-pos-sub{font-size:11px}.p-name{font-size:13px;font-weight:bold;line-height:1.18}.p-lop{font-size:11.5px}.p-made{font-size:11px;font-weight:bold}.p-sign{margin-top:14px;font-size:13.5px}';
+      '.p-tbl th{font-size:13.5px;padding:5px}.p-tbl td{padding:4px 5px}.p-top{font-size:11.5px}.p-no{font-size:13px}.p-sbd{font-size:24px;font-weight:900;line-height:1.08}.p-sbd-big{font-size:30px;font-weight:900;margin-top:3px}.p-stt-big{font-size:36px;font-weight:900;line-height:1}.p-stt-sm{font-size:28px;font-weight:900}.p-pos-sub{font-size:11px}.p-name{font-size:13px;font-weight:bold;line-height:1.18}.p-lop{font-size:11.5px}.p-made{font-size:11px;font-weight:bold}.p-sign{margin-top:14px;font-size:13.5px}';
   } else {
     pageCss = '@page{size:A4 landscape;margin:6.5mm}' +
       '.p-sheet-1up{page-break-after:always;padding:1.5mm 2mm;background:#fff}.p-sheet-1up:last-child{page-break-after:auto}' +
@@ -5928,7 +5967,7 @@ function ktSeatOpenPrintWindow_(cardsOrGroups, paperMode, titleStr) {
       '.p-room-title{font-size:18px;font-weight:bold}.p-room-badge{font-size:20px;background:#0f172a;color:#fff;padding:1px 9px;border-radius:3px}' +
       '.p-mon-title{font-size:15.5px;margin-top:3px}.p-meta-line{font-size:11.5px;color:#334155;margin-top:2px}' +
       '.p-front{margin-bottom:6px}.p-door,.p-board{padding:5.5px 9px;font-size:13.5px}' +
-      '.p-tbl th{font-size:13.5px;padding:5px}.p-tbl td{padding:4px 5px}.p-top{font-size:11.5px}.p-no{font-size:13px}.p-sbd{font-size:18px;line-height:1.1}.p-sbd-big{font-size:22px;margin-top:3px}.p-stt-big{font-size:36px;font-weight:900;line-height:1}.p-stt-sm{font-size:28px;font-weight:900}.p-pos-sub{font-size:11px}.p-name{font-size:13.5px;font-weight:bold;line-height:1.18}.p-lop{font-size:11.5px}.p-made{font-size:11px;font-weight:bold}.p-sign{margin-top:12px;font-size:13.5px}';
+      '.p-tbl th{font-size:13.5px;padding:5px}.p-tbl td{padding:4px 5px}.p-top{font-size:11.5px}.p-no{font-size:13px}.p-sbd{font-size:24px;font-weight:900;line-height:1.08}.p-sbd-big{font-size:30px;font-weight:900;margin-top:3px}.p-stt-big{font-size:36px;font-weight:900;line-height:1}.p-stt-sm{font-size:28px;font-weight:900}.p-pos-sub{font-size:11px}.p-name{font-size:13.5px;font-weight:bold;line-height:1.18}.p-lop{font-size:11.5px}.p-made{font-size:11px;font-weight:bold}.p-sign{margin-top:12px;font-size:13.5px}';
   }
 
   var toolbarHtml = '<div class="p-toolbar no-print">' +
@@ -5953,8 +5992,8 @@ function ktSeatOpenPrintWindow_(cardsOrGroups, paperMode, titleStr) {
     '.p-lop{color:#334155}.p-made{font-size:8.6px;color:#0f172a;margin-top:2px;padding-top:1px;border-top:1px dotted #94a3b8;white-space:nowrap}.p-blk{background:#f1f5f9;text-align:center;vertical-align:middle;font-style:italic;color:#64748b}' +
     '.p-emp{background:#fafafa}.p-card-empty{border:none!important}' +
     '.p-sign{display:flex;justify-content:space-around;text-align:center}' +
-    '.p-dense .p-tbl td{padding:1px 2px}.p-dense .p-top{font-size:7px;margin-bottom:0}.p-dense .p-sbd{font-size:9.5px;line-height:1.05}.p-dense .p-name{font-size:7.8px;line-height:1.05}.p-dense .p-lop{font-size:7px;line-height:1}.p-dense .p-head{margin-bottom:2px;padding-bottom:2px}.p-dense .p-front{margin-bottom:2px}.p-dense .p-sign{margin-top:2px;font-size:8.5px}' +
-    '.p-ultra .p-tbl td{padding:.5px 2px}.p-ultra .p-top{font-size:6.5px;margin-bottom:0}.p-ultra .p-sbd{font-size:8.5px;line-height:1}.p-ultra .p-name{font-size:7.2px;line-height:1}.p-ultra .p-lop{display:none}.p-ultra .p-head{margin-bottom:1.5px;padding-bottom:1.5px}.p-ultra .p-front{margin-bottom:1.5px}.p-ultra .p-door,.p-ultra .p-board{padding:1.5px 4px;font-size:8.5px}.p-ultra .p-sign{margin-top:2px;font-size:8px}' +
+    '.p-dense .p-tbl td{padding:1px 2px}.p-dense .p-top{font-size:7px;margin-bottom:0}.p-dense .p-sbd{font-size:13.5px;font-weight:900;line-height:1.05}.p-dense .p-name{font-size:7.8px;line-height:1.05}.p-dense .p-lop{font-size:7px;line-height:1}.p-dense .p-head{margin-bottom:2px;padding-bottom:2px}.p-dense .p-front{margin-bottom:2px}.p-dense .p-sign{margin-top:2px;font-size:8.5px}' +
+    '.p-ultra .p-tbl td{padding:.5px 2px}.p-ultra .p-top{font-size:6.5px;margin-bottom:0}.p-ultra .p-sbd{font-size:11.5px;font-weight:900;line-height:1}.p-ultra .p-name{font-size:7.2px;line-height:1}.p-ultra .p-lop{display:none}.p-ultra .p-head{margin-bottom:1.5px;padding-bottom:1.5px}.p-ultra .p-front{margin-bottom:1.5px}.p-ultra .p-door,.p-ultra .p-board{padding:1.5px 4px;font-size:8.5px}.p-ultra .p-sign{margin-top:2px;font-size:8px}' +
     pageCss + '</style></head><body>' + toolbarHtml + '<div class="p-pages-wrap">' + bodyHtml + '</div>' +
     '<script>window.onload=function(){setTimeout(function(){window.print();},260);};<\/script></body></html>');
   win.document.close();
@@ -6068,7 +6107,7 @@ function ktSeatBuildRosterPageHtml_(schoolInfo, khoi, monDisp, isLinked, rmMa, m
   var rows = ktSeatExtractRosterRows_(model, sortMode || 'seat');
   var rMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
   var trs = rows.map(function(r, i) {
-    var mdTd = '<td class="c b nw">Vị trí phát ' + ktSeatMaDeNo_(r.ban - 1, r.day - 1) + ': ………</td>';
+    var mdTd = '<td class="c b nw">Vị trí phát ' + ktSeatMaDeNo_(r.ban - 1, r.day - 1, model.rows, model.cols) + ': ………</td>';
     if (rMi.base === 'stt') {
       return '<tr><td class="c nw">' + (i + 1) + '</td><td class="c num-big nw">' + (r.seatNo || (i + 1)) + '</td><td class="c nw">Dãy ' + r.day + ' · Bàn ' + r.ban + '</td>' + mdTd + '<td></td></tr>';
     }
@@ -6091,7 +6130,7 @@ function ktSeatBuildRosterPageHtml_(schoolInfo, khoi, monDisp, isLinked, rmMa, m
     ? '<th style="width:42px">STT</th><th style="width:82px">Số ghế</th><th style="width:130px">Vị trí</th>' + mdTh + '<th>Ghi chú</th>'
     : (rMi.base === 'sbd'
       ? '<th style="width:36px">STT</th><th style="width:66px">Số ghế</th><th style="width:105px">Vị trí</th><th style="width:118px">SBD</th>' + mdTh + '<th>Ghi chú</th>'
-      : '<th style="width:32px">STT</th><th style="width:46px">Ghế</th><th style="width:58px">Vị trí</th><th style="width:84px">SBD</th><th>Họ và tên</th><th style="width:54px">Lớp</th>' + mdTh + '<th style="width:58px">Ghi chú</th>');
+      : '<th style="width:32px">STT</th><th style="width:46px">Ghế</th><th style="width:58px">Vị trí</th><th style="width:98px">SBD</th><th>Họ và tên</th><th style="width:54px">Lớp</th>' + mdTh + '<th style="width:58px">Ghi chú</th>');
   return '<div class="page' + (rows.length >= 28 ? ' dense' : '') + (addPb ? ' pb' : '') + '">' +
     '<div class="hd">' +
       '<div class="hd-l"><div class="u">' + esc(schoolInfo.soGd || '') + '</div><div class="b">' + esc(schoolInfo.truong || 'TRƯỜNG THPT PHAN NGỌC HIỂN') + '</div></div>' +
@@ -6141,9 +6180,9 @@ function ktSeatOpenRosterWindow_(pagesHtml, titleStr, pageCount) {
     'table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{page-break-inside:avoid}' +
     'th,td{border:1px solid #1e293b;padding:4px 5px;font-size:13.5px}' +
     'th{background:#e2e8f0;border-bottom:1.5px solid #0f172a;font-weight:bold;text-align:center;font-size:13px}' +
-    '.num-big{font-size:15px;font-weight:bold;color:#000}.nw{white-space:nowrap}' +
+    '.num-big{font-size:18px;font-weight:900;color:#000}.nw{white-space:nowrap}' +
     'tbody tr:nth-child(even){background:#f8fafc}' +
-    '.dense th,.dense td{padding:2px 4px;font-size:12.2px;line-height:1.15}.dense .num-big{font-size:13.5px}.dense .meta-box{padding:3.5px 7px;margin-bottom:4px;font-size:12.5px}.dense .made-box{padding:2.5px 6px;margin-bottom:4px;font-size:12px}.dense .ft{margin-top:6px}' +
+    '.dense th,.dense td{padding:2px 4px;font-size:12.2px;line-height:1.15}.dense .num-big{font-size:15.5px;font-weight:900}.dense .meta-box{padding:3.5px 7px;margin-bottom:4px;font-size:12.5px}.dense .made-box{padding:2.5px 6px;margin-bottom:4px;font-size:12px}.dense .ft{margin-top:6px}' +
     '.c{text-align:center}.l{text-align:left}' +
     '.ft{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px;font-size:13.5px}' +
     '.signs{display:flex;gap:36px}.sign{text-align:center;min-width:140px}.sign-sub{font-style:italic;font-size:12px;color:#334155}' +
@@ -6306,7 +6345,7 @@ function printKtSeatLabels(allRooms) {
     items.sort(function(a, b) { return a.seatNo - b.seatNo; });
     var lMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
     var cards = items.map(function(x) {
-      var mdStr = lMi.hasMaDe ? (' · Mã đề - Vị trí phát ' + ktSeatMaDeNo_(x.b - 1, x.d - 1) + ': ………') : '';
+      var mdStr = lMi.hasMaDe ? (' · Mã đề - Vị trí phát ' + ktSeatMaDeNo_(x.b - 1, x.d - 1, m.rows, m.cols) + ': ………') : '';
       if (lMi.base === 'stt') {
         return '<div class="lbl">' +
           '<div class="l-school">' + esc(schoolInfo.truong) + '</div>' +
@@ -6348,7 +6387,7 @@ function printKtSeatLabels(allRooms) {
     '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm}' +
     '.lbl{border:1.2px dashed #1e293b;padding:5.5px 6px;text-align:center;page-break-inside:avoid;border-radius:2px}' +
     '.l-school{font-size:10px;font-weight:bold;text-transform:uppercase;color:#334155}.l-top{font-size:11.5px;margin:1px 0 2px}' +
-    '.l-sbd{font-size:24px;font-weight:900;letter-spacing:.8px;margin:2px 0;color:#000}.l-name{font-size:11.2px;font-weight:bold}' +
+    '.l-sbd{font-size:30px;font-weight:900;letter-spacing:1px;margin:2px 0;color:#000}.l-name{font-size:11.2px;font-weight:bold}' +
     '</style></head><body>' + tb + '<div class="wrap">' + pagesHtml + '</div>' +
     '<script>window.onload=function(){setTimeout(function(){window.print();},260);};<\/script></body></html>');
   win.document.close();
@@ -6382,11 +6421,11 @@ function exportKtSeatingWord(allRooms) {
       : Math.max(26, Math.min(46, Math.floor(295 / Math.max(m.rows, 1))));
     var padCss = dense ? '1.5pt 4pt' : '2.5pt 5pt';
     var fMeta = dense ? '8.5pt' : '9.5pt';
-    var fSbd = dense ? '12pt' : '13.5pt';
+    var fSbd = dense ? '14pt' : '16pt';
     var fName = dense ? '10pt' : '11.5pt';
     var fLop = dense ? '9pt' : '10pt';
     var fSttBig = dense ? '19pt' : '24pt';
-    var fSbdBig = dense ? '14pt' : '16.5pt';
+    var fSbdBig = dense ? '18pt' : '21pt';
 
     var ths = '';
     for (var c2 = 0; c2 < m.cols; c2++) {
@@ -6402,7 +6441,7 @@ function exportKtSeatingWord(allRooms) {
         if (cell.blocked) {
           trs += '<td width="' + colW + '" bgcolor="#f1f5f9" align="center" valign="middle" style="' + tdBase + 'background-color:#f1f5f9;text-align:center;vertical-align:middle;font-style:italic;color:#64748b;font-size:9pt">Bàn khóa</td>';
         } else if (cell.st) {
-          var wMdLine = wMi.hasMaDe ? ('<br><span style="font-size:' + fLop + ';font-weight:bold;color:#111111">Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c3) + ': ………</span>') : '';
+          var wMdLine = wMi.hasMaDe ? ('<br><span style="font-size:' + fLop + ';font-weight:bold;color:#111111">Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c3, m.rows, m.cols) + ': ………</span>') : '';
           if (wMi.base === 'stt') {
             trs += '<td width="' + colW + '" align="center" valign="middle" style="' + tdBase + 'text-align:center;vertical-align:middle">' +
               '<span style="font-size:' + fSttBig + ';font-weight:bold;color:#0f172a">' + cell.seatNo + '</span><br>' +
@@ -6617,7 +6656,7 @@ async function exportKtSeatingExcel() {
           for (var c = 0; c < m.cols; c++) {
             var cell = m.grid[r][c];
             var xc = ws.getCell(rowIdx, c + 1);
-            xc.value = ktSeatFormatCellText_(cell, dMode, r, c);
+            xc.value = ktSeatFormatCellText_(cell, dMode, r, c, m.rows, m.cols);
             xc.border = fullBorder;
             xc.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
             if (cell && cell.blocked) {
@@ -6626,11 +6665,11 @@ async function exportKtSeatingExcel() {
             } else if (cell && cell.st) {
               xc.font = {
                 name: fBase,
-                size: xMi.base === 'stt' ? (xMi.hasMaDe ? 17 : 22) : (xMi.base === 'sbd' ? 15 : 12),
+                size: xMi.base === 'stt' ? (xMi.hasMaDe ? 17 : 22) : (xMi.base === 'sbd' ? 19 : 12.5),
                 bold: (xMi.base === 'stt' || xMi.base === 'sbd'),
                 color: { argb: 'FF0F172A' }
               };
-              if (xMi.hasMaDe) listItems.push([schoolInfo.truong, st.khoi, monLabel, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', 'Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c) + ': ………', cell.st.name, cell.st.lop, pat.name]);
+              if (xMi.hasMaDe) listItems.push([schoolInfo.truong, st.khoi, monLabel, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', 'Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c, m.rows, m.cols) + ': ………', cell.st.name, cell.st.lop, pat.name]);
               else listItems.push([schoolInfo.truong, st.khoi, monLabel, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', cell.st.name, cell.st.lop, pat.name]);
             } else {
               xc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAFAFA' } };
@@ -6710,7 +6749,7 @@ async function exportKtSeatingExcel() {
     var gridAoa = [Array.from({ length: m.cols }, function(_, idx) { return 'Dãy ' + (idx + 1); })];
     for (var r = 0; r < m.rows; r++) {
       var rowArr = [];
-      for (var c = 0; c < m.cols; c++) rowArr.push(ktSeatFormatCellText_(m.grid[r][c], dMode, r, c));
+      for (var c = 0; c < m.cols; c++) rowArr.push(ktSeatFormatCellText_(m.grid[r][c], dMode, r, c, m.rows, m.cols));
       gridAoa.push(rowArr);
     }
     var baseName = String(rm.ma || 'Phong').replace(/[\/?*\[\]:]/g, '_').slice(0, 28) || 'Phong';
@@ -6751,7 +6790,7 @@ async function exportKtSeatingExcelAllMons() {
         for (var r = 0; r < m.rows; r++) {
           for (var c = 0; c < m.cols; c++) {
             var cell = m.grid[r][c];
-            if (cell.st) items.push([schoolInfo.truong, st.khoi, monLabel, lichStr, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', 'Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c) + ': ………', cell.st.name, cell.st.lop]);
+            if (cell.st) items.push([schoolInfo.truong, st.khoi, monLabel, lichStr, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', 'Mã đề - Vị trí phát ' + ktSeatMaDeNo_(r, c, m.rows, m.cols) + ': ………', cell.st.name, cell.st.lop]);
           }
         }
         items.sort(function(a, b) { return a[5] - b[5]; });
