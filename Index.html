@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       --blue-900: #0a2e6e;
@@ -622,6 +623,28 @@
     .kt-seat-bar .field { margin: 0; }
     .kt-seat-bar .field label { font-size: 11.5px; margin-bottom: 3px; }
     .kt-seat-bar .select { padding: 7px 9px; font-size: 13px; }
+    .kt-seat-step { border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; padding: 11px 13px; margin-bottom: 10px; }
+    .kt-seat-step-hd { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+    .kt-seat-step-ttl { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #0f172a; }
+    .kt-seat-step-num { width: 21px; height: 21px; border-radius: 99px; background: #1d4ed8; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kt-seat-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; align-items: end; }
+    @media (max-width: 780px) { .kt-seat-grid-3 { grid-template-columns: 1fr; } }
+    .kt-seat-grid-3 .field { margin: 0; }
+    .kt-seat-grid-3 .field label { font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .kt-seat-grid-3 .select { padding: 7px 9px; font-size: 13px; }
+    .kt-room-stepper { display: flex; align-items: center; gap: 4px; }
+    .kt-room-stepper .select { flex: 1; min-width: 0; }
+    .kt-room-step-btn { padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; font-size: 12.5px; line-height: 1.2; }
+    .kt-room-step-btn:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .kt-link-bar { margin-top: 9px; padding: 9px 11px; border-radius: 9px; background: #f0f9ff; border: 1px solid #bae6fd; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .kt-link-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .kt-link-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 99px; background: #fff; border: 1px solid #38bdf8; color: #0369a1; font-size: 12px; font-weight: 700; }
+    .kt-link-chip.is-cur { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .kt-link-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; font-weight: 800; padding: 0 2px; font-size: 13px; line-height: 1; opacity: .85; }
+    .kt-link-chip button:hover { opacity: 1; }
+    .kt-print-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1; }
+    .kt-print-sec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .kt-print-lbl { font-size: 11.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .3px; margin-right: 2px; }
     .kt-seat-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--slate-200); }
     .kt-seat-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .kt-seat-adv { margin-top: 10px; border: 1px solid var(--slate-200); border-radius: 9px; background: #f8fafc; }
@@ -634,7 +657,7 @@
     .kt-seat-adv-body .field label { font-size: 11.5px; margin-bottom: 3px; }
     .kt-seat-adv-body .select { padding: 6px 8px; font-size: 12.5px; }
     .kt-dd { position: relative; display: inline-block; }
-    .kt-dd-menu { display: none; position: absolute; right: 0; top: calc(100% + 5px); min-width: 230px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 28px rgba(15,23,42,.14); padding: 5px; z-index: 60; }
+    .kt-dd-menu { display: none; position: absolute; left: 0; right: auto; top: calc(100% + 5px); min-width: 230px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 28px rgba(15,23,42,.14); padding: 5px; z-index: 60; }
     .kt-dd.open .kt-dd-menu { display: block; }
     .kt-dd-item { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 7px; padding: 7px 10px; font-size: 12.5px; font-weight: 500; color: #1e293b; cursor: pointer; font-family: inherit; }
     .kt-dd-item:hover { background: #eff6ff; color: #1d4ed8; }
@@ -4071,6 +4094,8 @@ STATE.ktSeat = {
   manualByRoom: {},
   byMon: {},
   byMonRoom: {},
+  linkedGroups: {},
+  mergeLinkedPrint: true,
   perRoomEdit: false,
   monsList: [],
   metaMons: [],
@@ -4082,6 +4107,7 @@ var KT_SEAT_STORAGE_KEY = 'pnh_kt_seat_by_mon_v1';
 var KT_SEAT_ROOM_STORAGE_KEY = 'pnh_kt_seat_by_room_v1';
 var KT_SEAT_BLOCKED_KEY = 'pnh_kt_seat_blocked_v1';
 var KT_SEAT_PREFS_KEY = 'pnh_kt_seat_prefs_v1';
+var KT_SEAT_GROUPS_KEY = 'pnh_kt_seat_groups_v1';
 function ktSeatLoadSaved_() {
   try {
     var raw = localStorage.getItem(KT_SEAT_STORAGE_KEY);
@@ -4099,6 +4125,11 @@ function ktSeatLoadSaved_() {
       var parsedB = JSON.parse(rawB);
       if (parsedB && typeof parsedB === 'object') STATE.ktSeat.blockedByRoom = parsedB;
     }
+    var rawG = localStorage.getItem(KT_SEAT_GROUPS_KEY);
+    if (rawG) {
+      var parsedG = JSON.parse(rawG);
+      if (parsedG && typeof parsedG === 'object') STATE.ktSeat.linkedGroups = parsedG;
+    }
     var rawP = localStorage.getItem(KT_SEAT_PREFS_KEY);
     if (rawP) {
       var p = JSON.parse(rawP);
@@ -4106,8 +4137,9 @@ function ktSeatLoadSaved_() {
         if (p.cols) STATE.ktSeat.cols = Number(p.cols) || 4;
         if (p.rows != null) STATE.ktSeat.rows = Number(p.rows) || 0;
         if (p.door === 'left' || p.door === 'right') STATE.ktSeat.door = p.door;
-        if (['a4_2up_port', 'a4_2up_land', 'a4_1up_land', 'a4_1up_port'].indexOf(p.paper) >= 0) STATE.ktSeat.paper = p.paper;
+        if (['a4_4up_land', 'a4_4up_port', 'a4_2up_port', 'a4_2up_land', 'a4_1up_land', 'a4_1up_port'].indexOf(p.paper) >= 0) STATE.ktSeat.paper = p.paper;
         if (['full', 'full_made', 'sbd', 'sbd_made', 'stt', 'stt_made'].indexOf(p.displayMode) >= 0) STATE.ktSeat.displayMode = p.displayMode;
+        if (typeof p.mergeLinkedPrint === 'boolean') STATE.ktSeat.mergeLinkedPrint = p.mergeLinkedPrint;
       }
     }
   } catch (e) {}
@@ -4116,11 +4148,194 @@ function ktSeatSaveAll_() {
   try { localStorage.setItem(KT_SEAT_STORAGE_KEY, JSON.stringify(STATE.ktSeat.byMon || {})); } catch (e) {}
   try { localStorage.setItem(KT_SEAT_ROOM_STORAGE_KEY, JSON.stringify(STATE.ktSeat.byMonRoom || {})); } catch (e) {}
   try { localStorage.setItem(KT_SEAT_BLOCKED_KEY, JSON.stringify(STATE.ktSeat.blockedByRoom || {})); } catch (e) {}
+  try { localStorage.setItem(KT_SEAT_GROUPS_KEY, JSON.stringify(STATE.ktSeat.linkedGroups || {})); } catch (e) {}
   try {
     localStorage.setItem(KT_SEAT_PREFS_KEY, JSON.stringify({
-      cols: STATE.ktSeat.cols, rows: STATE.ktSeat.rows, door: STATE.ktSeat.door, paper: STATE.ktSeat.paper, displayMode: STATE.ktSeat.displayMode || 'full'
+      cols: STATE.ktSeat.cols, rows: STATE.ktSeat.rows, door: STATE.ktSeat.door, paper: STATE.ktSeat.paper,
+      displayMode: STATE.ktSeat.displayMode || 'full',
+      mergeLinkedPrint: STATE.ktSeat.mergeLinkedPrint !== false
     }));
   } catch (e) {}
+}
+function ktSeatGetGroupsForKhoi_(khoi) {
+  var lg = STATE.ktSeat.linkedGroups || {};
+  var arr = lg[String(khoi || '')];
+  return Array.isArray(arr) ? arr : [];
+}
+function ktSeatGetLinkedGroup_(khoi, mon) {
+  var arr = ktSeatGetGroupsForKhoi_(khoi);
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i] && Array.isArray(arr[i].mons) && arr[i].mons.indexOf(mon) >= 0) return arr[i];
+  }
+  return null;
+}
+function ktSeatLinkedMonsLabel_(khoi, mon, useMerged) {
+  var grp = (useMerged !== false) ? ktSeatGetLinkedGroup_(khoi, mon) : null;
+  if (grp && grp.mons && grp.mons.length >= 2) {
+    return grp.mons.map(function(m) { return ktSeatMonDisplay_(m); }).join(' → ');
+  }
+  return ktSeatMonDisplay_(mon);
+}
+function ktSeatSyncLinkedGroup_(khoi, sourceMon) {
+  var grp = ktSeatGetLinkedGroup_(khoi, sourceMon);
+  if (!grp || !grp.mons || grp.mons.length < 2) return;
+  var st = STATE.ktSeat;
+  var srcCfg = ktSeatGetMonCfg_(khoi, sourceMon);
+  var srcPrefix = String(khoi || '') + '::' + String(sourceMon || '') + '::';
+  var srcRooms = {};
+  Object.keys(st.byMonRoom || {}).forEach(function(rk) {
+    if (rk.indexOf(srcPrefix) === 0) {
+      srcRooms[rk.slice(srcPrefix.length)] = JSON.parse(JSON.stringify(st.byMonRoom[rk]));
+    }
+  });
+  grp.mons.forEach(function(m) {
+    if (m === sourceMon) return;
+    st.byMon[ktSeatMonKey_(khoi, m)] = JSON.parse(JSON.stringify(srcCfg));
+    var dstPrefix = String(khoi || '') + '::' + String(m || '') + '::';
+    Object.keys(st.byMonRoom || {}).forEach(function(rk) {
+      if (rk.indexOf(dstPrefix) === 0) delete st.byMonRoom[rk];
+    });
+    Object.keys(srcRooms).forEach(function(rm) {
+      st.byMonRoom[dstPrefix + rm] = JSON.parse(JSON.stringify(srcRooms[rm]));
+    });
+  });
+  ktSeatSaveAll_();
+}
+function renderKtSeatLinkedBar_() {
+  var host = $('ktSeatLinkedBarHost');
+  if (!host) return;
+  var st = STATE.ktSeat;
+  var groups = ktSeatGetGroupsForKhoi_(st.khoi);
+  var curGrp = ktSeatGetLinkedGroup_(st.khoi, st.mon);
+  var chipsHtml = groups.length
+    ? groups.map(function(g) {
+        var isCur = curGrp && curGrp.id === g.id;
+        var lbl = (g.mons || []).map(function(m) { return ktSeatMonDisplay_(m); }).join(' → ');
+        return '<span class="kt-link-chip' + (isCur ? ' is-cur' : '') + '" title="Các môn thi liên tục giữ nguyên chỗ ngồi">' +
+          '🔗 ' + esc(lbl) + ' (' + g.mons.length + ' môn)' +
+          '<button type="button" onclick="ktSeatRemoveLinkedGroup_(\'' + esc(g.id) + '\')" title="Tách nhóm này">×</button>' +
+        '</span>';
+      }).join('')
+    : '<span class="muted" style="font-size:12px">Chưa ghép nhóm nào — mỗi môn đang xếp chỗ riêng. Bấm <strong>+ Ghép 2–3 môn liên tục</strong> nếu học sinh thi liên tiếp không đổi chỗ.</span>';
+  host.innerHTML =
+    '<div class="kt-link-bar">' +
+      '<div style="flex:1;min-width:220px">' +
+        '<div style="font-size:12px;font-weight:800;color:#0369a1;margin-bottom:5px">🔗 Thi liên tục 2–3 môn (Giữ nguyên chỗ ngồi — Khối ' + esc(st.khoi) + ')</div>' +
+        '<div class="kt-link-chips">' + chipsHtml + '</div>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="openKtSeatLinkModal_()">+ Ghép 2–3 môn liên tục</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" onclick="ktSeatAutoSuggestLinkedGroups_()" title="Tự động tìm các môn cùng Ngày &amp; Buổi trong Lịch thi">⚡ Gợi ý theo Lịch thi</button>' +
+      '</div>' +
+    '</div>';
+}
+function openKtSeatLinkModal_() {
+  var st = STATE.ktSeat;
+  var mons = st.monsList || [];
+  if (mons.length < 2) { toast('Khối ' + st.khoi + ' cần ít nhất 2 môn thi để ghép liên tục.', 'warn'); return; }
+  var groups = ktSeatGetGroupsForKhoi_(st.khoi);
+  var inOther = {};
+  groups.forEach(function(g) {
+    (g.mons || []).forEach(function(m) { inOther[m] = g.mons.join(' → '); });
+  });
+  var cbs = mons.map(function(m) {
+    var lich = (st.lichMap && st.lichMap[st.khoi + '::' + m]) ? (' — ' + st.lichMap[st.khoi + '::' + m]) : '';
+    var tag = inOther[m] ? ' <span style="color:#0284c7;font-size:11px">(đang thuộc nhóm: ' + esc(inOther[m]) + ')</span>' : '';
+    var chk = (m === st.mon) ? ' checked' : '';
+    return '<label class="check-pill" style="display:flex;align-items:center;gap:6px;padding:7px 10px;width:100%;justify-content:flex-start">' +
+      '<input type="checkbox" class="ktSeatLinkMonCb" value="' + esc(m) + '"' + chk + '> ' +
+      '<strong>' + esc(ktSeatMonDisplay_(m)) + '</strong>' +
+      '<span class="muted" style="font-size:11.5px">' + esc(lich) + '</span>' + tag +
+    '</label>';
+  }).join('');
+  openModal('🔗 Ghép 2–3 môn thi liên tục không đổi chỗ (Khối ' + esc(st.khoi) + ')',
+    '<p class="muted mb-3" style="font-size:12.5px">Chọn <strong>2 hoặc 3 môn thi liên tiếp</strong> trong cùng buổi. Hệ thống sẽ đồng bộ <strong>cùng 1 sơ đồ chỗ ngồi</strong> (cả kiểu xếp từng phòng) để học sinh ngồi nguyên vị trí không phải di chuyển bàn.</p>' +
+    '<div style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;margin-bottom:12px">' + cbs + '</div>' +
+    '<div class="btn-row">' +
+      '<button type="button" class="btn btn-primary" onclick="saveKtSeatLinkModal_()">✅ Lưu nhóm giữ nguyên chỗ</button>' +
+      '<button type="button" class="btn btn-outline" onclick="closeModal()">Hủy</button>' +
+    '</div>'
+  );
+}
+function saveKtSeatLinkModal_() {
+  var st = STATE.ktSeat;
+  var picked = Array.from(document.querySelectorAll('.ktSeatLinkMonCb:checked')).map(function(x) { return x.value; });
+  if (picked.length < 2) { toast('Hãy chọn ít nhất 2 môn thi liên tục.', 'warn'); return; }
+  if (!st.linkedGroups) st.linkedGroups = {};
+  var k = String(st.khoi || '');
+  var existing = ktSeatGetGroupsForKhoi_(k).map(function(g) {
+    return { id: g.id, mons: (g.mons || []).filter(function(m) { return picked.indexOf(m) < 0; }) };
+  }).filter(function(g) { return g.mons.length >= 2; });
+  existing.push({ id: 'grp_' + Date.now() + '_' + Math.floor(Math.random() * 1000), mons: picked });
+  st.linkedGroups[k] = existing;
+  var leadMon = picked.indexOf(st.mon) >= 0 ? st.mon : picked[0];
+  ktSeatSyncLinkedGroup_(k, leadMon);
+  st.manualByRoom = {};
+  closeModal();
+  renderKtSeatLinkedBar_();
+  renderKtSeatMonPlan_();
+  renderKtSeatRoomPlan_();
+  drawKtSeatingBoard();
+  toast('Đã ghép ' + picked.length + ' môn (' + picked.map(ktSeatMonDisplay_).join(' → ') + ') giữ nguyên chỗ ngồi!', 'ok');
+}
+function ktSeatRemoveLinkedGroup_(grpId) {
+  var st = STATE.ktSeat;
+  var k = String(st.khoi || '');
+  var arr = ktSeatGetGroupsForKhoi_(k).filter(function(g) { return g.id !== grpId; });
+  if (!st.linkedGroups) st.linkedGroups = {};
+  st.linkedGroups[k] = arr;
+  ktSeatSaveAll_();
+  renderKtSeatLinkedBar_();
+  renderKtSeatMonPlan_();
+  drawKtSeatingBoard();
+  toast('Đã tách nhóm môn thi liên tục.', 'ok');
+}
+function ktSeatAutoSuggestLinkedGroups_() {
+  var st = STATE.ktSeat;
+  var k = String(st.khoi || '');
+  var mons = st.monsList || [];
+  var bySession = {};
+  mons.forEach(function(m) {
+    var txt = (st.lichMap && st.lichMap[k + '::' + m]) || '';
+    if (!txt) return;
+    var parts = txt.split('·').map(function(s) { return s.trim(); });
+    if (parts.length >= 2) {
+      var sessKey = parts[0] + ' | ' + parts[1];
+      if (!bySession[sessKey]) bySession[sessKey] = [];
+      bySession[sessKey].push(m);
+    }
+  });
+  var found = [];
+  Object.keys(bySession).forEach(function(sk) {
+    if (bySession[sk].length >= 2) found.push(bySession[sk]);
+  });
+  if (!found.length) {
+    toast('Không thấy 2 môn nào trùng cùng Ngày & Buổi trong Lịch thi Khối ' + k + '. Thầy bấm "+ Ghép 2–3 môn liên tục" để chọn thủ công nhé!', 'warn');
+    return;
+  }
+  if (!st.linkedGroups) st.linkedGroups = {};
+  var newGroups = found.map(function(arr, idx) {
+    return { id: 'grp_auto_' + Date.now() + '_' + idx, mons: arr };
+  });
+  st.linkedGroups[k] = newGroups;
+  newGroups.forEach(function(g) { ktSeatSyncLinkedGroup_(k, g.mons[0]); });
+  st.manualByRoom = {};
+  renderKtSeatLinkedBar_();
+  renderKtSeatMonPlan_();
+  renderKtSeatRoomPlan_();
+  drawKtSeatingBoard();
+  toast('Đã tự động ghép ' + newGroups.length + ' ca thi liên tục theo Lịch thi Khối ' + k + '!', 'ok');
+}
+function ktSeatStepRoom_(delta) {
+  var sel = $('ktStRoom');
+  if (!sel || !sel.options || sel.options.length < 2) return;
+  var nextIdx = (sel.selectedIndex + delta + sel.options.length) % sel.options.length;
+  sel.selectedIndex = nextIdx;
+  STATE.ktSeat.room = sel.value;
+  STATE.ktSeat.selectedKey = null;
+  ktSeatApplyRoomCfg_(STATE.ktSeat.khoi, STATE.ktSeat.mon, sel.value);
+  drawKtSeatingBoard();
+  renderKtSeatRoomPlan_();
 }
 function ktSeatMonKey_(khoi, mon) {
   return String(khoi || '') + '::' + String(mon || '');
@@ -4195,6 +4410,7 @@ function ktSeatSetMonField_(field, val) {
     st[field] = val;
     delete st.manualByRoom[st.room];
     st.selectedKey = null;
+    ktSeatSyncLinkedGroup_(st.khoi, st.mon);
     ktSeatSaveAll_();
     if (field === 'pattern' && val === 'custom_manual' && (!Array.isArray(cur.customOrder) || !cur.customOrder.length)) {
       openKtSeatDesigner_(false);
@@ -4209,6 +4425,7 @@ function ktSeatSetMonField_(field, val) {
   ktSeatSaveAll_();
   st.manualByRoom = {};
   st.selectedKey = null;
+  ktSeatSyncLinkedGroup_(st.khoi, st.mon);
   ktSeatSaveAll_();
   renderKtSeatMonPlan_();
   if (field === 'pattern' && val === 'custom_manual' && (!Array.isArray(cfg.customOrder) || !cfg.customOrder.length)) {
@@ -4216,6 +4433,7 @@ function ktSeatSetMonField_(field, val) {
     return;
   }
   drawKtSeatingBoard();
+  renderKtSeatRoomPlan_();
 }
 function ktSeatAutoAssignRoomsForMon_(randomize) {
   var st = STATE.ktSeat;
@@ -4242,9 +4460,11 @@ function ktSeatAutoAssignRoomsForMon_(randomize) {
   st.perRoomEdit = true;
   st.manualByRoom = {};
   st.selectedKey = null;
+  ktSeatSyncLinkedGroup_(st.khoi, st.mon);
   ktSeatSaveAll_();
   ktSeatApplyRoomCfg_(st.khoi, st.mon, st.room);
   drawKtSeatingBoard();
+  renderKtSeatRoomPlan_(true);
   toast('Đã chia ' + activeRooms.length + ' kiểu sắp chỗ ngồi khác nhau cho ' + activeRooms.length + ' phòng môn ' + st.mon + '!', 'ok');
 }
 function ktSeatTogglePerRoom_(checked) {
@@ -4253,9 +4473,11 @@ function ktSeatTogglePerRoom_(checked) {
   if (!checked && st.byMonRoom && st.room) {
     delete st.byMonRoom[ktSeatRoomKey_(st.khoi, st.mon, st.room)];
     delete st.manualByRoom[st.room];
+    ktSeatSyncLinkedGroup_(st.khoi, st.mon);
     ktSeatSaveAll_();
     ktSeatApplyRoomCfg_(st.khoi, st.mon, st.room);
     drawKtSeatingBoard();
+    renderKtSeatRoomPlan_();
     toast('Phòng ' + st.room + ' đã trở về dùng kiểu chung của môn ' + st.mon + '.', 'ok');
   }
 }
@@ -4263,6 +4485,7 @@ function ktSeatChangeMonPatternInline_(monMa, patId) {
   var st = STATE.ktSeat;
   var cfg = ktSeatGetMonCfg_(st.khoi, monMa);
   cfg.pattern = patId;
+  ktSeatSyncLinkedGroup_(st.khoi, monMa);
   ktSeatSaveAll_();
   if (monMa === st.mon) {
     st.pattern = patId;
@@ -4285,15 +4508,25 @@ function ktSeatAutoAssignAllMons_(randomize) {
       var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
     }
   }
-  mons.forEach(function(m, idx) {
+  var grpAssigned = {};
+  var slotIdx = 0;
+  mons.forEach(function(m) {
+    var grp = ktSeatGetLinkedGroup_(st.khoi, m);
     var k = ktSeatMonKey_(st.khoi, m);
     var old = st.byMon[k] || {};
-    st.byMon[k] = {
-      pattern: pool[idx % pool.length],
+    if (grp && grpAssigned[grp.id]) {
+      st.byMon[k] = JSON.parse(JSON.stringify(grpAssigned[grp.id]));
+      return;
+    }
+    var cfg = {
+      pattern: pool[slotIdx % pool.length],
       sortBy: old.sortBy || 'sbd_asc',
-      seed: randomize ? Math.floor(Math.random() * 900000 + 100000) : (old.seed || (100000 + idx * 7919)),
+      seed: randomize ? Math.floor(Math.random() * 900000 + 100000) : (old.seed || (100000 + slotIdx * 7919)),
       customOrder: old.customOrder || null
     };
+    slotIdx++;
+    st.byMon[k] = cfg;
+    if (grp) grpAssigned[grp.id] = cfg;
   });
   ktSeatSaveAll_();
   ktSeatApplyMonCfg_(st.khoi, st.mon);
@@ -4589,6 +4822,90 @@ function ktSeatPatternOptionsHtml_(selectedId) {
   }).join('');
 }
 
+function ktSeatJumpRoom_(rmMa) {
+  var st = STATE.ktSeat;
+  st.room = rmMa;
+  st.selectedKey = null;
+  if ($('ktStRoom')) $('ktStRoom').value = rmMa;
+  ktSeatApplyRoomCfg_(st.khoi, st.mon, rmMa);
+  drawKtSeatingBoard();
+  renderKtSeatRoomPlan_();
+}
+
+function ktSeatChangeRoomPatternInline_(rmMa, patId) {
+  var st = STATE.ktSeat;
+  if (!st.byMonRoom) st.byMonRoom = {};
+  var rk = ktSeatRoomKey_(st.khoi, st.mon, rmMa);
+  var base = ktSeatGetRoomCfg_(st.khoi, st.mon, rmMa);
+  st.byMonRoom[rk] = {
+    pattern: patId,
+    sortBy: base.sortBy || 'sbd_asc',
+    seed: base.seed || Math.floor(Math.random() * 900000 + 100000),
+    customOrder: base.customOrder || []
+  };
+  delete st.manualByRoom[rmMa];
+  ktSeatSyncLinkedGroup_(st.khoi, st.mon);
+  ktSeatSaveAll_();
+  if (rmMa === st.room) {
+    ktSeatApplyRoomCfg_(st.khoi, st.mon, rmMa);
+    drawKtSeatingBoard();
+  }
+  renderKtSeatRoomPlan_();
+  toast('Đã đặt kiểu xếp riêng cho phòng ' + rmMa + '.', 'ok');
+}
+
+function ktSeatResetRoomsForMon_() {
+  var st = STATE.ktSeat;
+  if (st.byMonRoom) {
+    var prefix = ktSeatMonKey_(st.khoi, st.mon) + '::';
+    Object.keys(st.byMonRoom).forEach(function(k) {
+      if (k.indexOf(prefix) === 0) delete st.byMonRoom[k];
+    });
+  }
+  st.perRoomEdit = false;
+  st.manualByRoom = {};
+  ktSeatSyncLinkedGroup_(st.khoi, st.mon);
+  ktSeatSaveAll_();
+  ktSeatApplyRoomCfg_(st.khoi, st.mon, st.room);
+  drawKtSeatingBoard();
+  renderKtSeatRoomPlan_();
+  toast('Tất cả phòng môn ' + st.mon + ' đã dùng lại chung 1 kiểu sắp chỗ ngồi.', 'ok');
+}
+
+function renderKtSeatRoomPlan_(forceOpen) {
+  var host = $('ktSeatRoomPlanHost');
+  if (!host) return;
+  var st = STATE.ktSeat;
+  if (!st.rv || !st.rv.rooms || !st.rv.by) { host.innerHTML = ''; return; }
+  var activeRooms = st.rv.rooms.filter(function(rm) { return st.rv.by[rm.ma] && st.rv.by[rm.ma].length > 0; });
+  if (!activeRooms.length) { host.innerHTML = ''; return; }
+  var customCount = 0;
+  var rowsHtml = activeRooms.map(function(rm) {
+    var rCfg = ktSeatGetRoomCfg_(st.khoi, st.mon, rm.ma);
+    if (rCfg.isRoomCustom) customCount++;
+    var isCur = rm.ma === st.room;
+    return '<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;border:1px solid ' + (isCur ? 'var(--blue-600)' : 'var(--slate-200)') + ';background:' + (isCur ? '#eff6ff' : '#fff') + '">' +
+      '<button class="btn ' + (isCur ? 'btn-primary' : 'btn-soft') + ' btn-sm" style="min-width:68px;justify-content:center" data-rm="' + esc(rm.ma) + '" onclick="ktSeatJumpRoom_(this.dataset.rm)">' + esc(rm.ma) + '</button>' +
+      '<select class="select" style="flex:1;min-width:0;padding:5px 7px;font-size:12px" data-rm="' + esc(rm.ma) + '" onchange="ktSeatChangeRoomPatternInline_(this.dataset.rm,this.value)">' + ktSeatPatternOptionsHtml_(rCfg.pattern) + '</select>' +
+    '</div>';
+  }).join('');
+  var openAttr = (forceOpen || customCount > 0) ? ' open' : '';
+  host.innerHTML =
+    '<details class="kt-seat-adv" style="margin-top:12px;background:#fff;border-radius:12px"' + openAttr + '>' +
+      '<summary style="padding:10px 14px;font-size:13.5px;font-weight:700;color:#0f172a">' +
+        '<span>🏢 Kiểu sắp từng phòng — Môn ' + esc(ktSeatMonDisplay_(st.mon)) + ' (' + activeRooms.length + ' phòng' +
+          (customCount > 0 ? (' · ' + customCount + ' phòng kiểu riêng') : ' · đang dùng chung 1 kiểu') + ')</span>' +
+      '</summary>' +
+      '<div style="padding:10px 14px 14px;border-top:1px solid #e2e8f0">' +
+        '<div class="btn-row" style="margin-bottom:10px">' +
+          '<button class="btn btn-soft btn-sm" onclick="ktSeatAutoAssignRoomsForMon_(true)">🔀 Chia khác nhau cho từng phòng</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="ktSeatResetRoomsForMon_()">↩️ Đưa tất cả phòng về chung 1 kiểu</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px">' + rowsHtml + '</div>' +
+      '</div>' +
+    '</details>';
+}
+
 function renderKtSeatMonPlan_() {
   var host = $('ktSeatMonPlanHost');
   if (!host) return;
@@ -4637,7 +4954,7 @@ function ktSeatFormatCellText_(cell, dMode, r, c) {
   if (cell.blocked) return '[Bàn khóa]';
   if (!cell.st) return '';
   var mi = ktSeatModeInfo_(dMode);
-  var mdLine = mi.hasMaDe ? ('\nĐề ' + ktSeatMaDeNo_(r, c) + ': ………') : '';
+  var mdLine = mi.hasMaDe ? '\nMã đề: ………' : '';
   if (mi.base === 'stt') return String(cell.seatNo) + mdLine;
   if (mi.base === 'sbd') return '#' + cell.seatNo + '\n' + (cell.st.sbd || 'Chưa SBD') + mdLine;
   return '#' + cell.seatNo + ' | ' + (cell.st.sbd || 'Chưa SBD') + '\n' + (cell.st.name || '') + '\n(' + (cell.st.lop || '') + ')' + mdLine;
@@ -4693,7 +5010,9 @@ async function saveKtSeatingCloud_() {
         rows: st.rows || 0,
         door: st.door || 'left',
         paper: st.paper || 'a4_2up_port',
-        displayMode: dMode
+        displayMode: dMode,
+        linkedGroups: st.linkedGroups || {},
+        mergeLinkedPrint: st.mergeLinkedPrint !== false
       }
     };
     var res = await ktCall('ktApiSaveSeatingPrefs', payload);
@@ -4737,6 +5056,10 @@ async function renderKtSeating() {
             if (cd.prefs.door) STATE.ktSeat.door = cd.prefs.door;
             if (cd.prefs.paper) STATE.ktSeat.paper = cd.prefs.paper;
             if (['full', 'full_made', 'sbd', 'sbd_made', 'stt', 'stt_made'].indexOf(cd.prefs.displayMode) >= 0) STATE.ktSeat.displayMode = cd.prefs.displayMode;
+            if (cd.prefs.linkedGroups && typeof cd.prefs.linkedGroups === 'object') {
+              STATE.ktSeat.linkedGroups = Object.assign({}, cd.prefs.linkedGroups, STATE.ktSeat.linkedGroups || {});
+            }
+            if (typeof cd.prefs.mergeLinkedPrint === 'boolean') STATE.ktSeat.mergeLinkedPrint = cd.prefs.mergeLinkedPrint;
           }
           ktSeatSaveAll_();
         }
@@ -4790,57 +5113,58 @@ async function renderKtSeating() {
     if ($('ktMainHost')) $('ktMainHost').innerHTML =
       '<div class="card" style="padding:14px 16px">' +
         '<div class="card-head" style="margin-bottom:10px">' +
-          '<h3 class="card-title" style="font-size:15.5px">Sơ đồ chỗ ngồi</h3>' +
+          '<div><h3 class="card-title" style="font-size:16px">Sơ đồ chỗ ngồi &amp; In ấn phòng thi</h3>' +
+            '<p class="card-sub" style="margin:2px 0 0;font-size:12px">Chọn phòng → Chỉnh kiểu xếp &amp; ghép môn thi liên tục → In nhanh rõ ràng</p></div>' +
           '<span class="badge badge-red">🔒 Nội bộ Hội đồng thi</span>' +
         '</div>' +
-        '<div class="kt-seat-bar">' +
-          '<div class="field"><label>Khối</label><select id="ktStKhoi" class="select" onchange="loadKtSeatingData()">' +
-            khois.map(function(k) { return '<option value="' + esc(k) + '"' + (k === STATE.ktSeat.khoi ? ' selected' : '') + '>Khối ' + esc(k) + '</option>'; }).join('') +
-          '</select></div>' +
-          '<div class="field"><label>Môn thi</label><select id="ktStMon" class="select" onchange="loadKtSeatingData()">' +
-            mons.map(function(m) { return '<option value="' + esc(m) + '"' + (m === STATE.ktSeat.mon ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
-          '</select></div>' +
-          '<div class="field"><label>Phòng thi</label><select id="ktStRoom" class="select" onchange="STATE.ktSeat.room=this.value;STATE.ktSeat.selectedKey=null;ktSeatApplyRoomCfg_(STATE.ktSeat.khoi,STATE.ktSeat.mon,this.value);drawKtSeatingBoard()"></select></div>' +
-          '<div class="field"><label>Kiểu đánh vị trí (24 kiểu + Mẫu tự điền)</label><select id="ktStPattern" class="select" onchange="ktSeatSetMonField_(\'pattern\',this.value)">' + patOpts + '</select></div>' +
-          '<div class="field"><label>Hiển thị ô ghế</label><select id="ktStDispMode" class="select" onchange="STATE.ktSeat.displayMode=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
-            '<option value="full"' + ((!STATE.ktSeat.displayMode || STATE.ktSeat.displayMode === 'full') ? ' selected' : '') + '>Đầy đủ (SBD + Tên)</option>' +
-            '<option value="full_made"' + (STATE.ktSeat.displayMode === 'full_made' ? ' selected' : '') + '>Đầy đủ + Dò mã đề (1–4)</option>' +
-            '<option value="sbd"' + (STATE.ktSeat.displayMode === 'sbd' ? ' selected' : '') + '>Chỉ Số báo danh</option>' +
-            '<option value="sbd_made"' + (STATE.ktSeat.displayMode === 'sbd_made' ? ' selected' : '') + '>SBD + Dò mã đề (1–4)</option>' +
-            '<option value="stt"' + (STATE.ktSeat.displayMode === 'stt' ? ' selected' : '') + '>Chỉ Số thứ tự (STT)</option>' +
-            '<option value="stt_made"' + (STATE.ktSeat.displayMode === 'stt_made' ? ' selected' : '') + '>STT + Dò mã đề (1–4)</option>' +
-          '</select></div>' +
+
+        '<!-- BƯỚC 1: CHỌN PHÒNG & NHÓM MÔN THI LIÊN TỤC -->' +
+        '<div class="kt-seat-step">' +
+          '<div class="kt-seat-step-hd">' +
+            '<div class="kt-seat-step-ttl"><span class="kt-seat-step-num">1</span> Chọn Khối, Môn &amp; Phòng thi</div>' +
+          '</div>' +
+          '<div class="kt-seat-grid-3">' +
+            '<div class="field"><label>Khối</label><select id="ktStKhoi" class="select" onchange="loadKtSeatingData()">' +
+              khois.map(function(k) { return '<option value="' + esc(k) + '"' + (k === STATE.ktSeat.khoi ? ' selected' : '') + '>Khối ' + esc(k) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div class="field"><label>Môn thi</label><select id="ktStMon" class="select" onchange="loadKtSeatingData()">' +
+              mons.map(function(m) { return '<option value="' + esc(m) + '"' + (m === STATE.ktSeat.mon ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div class="field"><label>Phòng thi</label><div class="kt-room-stepper">' +
+              '<button type="button" class="kt-room-step-btn" onclick="ktSeatStepRoom_(-1)" title="Phòng trước">◀</button>' +
+              '<select id="ktStRoom" class="select" onchange="STATE.ktSeat.room=this.value;STATE.ktSeat.selectedKey=null;ktSeatApplyRoomCfg_(STATE.ktSeat.khoi,STATE.ktSeat.mon,this.value);drawKtSeatingBoard();renderKtSeatRoomPlan_()"></select>' +
+              '<button type="button" class="kt-room-step-btn" onclick="ktSeatStepRoom_(1)" title="Phòng sau">▶</button>' +
+            '</div></div>' +
+          '</div>' +
+          '<div id="ktSeatLinkedBarHost"></div>' +
         '</div>' +
-        '<details class="kt-seat-adv">' +
-          '<summary>⚙️ Tùy chỉnh lưới &amp; khổ giấy (Số dãy, Số hàng, Cửa, Thứ tự SBD, Khổ A4)</summary>' +
-          '<div class="kt-seat-adv-body">' +
-            '<div class="field"><label>Thứ tự nguồn SBD</label><select id="ktStSort" class="select" onchange="ktSeatSetMonField_(\'sortBy\',this.value)">' +
-              '<option value="sbd_asc"' + (STATE.ktSeat.sortBy === 'sbd_asc' ? ' selected' : '') + '>SBD tăng dần</option>' +
-              '<option value="sbd_desc"' + (STATE.ktSeat.sortBy === 'sbd_desc' ? ' selected' : '') + '>SBD giảm dần</option>' +
-              '<option value="name_asc"' + (STATE.ktSeat.sortBy === 'name_asc' ? ' selected' : '') + '>Tên A → Z</option>' +
-              '<option value="lop_asc"' + (STATE.ktSeat.sortBy === 'lop_asc' ? ' selected' : '') + '>Theo Lớp</option>' +
-            '</select></div>' +
-            '<div class="field"><label>Số dãy (cột)</label><select id="ktStCols" class="select" onchange="ktSeatResizeGrid_(\'cols\',Number(this.value))">' +
-              [2, 3, 4, 5, 6, 8].map(function(n) { return '<option value="' + n + '"' + (n === STATE.ktSeat.cols ? ' selected' : '') + '>' + n + ' dãy</option>'; }).join('') +
-            '</select></div>' +
-            '<div class="field"><label>Số hàng (bàn/dãy)</label><select id="ktStRows" class="select" onchange="ktSeatResizeGrid_(\'rows\',Number(this.value))">' +
-              '<option value="0"' + (STATE.ktSeat.rows === 0 ? ' selected' : '') + '>Tự động theo sĩ số</option>' +
-              [4, 5, 6, 7, 8, 9, 10, 12].map(function(n) { return '<option value="' + n + '"' + (n === STATE.ktSeat.rows ? ' selected' : '') + '>' + n + ' hàng</option>'; }).join('') +
-            '</select></div>' +
-            '<div class="field"><label>Cửa ra vào</label><select id="ktStDoor" class="select" onchange="STATE.ktSeat.door=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
-              '<option value="left"' + (STATE.ktSeat.door === 'left' ? ' selected' : '') + '>Cửa bên Trái</option>' +
-              '<option value="right"' + (STATE.ktSeat.door === 'right' ? ' selected' : '') + '>Cửa bên Phải</option>' +
+
+        '<!-- BƯỚC 2: KIỂU XẾP, HIỂN THỊ & KHỔ GIẤY IN -->' +
+        '<div class="kt-seat-step">' +
+          '<div class="kt-seat-step-hd">' +
+            '<div class="kt-seat-step-ttl"><span class="kt-seat-step-num">2</span> Kiểu xếp chỗ, hiển thị ô ghế &amp; khổ giấy in</div>' +
+            '<div id="ktSeatDesc" class="muted" style="font-size:11.5px"></div>' +
+          '</div>' +
+          '<div class="kt-seat-grid-3">' +
+            '<div class="field"><label>Kiểu đánh vị trí (24 kiểu + Tự điền)</label><select id="ktStPattern" class="select" onchange="ktSeatSetMonField_(\'pattern\',this.value)">' + patOpts + '</select></div>' +
+            '<div class="field"><label>Hiển thị trên ô ghế</label><select id="ktStDispMode" class="select" onchange="STATE.ktSeat.displayMode=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
+              '<option value="full"' + ((!STATE.ktSeat.displayMode || STATE.ktSeat.displayMode === 'full') ? ' selected' : '') + '>Đầy đủ (SBD + Họ tên + Lớp)</option>' +
+              '<option value="full_made"' + (STATE.ktSeat.displayMode === 'full_made' ? ' selected' : '') + '>Đầy đủ + Mã đề (…)</option>' +
+              '<option value="sbd"' + (STATE.ktSeat.displayMode === 'sbd' ? ' selected' : '') + '>Chỉ Số báo danh (SBD)</option>' +
+              '<option value="sbd_made"' + (STATE.ktSeat.displayMode === 'sbd_made' ? ' selected' : '') + '>SBD + Mã đề (…)</option>' +
+              '<option value="stt"' + (STATE.ktSeat.displayMode === 'stt' ? ' selected' : '') + '>Chỉ Số thứ tự (STT)</option>' +
+              '<option value="stt_made"' + (STATE.ktSeat.displayMode === 'stt_made' ? ' selected' : '') + '>STT + Mã đề (…)</option>' +
             '</select></div>' +
             '<div class="field"><label>Khổ giấy in sơ đồ</label><select id="ktStPaper" class="select" onchange="STATE.ktSeat.paper=this.value;ktSeatSaveAll_()">' +
-              '<option value="a4_2up_port"' + (STATE.ktSeat.paper === 'a4_2up_port' ? ' selected' : '') + '>A4 dọc — 2 phòng/tờ</option>' +
+              '<option value="a4_2up_port"' + (STATE.ktSeat.paper === 'a4_2up_port' ? ' selected' : '') + '>A4 dọc — 2 phòng/tờ (Rõ, cắt đôi)</option>' +
               '<option value="a4_2up_land"' + (STATE.ktSeat.paper === 'a4_2up_land' ? ' selected' : '') + '>A4 ngang — 2 phòng/tờ</option>' +
-              '<option value="a4_1up_land"' + (STATE.ktSeat.paper === 'a4_1up_land' ? ' selected' : '') + '>A4 ngang — 1 phòng/tờ</option>' +
+              '<option value="a4_4up_land"' + (STATE.ktSeat.paper === 'a4_4up_land' ? ' selected' : '') + '>A4 ngang — 4 phòng/tờ (2×2 tiết kiệm giấy)</option>' +
+              '<option value="a4_4up_port"' + (STATE.ktSeat.paper === 'a4_4up_port' ? ' selected' : '') + '>A4 dọc — 4 phòng/tờ (2×2 tiết kiệm giấy)</option>' +
+              '<option value="a4_1up_land"' + (STATE.ktSeat.paper === 'a4_1up_land' ? ' selected' : '') + '>A4 ngang — 1 phòng/tờ (Lớn, dán bảng)</option>' +
               '<option value="a4_1up_port"' + (STATE.ktSeat.paper === 'a4_1up_port' ? ' selected' : '') + '>A4 dọc — 1 phòng/tờ</option>' +
             '</select></div>' +
           '</div>' +
-        '</details>' +
-        '<div class="kt-seat-toolbar">' +
-          '<div class="kt-seat-group">' +
+          '<div class="kt-seat-group" style="margin-top:9px">' +
             '<button class="btn btn-soft btn-sm" id="ktStModeSwap" onclick="STATE.ktSeat.toolMode=\'swap\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🔄 Đổi chỗ</button>' +
             '<button class="btn btn-outline btn-sm" id="ktStModeBlock" onclick="STATE.ktSeat.toolMode=\'block\';STATE.ktSeat.selectedKey=null;drawKtSeatingBoard()">🚫 Khóa bàn</button>' +
             '<button class="btn btn-warning btn-sm" id="ktStModeDesign" onclick="openKtSeatDesigner_()">✏️ Tự điền mẫu</button>' +
@@ -4849,38 +5173,61 @@ async function renderKtSeating() {
             '<button class="btn btn-outline btn-sm" onclick="ktSeatSetMonField_(\'seed\',Math.floor(Math.random()*900000+100000))" title="Xáo ngẫu nhiên kiểu đánh">🎲 Xáo</button>' +
             '<button class="btn btn-outline btn-sm" onclick="STATE.ktSeat.blockedByRoom[STATE.ktSeat.room]={};ktSeatSaveAll_();STATE.ktSeat.manualByRoom={};drawKtSeatingBoard()" title="Đặt lại phòng này">♻️ Đặt lại</button>' +
           '</div>' +
-          '<div class="kt-seat-group">' +
-            '<div class="kt-dd" id="ktSeatDdPrint">' +
-              '<button type="button" class="btn btn-primary btn-sm" onclick="ktSeatToggleDd_(\'ktSeatDdPrint\',event)">🖨️ In ấn ▾</button>' +
-              '<div class="kt-dd-menu">' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();printKtSeating(false)">🖨️ In sơ đồ phòng này</button>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();printKtSeating(true)">🖨️ In sơ đồ tất cả phòng</button>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();printKtSeatingAllMons()">🖨️ In sơ đồ tất cả các môn</button>' +
-                '<div class="kt-dd-sep"></div>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();printKtSeatRoster(false)">📋 In danh sách phòng này</button>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();openKtSeatRosterSelectModal()">📋 Chọn phòng in danh sách</button>' +
-                '<div class="kt-dd-sep"></div>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();printKtSeatLabels(false)">🏷️ In tem dán bàn phòng này</button>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();printKtSeatLabels(true)">🏷️ In tem dán bàn tất cả phòng</button>' +
-              '</div>' +
+          '<details class="kt-seat-adv" style="margin-top:8px">' +
+            '<summary>⚙️ Tùy chỉnh lưới bàn &amp; thứ tự SBD (Số dãy, Số hàng, Cửa ra vào)</summary>' +
+            '<div class="kt-seat-adv-body">' +
+              '<div class="field"><label>Thứ tự nguồn SBD</label><select id="ktStSort" class="select" onchange="ktSeatSetMonField_(\'sortBy\',this.value)">' +
+                '<option value="sbd_asc"' + (STATE.ktSeat.sortBy === 'sbd_asc' ? ' selected' : '') + '>SBD tăng dần</option>' +
+                '<option value="sbd_desc"' + (STATE.ktSeat.sortBy === 'sbd_desc' ? ' selected' : '') + '>SBD giảm dần</option>' +
+                '<option value="name_asc"' + (STATE.ktSeat.sortBy === 'name_asc' ? ' selected' : '') + '>Tên A → Z</option>' +
+                '<option value="lop_asc"' + (STATE.ktSeat.sortBy === 'lop_asc' ? ' selected' : '') + '>Theo Lớp</option>' +
+              '</select></div>' +
+              '<div class="field"><label>Số dãy (cột)</label><select id="ktStCols" class="select" onchange="ktSeatResizeGrid_(\'cols\',Number(this.value))">' +
+                [2, 3, 4, 5, 6, 8].map(function(n) { return '<option value="' + n + '"' + (n === STATE.ktSeat.cols ? ' selected' : '') + '>' + n + ' dãy</option>'; }).join('') +
+              '</select></div>' +
+              '<div class="field"><label>Số hàng (bàn/dãy)</label><select id="ktStRows" class="select" onchange="ktSeatResizeGrid_(\'rows\',Number(this.value))">' +
+                '<option value="0"' + (STATE.ktSeat.rows === 0 ? ' selected' : '') + '>Tự động theo sĩ số</option>' +
+                [4, 5, 6, 7, 8, 9, 10, 12].map(function(n) { return '<option value="' + n + '"' + (n === STATE.ktSeat.rows ? ' selected' : '') + '>' + n + ' hàng</option>'; }).join('') +
+              '</select></div>' +
+              '<div class="field"><label>Cửa ra vào</label><select id="ktStDoor" class="select" onchange="STATE.ktSeat.door=this.value;ktSeatSaveAll_();drawKtSeatingBoard()">' +
+                '<option value="left"' + (STATE.ktSeat.door === 'left' ? ' selected' : '') + '>Cửa bên Trái</option>' +
+                '<option value="right"' + (STATE.ktSeat.door === 'right' ? ' selected' : '') + '>Cửa bên Phải</option>' +
+              '</select></div>' +
             '</div>' +
-            '<div class="kt-dd" id="ktSeatDdExport">' +
-              '<button type="button" class="btn btn-outline btn-sm" onclick="ktSeatToggleDd_(\'ktSeatDdExport\',event)">📄 Xuất file ▾</button>' +
-              '<div class="kt-dd-menu">' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();exportKtSeatingWord(false)">📝 Xuất Word phòng này (.doc)</button>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();exportKtSeatingWord(true)">📝 Xuất Word tất cả phòng (.doc)</button>' +
-                '<div class="kt-dd-sep"></div>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();exportKtSeatingExcel()">⬇️ Xuất Excel chuẩn in (.xlsx)</button>' +
-                '<button type="button" class="kt-dd-item" onclick="ktSeatCloseDds_();exportKtSeatingExcelAllMons()">⬇️ Xuất Excel tất cả các môn (.xlsx)</button>' +
-              '</div>' +
+          '</details>' +
+        '</div>' +
+
+        '<!-- BƯỚC 3: IN ẤN & XUẤT FILE TRỰC QUAN -->' +
+        '<div class="kt-seat-step" style="margin-bottom:0">' +
+          '<div class="kt-seat-step-hd">' +
+            '<div class="kt-seat-step-ttl"><span class="kt-seat-step-num">3</span> In ấn &amp; Xuất file nhanh</div>' +
+            '<label class="check-pill" style="padding:3px 9px;font-size:11.5px;background:#f0f9ff;border-color:#7dd3fc;color:#0369a1" title="Khi in tất cả các môn, các môn thi liên tục chung chỗ sẽ gộp thành 1 bản in chung để không bị in trùng giấy">' +
+              '<input type="checkbox" id="ktStMergeLinkedCb"' + (STATE.ktSeat.mergeLinkedPrint !== false ? ' checked' : '') + ' onchange="STATE.ktSeat.mergeLinkedPrint=this.checked;ktSeatSaveAll_()"> Gộp 1 bản in cho nhóm môn liên tục' +
+            '</label>' +
+          '</div>' +
+          '<div class="kt-print-strip">' +
+            '<div class="kt-print-sec">' +
+              '<span class="kt-print-lbl">🖨️ In A4:</span>' +
+              '<button type="button" class="btn btn-primary btn-sm" onclick="printKtSeating(false)">In sơ đồ phòng này</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" onclick="printKtSeating(true)">In tất cả phòng</button>' +
+              '<button type="button" class="btn btn-success btn-sm" onclick="printKtSeatingAllMons()">In tất cả môn</button>' +
+              '<button type="button" class="btn btn-soft btn-sm" onclick="printKtSeatRoster(false)">📋 DS phòng này</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="openKtSeatRosterSelectModal()">📋 Chọn phòng in DS</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="printKtSeatLabels(true)">🏷️ Tem dán bàn</button>' +
             '</div>' +
-            '<button class="btn btn-success btn-sm" onclick="saveKtSeatingCloud_()" title="Lưu Google Sheet định dạng in &amp; PDF vào thư mục Sơ đồ chỗ ngồi trên Drive">☁️ Lưu Drive (Sheet + PDF)</button>' +
+            '<div class="kt-print-sec">' +
+              '<span class="kt-print-lbl">📄 File:</span>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="exportKtSeatingExcel()">⬇️ Excel phòng</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="exportKtSeatingExcelAllMons()">⬇️ Excel cả khối</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="exportKtSeatingWord(true)">📝 Word (.doc)</button>' +
+              '<button type="button" class="btn btn-success btn-sm" onclick="saveKtSeatingCloud_()" title="Lưu Google Sheet định dạng in &amp; PDF vào thư mục Sơ đồ chỗ ngồi trên Drive">☁️ Lưu Drive</button>' +
+            '</div>' +
           '</div>' +
         '</div>' +
         '<div id="ktSeatCloudResult"></div>' +
-        '<div id="ktSeatDesc" class="muted" style="font-size:12px;margin-top:8px"></div>' +
       '</div>' +
       '<div id="ktSeatBoardHost"></div>' +
+      '<div id="ktSeatRoomPlanHost"></div>' +
       '<div id="ktSeatMonPlanHost"></div>';
 
     await loadKtSeatingData();
@@ -4924,6 +5271,7 @@ async function loadKtSeatingData() {
   if (STATE.ktSeat.toolMode === 'design') STATE.ktSeat.toolMode = 'swap';
   monsForK.forEach(function(m) { ktSeatGetMonCfg_(khoi, m); });
   ktSeatApplyMonCfg_(khoi, mon);
+  renderKtSeatLinkedBar_();
   renderKtSeatMonPlan_();
   STATE.ktSeat.manualByRoom = {};
   STATE.ktSeat.selectedKey = null;
@@ -4949,6 +5297,7 @@ async function loadKtSeatingData() {
     }
     ktSeatApplyRoomCfg_(khoi, mon, STATE.ktSeat.room);
     drawKtSeatingBoard();
+    renderKtSeatRoomPlan_();
   } catch (e) { if (myReq === KT_SUB_REQ_ID_ && mySeatLoad === KT_SEAT_LOAD_ID_) toast(e.message, 'err'); } finally { if (myReq === KT_SUB_REQ_ID_ && mySeatLoad === KT_SEAT_LOAD_ID_) setBusy(false); }
 }
 
@@ -5247,11 +5596,8 @@ function drawKtSeatingBoard() {
           '<div style="text-align:center;font-size:11px;font-weight:700">Bàn khóa / Trống</div></div>';
       } else if (cell.st) {
         var pvMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
-        var mdNo = ktSeatMaDeNo_(r, c2);
-        var mdBg = ['#eff6ff', '#fef3c7', '#ecfdf5', '#fdf2f8'][mdNo - 1];
-        var mdClr = ['#1d4ed8', '#b45309', '#047857', '#be185d'][mdNo - 1];
         var mdBadge = pvMi.hasMaDe
-          ? ('<div style="text-align:center;margin-top:3px;font-size:11px;font-weight:700;color:' + mdClr + ';background:' + mdBg + ';border-radius:4px;padding:1px 4px">Đề ' + mdNo + ': ………</div>')
+          ? '<div style="text-align:center;margin-top:3px;font-size:11px;font-weight:600;color:#334155;background:#f1f5f9;border-radius:4px;padding:1px 4px">Mã đề: ………</div>'
           : '';
         if (pvMi.base === 'stt') {
           cellsHtml += '<div class="' + cls + '" onclick="onKtSeatClick(' + r + ',' + c2 + ')" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px">' +
@@ -5280,6 +5626,7 @@ function drawKtSeatingBoard() {
     '<div class="card-head" style="margin-bottom:10px">' +
       '<div><div style="font-size:11.5px;color:#475569;font-weight:700">' + esc(ktSeatGetSchoolInfo_().truong) + '</div>' +
         '<div><strong>Phòng thi: ' + esc(st.room) + '</strong> · Môn: <strong>' + esc(ktSeatMonDisplay_(st.mon)) + '</strong> · Khối ' + esc(st.khoi) +
+        (function(){ var g = ktSeatGetLinkedGroup_(st.khoi, st.mon); return (g && g.mons && g.mons.length >= 2) ? ' · <span class="badge badge-blue">🔗 Thi liên tục không đổi chỗ: ' + esc(g.mons.map(ktSeatMonDisplay_).join(' → ')) + '</span>' : ''; })() +
         (st.lichMap && st.lichMap[st.khoi + '::' + st.mon] ? ' · <span style="color:#0369a1">' + esc(st.lichMap[st.khoi + '::' + st.mon]) + '</span>' : '') +
         ' · ' + model.cols + ' dãy × ' + model.rows + ' bàn</div></div>' +
       '<div class="btn-row"><span class="badge badge-blue">' + model.totalStudents + ' thí sinh</span>' +
@@ -5288,9 +5635,7 @@ function drawKtSeatingBoard() {
     '<div class="seat-stage">' +
       '<div class="seat-front-bar">' + frontHtml + '</div>' +
       '<div class="seat-grid" style="' + gridColsCss + '">' + hdrHtml + cellsHtml + '</div>' +
-      (ktSeatModeInfo_(STATE.ktSeat.displayMode).hasMaDe
-        ? '<div style="margin-top:10px;padding:7px 12px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:8px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><strong>📝 Dò mã đề:</strong><span>Đề 1: …………</span><span>Đề 2: …………</span><span>Đề 3: …………</span><span>Đề 4: …………</span></div>'
-        : '') +
+
     '</div>' +
     '<div class="muted mt-2" style="font-size:12px">💡 ' + (st.toolMode === 'block'
       ? 'Đang ở chế độ <strong>Khóa bàn hỏng</strong>: bấm vào ô bất kỳ để khóa/mở, SBD sẽ tự động đánh lại bỏ qua ô bị khóa.'
@@ -5365,18 +5710,34 @@ function ktSeatMonDisplay_(monMa) {
   return String(monMa || '');
 }
 
-function ktSeatBuildCardHtml_(schoolInfo, khoi, monMa, rmMa, m, pat, doorSide, paperMode) {
+function ktSeatBuildCardHtml_(schoolInfo, khoi, monMa, rmMa, m, pat, doorSide, paperMode, linkedMonsOverride) {
+  var is4UpLand = (paperMode === 'a4_4up_land');
+  var is4UpPort = (paperMode === 'a4_4up_port');
+  var is4Up = is4UpLand || is4UpPort;
   var is2UpPort = (paperMode === 'a4_2up_port' || paperMode === true);
   var is2UpLand = (paperMode === 'a4_2up_land');
-  var door = '<div class="p-door">CỬA RA VÀO</div>';
-  var board = '<div class="p-board">BỤC GIẢNG · BẢNG ĐEN · BÀN GIÁM THỊ</div>';
+  var door = is4Up ? '<div class="p-door">🚪 CỬA</div>' : '<div class="p-door">🚪 CỬA RA VÀO</div>';
+  var board = is4Up ? '<div class="p-board">BỤC GIẢNG · BÀN GIÁM THỊ</div>' : '<div class="p-board">BỤC GIẢNG · BẢNG ĐEN · BÀN GIÁM THỊ</div>';
   var front = doorSide === 'right' ? (board + door) : (door + board);
-  var monLabel = ktSeatMonDisplay_(monMa);
+
+  var linkedGrp = (STATE.ktSeat.mergeLinkedPrint !== false) ? ktSeatGetLinkedGroup_(khoi, monMa) : null;
+  var linkedList = Array.isArray(linkedMonsOverride) && linkedMonsOverride.length >= 2
+    ? linkedMonsOverride
+    : (linkedGrp && linkedGrp.mons && linkedGrp.mons.length >= 2 ? linkedGrp.mons : null);
+  var monLabel = linkedList
+    ? linkedList.map(function(x) { return ktSeatMonDisplay_(x); }).join(' → ')
+    : ktSeatMonDisplay_(monMa);
+  var linkedNoteHtml = linkedList
+    ? '<span class="p-linked-tag">Thi liên tục · Không đổi chỗ</span>'
+    : '';
+
   var ths = '';
   for (var c = 0; c < m.cols; c++) ths += '<th>Dãy ' + (c + 1) + '</th>';
-  var cellH = is2UpPort
-    ? Math.max(20, Math.floor(205 / Math.max(4, m.rows)))
-    : (is2UpLand ? Math.max(24, Math.floor(310 / Math.max(4, m.rows))) : Math.max(36, Math.floor(360 / Math.max(4, m.rows))));
+  var cellH = is4UpLand
+    ? Math.max(15, Math.floor(128 / Math.max(4, m.rows)))
+    : (is4UpPort ? Math.max(17, Math.floor(190 / Math.max(4, m.rows)))
+    : (is2UpPort ? Math.max(20, Math.floor(200 / Math.max(4, m.rows)))
+    : (is2UpLand ? Math.max(24, Math.floor(304 / Math.max(4, m.rows))) : Math.max(36, Math.floor(355 / Math.max(4, m.rows))))));
   var trs = '';
   for (var r = 0; r < m.rows; r++) {
     trs += '<tr>';
@@ -5385,131 +5746,210 @@ function ktSeatBuildCardHtml_(schoolInfo, khoi, monMa, rmMa, m, pat, doorSide, p
       if (cell.blocked) trs += '<td class="p-blk" style="height:' + cellH + 'px">Bàn khóa</td>';
       else if (cell.st) {
         var pMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
-        var pMdHtml = pMi.hasMaDe ? ('<div class="p-made">Đề ' + ktSeatMaDeNo_(r, c2) + ': ………</div>') : '';
+        var pMdHtml = pMi.hasMaDe ? '<div class="p-made">Mã đề: ………</div>' : '';
         if (pMi.base === 'stt') {
-          trs += '<td style="height:' + cellH + 'px;text-align:center;vertical-align:middle"><div style="font-size:' + (pMi.hasMaDe ? '15px' : '18px') + ';font-weight:800;line-height:1.05">' + cell.seatNo + '</div><div style="font-size:8px;color:#555">D' + (c2 + 1) + '-B' + (r + 1) + '</div>' + pMdHtml + '</td>';
+          trs += '<td style="height:' + cellH + 'px;text-align:center;vertical-align:middle"><div class="p-stt-big' + (pMi.hasMaDe ? ' p-stt-sm' : '') + '">' + cell.seatNo + '</div><div class="p-pos-sub">D' + (c2 + 1) + '-B' + (r + 1) + '</div>' + pMdHtml + '</td>';
         } else if (pMi.base === 'sbd') {
-          trs += '<td style="height:' + cellH + 'px;text-align:center;vertical-align:middle"><div class="p-top"><span>#' + cell.seatNo + '</span><span>D' + (c2 + 1) + '-B' + (r + 1) + '</span></div>' +
-            '<div class="p-sbd" style="' + (pMi.hasMaDe ? 'margin-top:1px' : 'font-size:13px;margin-top:2px') + '">' + esc(cell.st.sbd || 'Chưa SBD') + '</div>' + pMdHtml + '</td>';
+          trs += '<td style="height:' + cellH + 'px;text-align:center;vertical-align:middle"><div class="p-top"><span class="p-no">#' + cell.seatNo + '</span><span>D' + (c2 + 1) + '-B' + (r + 1) + '</span></div>' +
+            '<div class="p-sbd' + (pMi.hasMaDe ? '' : ' p-sbd-big') + '">' + esc(cell.st.sbd || 'Chưa SBD') + '</div>' + pMdHtml + '</td>';
         } else {
-          trs += '<td style="height:' + cellH + 'px"><div class="p-top"><span>#' + cell.seatNo + '</span><span>D' + (c2 + 1) + '-B' + (r + 1) + '</span></div>' +
+          trs += '<td style="height:' + cellH + 'px"><div class="p-top"><span class="p-no">#' + cell.seatNo + '</span><span>D' + (c2 + 1) + '-B' + (r + 1) + '</span></div>' +
             '<div class="p-sbd">' + esc(cell.st.sbd || 'Chưa SBD') + '</div>' +
             '<div class="p-name">' + esc(cell.st.name) + '</div>' +
-            '<div class="p-lop">' + esc(cell.st.lop) + (pMi.hasMaDe ? (' · <strong>Đề ' + ktSeatMaDeNo_(r, c2) + ': ……</strong>') : '') + '</div></td>';
+            '<div class="p-lop">' + esc(cell.st.lop) + (pMi.hasMaDe ? ' · Mã đề: ……' : '') + '</div></td>';
         }
       } else trs += '<td class="p-emp" style="height:' + cellH + 'px"></td>';
     }
     trs += '</tr>';
   }
-  var denseCls = is2UpPort ? (m.rows >= 10 ? ' p-ultra' : (m.rows >= 8 ? ' p-dense' : '')) : (is2UpLand && m.rows >= 10 ? ' p-dense' : '');
+  var denseCls = is4Up ? (' p-4up' + (m.rows >= 8 ? ' p-ultra' : '')) : (is2UpPort ? (m.rows >= 10 ? ' p-ultra' : (m.rows >= 8 ? ' p-dense' : '')) : (is2UpLand && m.rows >= 10 ? ' p-dense' : ''));
   return '<div class="p-card' + denseCls + '">' +
     '<div class="p-head">' +
       '<div class="p-school-box">' +
         '<div class="p-sogd">' + esc(schoolInfo.soGd) + '</div>' +
         '<div class="p-truong">' + esc(schoolInfo.truong) + '</div>' +
-        '<div class="p-hdt">HỘI ĐỒNG COI THI' + (schoolInfo.kyStr ? ' · ' + esc(schoolInfo.kyStr) : '') + ' <em>(Nội bộ)</em></div>' +
+        '<div class="p-hdt">HỘI ĐỒNG COI THI' + (schoolInfo.kyStr ? ' · ' + esc(schoolInfo.kyStr) : '') + '</div>' +
       '</div>' +
       '<div class="p-room-box">' +
         '<div class="p-room-title">PHÒNG THI: <span class="p-room-badge">' + esc(rmMa) + '</span></div>' +
-        '<div class="p-mon-title">MÔN: <strong>' + esc(monLabel) + '</strong> · KHỐI ' + esc(khoi) + '</div>' +
+        '<div class="p-mon-title">MÔN: <strong>' + esc(monLabel) + '</strong> · KHỐI ' + esc(khoi) + ' ' + linkedNoteHtml + '</div>' +
         '<div class="p-meta-line">Sĩ số: <strong>' + m.totalStudents + ' HS</strong>' +
           (STATE.ktSeat.lichMap && STATE.ktSeat.lichMap[khoi + '::' + monMa] ? ' · ' + esc(STATE.ktSeat.lichMap[khoi + '::' + monMa]) : '') +
-          ' · ' + esc(pat.name) + '</div>' +
+          '</div>' +
       '</div>' +
     '</div>' +
     '<div class="p-front">' + front + '</div>' +
     '<table class="p-tbl"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>' +
-    (ktSeatModeInfo_(STATE.ktSeat.displayMode).hasMaDe
-      ? '<div class="p-made-bar"><strong>Dò mã đề:</strong> Đề 1: ………… &nbsp;|&nbsp; Đề 2: ………… &nbsp;|&nbsp; Đề 3: ………… &nbsp;|&nbsp; Đề 4: …………</div>'
-      : '') +
     '<div class="p-sign"><div><strong>Giám thị 1</strong> <em>(Ký, ghi rõ họ tên)</em></div><div><strong>Giám thị 2</strong> <em>(Ký, ghi rõ họ tên)</em></div></div>' +
   '</div>';
 }
 
-function ktSeatOpenPrintWindow_(cards, paperMode, titleStr) {
+function ktSeatPaperLabel_(paperMode) {
+  var map = {
+    a4_4up_land: 'A4 ngang · 4 phòng/tờ (2×2)',
+    a4_4up_port: 'A4 dọc · 4 phòng/tờ (2×2)',
+    a4_2up_port: 'A4 dọc · 2 phòng/tờ',
+    a4_2up_land: 'A4 ngang · 2 phòng/tờ',
+    a4_1up_land: 'A4 ngang · 1 phòng/tờ',
+    a4_1up_port: 'A4 dọc · 1 phòng/tờ'
+  };
+  return map[paperMode] || 'A4 dọc · 2 phòng/tờ';
+}
+
+function ktSeatOpenPrintWindow_(cardsOrGroups, paperMode, titleStr) {
   var win = window.open('', '_blank');
   if (!win) { toast('Trình duyệt đang chặn cửa sổ in (Popup). Hãy cho phép mở cửa sổ mới.', 'warn'); return false; }
 
+  var is4UpLand = paperMode === 'a4_4up_land';
+  var is4UpPort = paperMode === 'a4_4up_port';
+  var is4Up = is4UpLand || is4UpPort;
   var is2UpPort = paperMode === 'a4_2up_port';
   var is2UpLand = paperMode === 'a4_2up_land';
   var is2Up = is2UpPort || is2UpLand;
-  var bodyHtml = '';
 
-  if (is2Up) {
-    for (var i = 0; i < cards.length; i += 2) {
-      var c1 = cards[i] || '';
-      var c2 = cards[i + 1] || '<div class="p-card p-card-empty"></div>';
-      var sep = is2UpPort
-        ? '<div class="p-cut"><span>✂ ---------------------------------- CẮT ĐÔI TỜ A4 TẠI ĐÂY ---------------------------------- ✂</span></div>'
-        : '<div class="p-cut-v"></div>';
-      bodyHtml += '<div class="p-sheet ' + (is2UpPort ? 'p-sheet-port2' : 'p-sheet-land2') + '">' +
-        '<div class="p-half">' + c1 + '</div>' + sep + '<div class="p-half">' + c2 + '</div>' +
-      '</div>';
+  // Support both flat array of cards or array of subject-groups so different subjects never share an A4 sheet
+  var groups = (Array.isArray(cardsOrGroups) && cardsOrGroups.length && Array.isArray(cardsOrGroups[0]))
+    ? cardsOrGroups
+    : [cardsOrGroups || []];
+
+  var bodyHtml = '';
+  var totalCards = 0;
+  var totalSheets = 0;
+
+  groups.forEach(function(cards) {
+    if (!cards || !cards.length) return;
+    totalCards += cards.length;
+    if (is4Up) {
+      for (var i4 = 0; i4 < cards.length; i4 += 4) {
+        totalSheets++;
+        var q1 = cards[i4] || '';
+        var q2 = cards[i4 + 1] || '<div class="p-card p-card-empty"></div>';
+        var q3 = cards[i4 + 2] || '<div class="p-card p-card-empty"></div>';
+        var q4 = cards[i4 + 3] || '<div class="p-card p-card-empty"></div>';
+        bodyHtml += '<div class="p-sheet ' + (is4UpLand ? 'p-sheet-land4' : 'p-sheet-port4') + '">' +
+          '<div class="p-q p-q-tl">' + q1 + '</div>' +
+          '<div class="p-q p-q-tr">' + q2 + '</div>' +
+          '<div class="p-q p-q-bl">' + q3 + '</div>' +
+          '<div class="p-q p-q-br">' + q4 + '</div>' +
+          '<div class="p-q-cut-center">✂</div>' +
+        '</div>';
+      }
+    } else if (is2Up) {
+      for (var i = 0; i < cards.length; i += 2) {
+        totalSheets++;
+        var c1 = cards[i] || '';
+        var c2 = cards[i + 1] || '<div class="p-card p-card-empty"></div>';
+        var sep = is2UpPort
+          ? '<div class="p-cut"><span>✂ ────────────── CẮT ĐÔI TỜ A4 TẠI ĐÂY ────────────── ✂</span></div>'
+          : '<div class="p-cut-v"><span>✂</span></div>';
+        bodyHtml += '<div class="p-sheet ' + (is2UpPort ? 'p-sheet-port2' : 'p-sheet-land2') + '">' +
+          '<div class="p-half">' + c1 + '</div>' + sep + '<div class="p-half">' + c2 + '</div>' +
+        '</div>';
+      }
+    } else {
+      cards.forEach(function(c) {
+        totalSheets++;
+        bodyHtml += '<div class="p-sheet p-sheet-1up">' + c + '</div>';
+      });
     }
-  } else {
-    bodyHtml = cards.map(function(c) {
-      return '<div class="p-sheet p-sheet-1up">' + c + '</div>';
-    }).join('');
-  }
+  });
 
   var pageCss = '';
-  if (is2UpPort) {
+  if (is4Up) {
+    pageCss = '@page{size:A4 ' + (is4UpLand ? 'landscape' : 'portrait') + ';margin:4mm}' +
+      '.p-sheet-land4{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:200mm;box-sizing:border-box;page-break-after:always;background:#fff}' +
+      '.p-sheet-port4{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:287mm;box-sizing:border-box;page-break-after:always;background:#fff}' +
+      '.p-sheet-land4:last-child,.p-sheet-port4:last-child{page-break-after:auto}' +
+      '.p-q{overflow:hidden;box-sizing:border-box;padding:2.2mm 2.6mm}' +
+      '.p-q-tl{border-right:1.2px dashed #64748b;border-bottom:1.2px dashed #64748b}' +
+      '.p-q-tr{border-bottom:1.2px dashed #64748b}' +
+      '.p-q-bl{border-right:1.2px dashed #64748b}' +
+      '.p-q-cut-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:0 3px;font-size:10px;color:#475569;line-height:1}' +
+      '.p-4up{display:flex;flex-direction:column;height:100%;border:1px solid #94a3b8;border-radius:2px;padding:1.8mm 2mm;box-sizing:border-box}' +
+      '.p-4up .p-tbl{flex:1}' +
+      '.p-4up .p-head{margin-bottom:2px;padding-bottom:2px;border-bottom:1.2px solid #0f172a;gap:4px;line-height:1.15}' +
+      '.p-4up .p-sogd{display:none}.p-4up .p-truong{font-size:8.5px;font-weight:bold}.p-4up .p-hdt{font-size:6.8px;color:#334155}' +
+      '.p-4up .p-room-title{font-size:9.8px;font-weight:bold}.p-4up .p-room-badge{font-size:10.5px;background:#0f172a;color:#fff;padding:0 4px;border-radius:2px}' +
+      '.p-4up .p-mon-title{font-size:8.2px;margin-top:1px}.p-4up .p-meta-line{font-size:6.8px;color:#334155;margin-top:0}.p-4up .p-linked-tag{font-size:6.4px;padding:0 3px}' +
+      '.p-4up .p-front{margin-bottom:2px;gap:3px}.p-4up .p-door,.p-4up .p-board{padding:1.5px 3px;font-size:7.3px}' +
+      '.p-4up .p-tbl th{font-size:7.2px;padding:1.5px 2px}.p-4up .p-tbl td{padding:1px 2px}' +
+      '.p-4up .p-top{font-size:6.2px;margin-bottom:0}.p-4up .p-sbd{font-size:8.8px;line-height:1.05}.p-4up .p-sbd-big{font-size:9.8px;margin-top:1px}.p-4up .p-stt-big{font-size:12px}.p-4up .p-stt-sm{font-size:10.5px}.p-4up .p-pos-sub{font-size:6px}' +
+      '.p-4up .p-name{font-size:6.8px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-4up .p-lop{font-size:6.2px;line-height:1}' +
+      '.p-4up .p-made{font-size:6.5px;margin-top:1px;padding-top:1px}.p-4up .p-sign{margin-top:2px;font-size:7.2px}';
+  } else if (is2UpPort) {
     pageCss = '@page{size:A4 portrait;margin:5mm}' +
-      '.p-sheet-port2{display:flex;flex-direction:column;height:285mm;box-sizing:border-box;page-break-after:always}' +
+      '.p-sheet-port2{display:flex;flex-direction:column;height:285mm;box-sizing:border-box;page-break-after:always;background:#fff}' +
       '.p-sheet-port2:last-child{page-break-after:auto}' +
-      '.p-sheet-port2 .p-half{height:138mm;overflow:hidden;box-sizing:border-box;padding:1.5mm 2.5mm}' +
-      '.p-cut{height:5mm;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#444;letter-spacing:.5px;margin:1mm 0}' +
-      '.p-sogd{font-size:8.5px}.p-truong{font-size:11px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:8.5px}' +
-      '.p-room-title{font-size:12.5px;font-weight:bold}.p-room-badge{font-size:13.5px;border:1.5px solid #000;padding:0 5px}' +
-      '.p-mon-title{font-size:11px;margin-top:1px}.p-meta-line{font-size:8.5px;color:#222;margin-top:1px}' +
-      '.p-front{margin-bottom:3px}.p-door,.p-board{padding:2.5px 6px;font-size:9.5px}' +
-      '.p-tbl th{font-size:9px;padding:2px 3px}.p-tbl td{padding:1.5px 3px}.p-top{font-size:7.8px}.p-sbd{font-size:10.5px}.p-name{font-size:8.6px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:7.8px}.p-sign{margin-top:4px;font-size:9.5px}';
+      '.p-sheet-port2 .p-half{height:137.5mm;overflow:hidden;box-sizing:border-box;padding:1mm 1.5mm}' +
+      '.p-sheet-port2 .p-card{display:flex;flex-direction:column;height:100%;border:1.2px solid #334155;border-radius:3px;padding:2.5mm 3mm;box-sizing:border-box}' +
+      '.p-sheet-port2 .p-tbl{flex:1}' +
+      '.p-cut{height:6mm;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#475569;letter-spacing:.5px;margin:1mm 0}' +
+      '.p-sogd{font-size:8.5px}.p-truong{font-size:11px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:8.5px;color:#334155}' +
+      '.p-room-title{font-size:12.5px;font-weight:bold}.p-room-badge{font-size:13.5px;background:#0f172a;color:#fff;padding:0 6px;border-radius:3px}' +
+      '.p-mon-title{font-size:11px;margin-top:2px}.p-meta-line{font-size:8.5px;color:#334155;margin-top:1px}' +
+      '.p-front{margin-bottom:3.5px}.p-door,.p-board{padding:2.5px 6px;font-size:9.5px}' +
+      '.p-tbl th{font-size:9px;padding:2.5px 3px}.p-tbl td{padding:1.8px 3px}.p-top{font-size:7.8px}.p-sbd{font-size:10.5px}.p-name{font-size:8.6px;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:7.8px}.p-sign{margin-top:4px;font-size:9.5px}';
   } else if (is2UpLand) {
     pageCss = '@page{size:A4 landscape;margin:5mm}' +
-      '.p-sheet-land2{display:flex;flex-direction:row;height:198mm;box-sizing:border-box;page-break-after:always}' +
+      '.p-sheet-land2{display:flex;flex-direction:row;height:198mm;box-sizing:border-box;page-break-after:always;background:#fff}' +
       '.p-sheet-land2:last-child{page-break-after:auto}' +
-      '.p-sheet-land2 .p-half{width:49%;height:198mm;overflow:hidden;box-sizing:border-box;padding:2mm 2.5mm}' +
-      '.p-cut-v{width:2%;border-left:1px dashed #888;margin:0 1mm}' +
-      '.p-sogd{font-size:8px}.p-truong{font-size:10.5px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:8px}' +
-      '.p-room-title{font-size:12px;font-weight:bold}.p-room-badge{font-size:13px;border:1.5px solid #000;padding:0 4px}' +
-      '.p-mon-title{font-size:10.5px;margin-top:1px}.p-meta-line{font-size:8.2px;color:#222;margin-top:1px}' +
+      '.p-sheet-land2 .p-half{width:48.8%;height:198mm;overflow:hidden;box-sizing:border-box;padding:1.5mm}' +
+      '.p-sheet-land2 .p-card{display:flex;flex-direction:column;height:100%;border:1.2px solid #334155;border-radius:3px;padding:2.5mm 3mm;box-sizing:border-box}' +
+      '.p-sheet-land2 .p-tbl{flex:1}' +
+      '.p-cut-v{width:2.4%;display:flex;align-items:center;justify-content:center;border-left:1.2px dashed #64748b;margin:0 1mm;font-size:10px;color:#475569}' +
+      '.p-sogd{font-size:8px}.p-truong{font-size:10.5px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:8px;color:#334155}' +
+      '.p-room-title{font-size:12px;font-weight:bold}.p-room-badge{font-size:13px;background:#0f172a;color:#fff;padding:0 5px;border-radius:3px}' +
+      '.p-mon-title{font-size:10.5px;margin-top:2px}.p-meta-line{font-size:8.2px;color:#334155;margin-top:1px}' +
       '.p-front{margin-bottom:4px}.p-door,.p-board{padding:2.5px 5px;font-size:9px}' +
-      '.p-tbl th{font-size:9px;padding:2px 3px}.p-tbl td{padding:2px 3px}.p-top{font-size:7.8px}.p-sbd{font-size:10.5px}.p-name{font-size:8.5px;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:7.8px}.p-sign{margin-top:6px;font-size:9.5px}';
+      '.p-tbl th{font-size:9px;padding:2.5px 3px}.p-tbl td{padding:2px 3px}.p-top{font-size:7.8px}.p-sbd{font-size:10.5px}.p-name{font-size:8.5px;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-lop{font-size:7.8px}.p-sign{margin-top:6px;font-size:9.5px}';
   } else if (paperMode === 'a4_1up_port') {
     pageCss = '@page{size:A4 portrait;margin:8mm}' +
-      '.p-sheet-1up{page-break-after:always;padding:4mm}.p-sheet-1up:last-child{page-break-after:auto}' +
-      '.p-sogd{font-size:11px}.p-truong{font-size:14px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:10.5px}' +
-      '.p-room-title{font-size:16px;font-weight:bold}.p-room-badge{font-size:17px;border:1.5px solid #000;padding:0 6px}' +
-      '.p-mon-title{font-size:13.5px;margin-top:2px}.p-meta-line{font-size:10.5px;color:#222;margin-top:2px}' +
+      '.p-sheet-1up{page-break-after:always;padding:2mm;background:#fff}.p-sheet-1up:last-child{page-break-after:auto}' +
+      '.p-sheet-1up .p-card{border:1.5px solid #0f172a;border-radius:4px;padding:5mm 6mm}' +
+      '.p-sogd{font-size:11px}.p-truong{font-size:14px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:10.5px;color:#334155}' +
+      '.p-room-title{font-size:16px;font-weight:bold}.p-room-badge{font-size:17px;background:#0f172a;color:#fff;padding:1px 8px;border-radius:3px}' +
+      '.p-mon-title{font-size:13.5px;margin-top:3px}.p-meta-line{font-size:10.5px;color:#334155;margin-top:2px}' +
       '.p-front{margin-bottom:7px}.p-door,.p-board{padding:5px 8px;font-size:12px}' +
-      '.p-tbl th{font-size:11.5px;padding:4px 5px}.p-tbl td{padding:4px 5px}.p-top{font-size:10px}.p-sbd{font-size:14px}.p-name{font-size:11px;line-height:1.2}.p-lop{font-size:10px}.p-sign{margin-top:14px;font-size:12px}';
+      '.p-tbl th{font-size:11.5px;padding:5px}.p-tbl td{padding:4.5px 5px}.p-top{font-size:10px}.p-sbd{font-size:14px}.p-name{font-size:11px;line-height:1.2}.p-lop{font-size:10px}.p-sign{margin-top:14px;font-size:12px}';
   } else {
     pageCss = '@page{size:A4 landscape;margin:7mm}' +
-      '.p-sheet-1up{page-break-after:always;padding:4mm 6mm}.p-sheet-1up:last-child{page-break-after:auto}' +
-      '.p-sogd{font-size:11px}.p-truong{font-size:14px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:10.5px}' +
-      '.p-room-title{font-size:16px;font-weight:bold}.p-room-badge{font-size:17px;border:1.5px solid #000;padding:0 6px}' +
-      '.p-mon-title{font-size:13.5px;margin-top:2px}.p-meta-line{font-size:10.5px;color:#222;margin-top:2px}' +
+      '.p-sheet-1up{page-break-after:always;padding:2mm 3mm;background:#fff}.p-sheet-1up:last-child{page-break-after:auto}' +
+      '.p-sheet-1up .p-card{border:1.5px solid #0f172a;border-radius:4px;padding:4.5mm 6mm}' +
+      '.p-sogd{font-size:11px}.p-truong{font-size:14px;font-weight:bold;text-decoration:underline}.p-hdt{font-size:10.5px;color:#334155}' +
+      '.p-room-title{font-size:16px;font-weight:bold}.p-room-badge{font-size:17px;background:#0f172a;color:#fff;padding:1px 8px;border-radius:3px}' +
+      '.p-mon-title{font-size:13.5px;margin-top:3px}.p-meta-line{font-size:10.5px;color:#334155;margin-top:2px}' +
       '.p-front{margin-bottom:6px}.p-door,.p-board{padding:5px 8px;font-size:12px}' +
-      '.p-tbl th{font-size:11.5px;padding:4px 5px}.p-tbl td{padding:4px 5px}.p-top{font-size:10px}.p-sbd{font-size:14px}.p-name{font-size:11.5px;line-height:1.2}.p-lop{font-size:10px}.p-sign{margin-top:12px;font-size:12px}';
+      '.p-tbl th{font-size:11.5px;padding:5px}.p-tbl td{padding:4.5px 5px}.p-top{font-size:10px}.p-sbd{font-size:14px}.p-name{font-size:11.5px;line-height:1.2}.p-lop{font-size:10px}.p-sign{margin-top:12px;font-size:12px}';
   }
 
+  var toolbarHtml = '<div class="p-toolbar no-print">' +
+    '<div class="p-tb-info"><strong>' + esc(titleStr) + '</strong> · ' + totalCards + ' sơ đồ / <strong>' + totalSheets + ' tờ giấy A4</strong> (' + esc(ktSeatPaperLabel_(paperMode)) + ')</div>' +
+    '<div class="p-tb-btns"><button type="button" class="p-tb-btn p-tb-pri" onclick="window.print()">🖨️ In ngay (Ctrl+P)</button><button type="button" class="p-tb-btn" onclick="window.close()">✕ Đóng</button></div>' +
+  '</div>';
+
   win.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(titleStr) + '</title><style>' +
-    'body{font-family:"Times New Roman",serif;margin:0;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;line-height:1.25;margin-bottom:4px;border-bottom:1.5px solid #111;padding-bottom:3px}' +
+    'body{font-family:"Times New Roman",serif;margin:0;color:#0f172a;background:#e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.p-toolbar{position:sticky;top:0;z-index:99;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 18px;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.2)}' +
+    '.p-tb-btns{display:flex;gap:8px}.p-tb-btn{border:1px solid #475569;background:#1e293b;color:#fff;padding:6px 13px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12.5px}.p-tb-pri{background:#2563eb;border-color:#2563eb}.p-tb-btn:hover{opacity:.9}' +
+    '.p-pages-wrap{padding:12px 0}@media print{body{background:#fff}.no-print{display:none!important}.p-pages-wrap{padding:0}.p-sheet{box-shadow:none!important;margin:0!important}}' +
+    '@media screen{.p-sheet{margin:0 auto 14px;box-shadow:0 4px 18px rgba(15,23,42,.14);max-width:297mm}}' +
+    '.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;line-height:1.25;margin-bottom:5px;border-bottom:1.5px solid #0f172a;padding-bottom:4px}' +
     '.p-school-box{text-align:left}.p-room-box{text-align:right}' +
-    '.p-front{display:flex;gap:6px}.p-door{border:1px dashed #000;font-weight:bold;white-space:nowrap}' +
-    '.p-board{flex:1;border:1px solid #000;text-align:center;font-weight:bold;background:#f3f4f6}' +
-    '.p-tbl{width:100%;border-collapse:collapse;table-layout:fixed}.p-tbl th,.p-tbl td{border:1px solid #111;vertical-align:top;overflow:hidden}' +
-    '.p-tbl th{background:#e5e7eb}' +
-    '.p-top{display:flex;justify-content:space-between;color:#333;margin-bottom:1px}.p-sbd{font-weight:bold;letter-spacing:.2px}' +
-    '.p-lop{color:#333}.p-made{font-size:8.8px;color:#111;margin-top:1px;white-space:nowrap}.p-made-bar{margin-top:3px;font-size:9px;text-align:center;border:1px dashed #444;padding:2px 4px}.p-blk{background:#f3f4f6;text-align:center;vertical-align:middle;font-style:italic;color:#666}' +
+    '.p-linked-tag{display:inline-block;font-size:8.5px;font-weight:bold;border:1px solid #0f172a;background:#f1f5f9;padding:0 4px;border-radius:2px;vertical-align:middle}' +
+    '.p-front{display:flex;gap:6px}.p-door{border:1.2px dashed #0f172a;background:#fffbeb;font-weight:bold;white-space:nowrap}' +
+    '.p-board{flex:1;border:1.2px solid #0f172a;text-align:center;font-weight:bold;background:#e2e8f0;letter-spacing:.3px}' +
+    '.p-tbl{width:100%;border-collapse:collapse;table-layout:fixed}.p-tbl th,.p-tbl td{border:1px solid #1e293b;vertical-align:top;overflow:hidden}' +
+    '.p-tbl th{background:#e2e8f0;border-bottom:1.5px solid #0f172a;font-weight:bold;text-align:center}' +
+    '.p-top{display:flex;justify-content:space-between;color:#475569;margin-bottom:1px}.p-no{font-weight:bold;color:#0f172a}.p-sbd{font-weight:bold;letter-spacing:.2px;color:#000}.p-sbd-big{font-size:13px;margin-top:2px}.p-stt-big{font-size:18px;font-weight:800;line-height:1.05}.p-stt-sm{font-size:15px}.p-pos-sub{font-size:8px;color:#475569}' +
+    '.p-lop{color:#334155}.p-made{font-size:8.6px;color:#0f172a;margin-top:2px;padding-top:1px;border-top:1px dotted #94a3b8;white-space:nowrap}.p-blk{background:#f1f5f9;text-align:center;vertical-align:middle;font-style:italic;color:#64748b}' +
+    '.p-emp{background:#fafafa}.p-card-empty{border:none!important}' +
     '.p-sign{display:flex;justify-content:space-around;text-align:center}' +
     '.p-dense .p-tbl td{padding:1px 2px}.p-dense .p-top{font-size:7px;margin-bottom:0}.p-dense .p-sbd{font-size:9.5px;line-height:1.05}.p-dense .p-name{font-size:7.8px;line-height:1.05}.p-dense .p-lop{font-size:7px;line-height:1}.p-dense .p-head{margin-bottom:2px;padding-bottom:2px}.p-dense .p-front{margin-bottom:2px}.p-dense .p-sign{margin-top:2px;font-size:8.5px}' +
     '.p-ultra .p-tbl td{padding:.5px 2px}.p-ultra .p-top{font-size:6.5px;margin-bottom:0}.p-ultra .p-sbd{font-size:8.5px;line-height:1}.p-ultra .p-name{font-size:7.2px;line-height:1}.p-ultra .p-lop{display:none}.p-ultra .p-head{margin-bottom:1.5px;padding-bottom:1.5px}.p-ultra .p-front{margin-bottom:1.5px}.p-ultra .p-door,.p-ultra .p-board{padding:1.5px 4px;font-size:8.5px}.p-ultra .p-sign{margin-top:2px;font-size:8px}' +
-    pageCss + '</style></head><body>' + bodyHtml +
-    '<script>window.onload=function(){window.print();};<\/script></body></html>');
+    pageCss + '</style></head><body>' + toolbarHtml + '<div class="p-pages-wrap">' + bodyHtml + '</div>' +
+    '<script>window.onload=function(){setTimeout(function(){window.print();},260);};<\/script></body></html>');
   win.document.close();
-  return true;
+  return { cards: totalCards, sheets: totalSheets };
 }
 
 function printKtSeating(allRooms) {
@@ -5522,6 +5962,7 @@ function printKtSeating(allRooms) {
 
   var schoolInfo = ktSeatGetSchoolInfo_();
   var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0];
+  var is4Up = st.paper === 'a4_4up_land' || st.paper === 'a4_4up_port';
   var is2Up = st.paper === 'a4_2up_port' || st.paper === 'a4_2up_land';
   var cards = roomList.map(function(rmMa) {
     var m = getKtSeatingModel_(rmMa);
@@ -5529,13 +5970,14 @@ function printKtSeating(allRooms) {
     var rPat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfg.pattern; }) || pat;
     return ktSeatBuildCardHtml_(schoolInfo, st.khoi, st.mon, rmMa, m, rPat, st.door, st.paper || 'a4_2up_port');
   });
-  var doubledSingle = (!allRooms && is2Up && cards.length === 1);
+  var doubledSingle = (!allRooms && (is2Up || is4Up) && cards.length === 1);
   if (doubledSingle) cards.push(cards[0]);
-  if (ktSeatOpenPrintWindow_(cards, st.paper || 'a4_2up_port', 'Sơ đồ chỗ ngồi - ' + ktSeatMonDisplay_(st.mon))) {
-    var sheetCnt = is2Up ? Math.ceil(cards.length / 2) : cards.length;
+  var monTitle = ktSeatLinkedMonsLabel_(st.khoi, st.mon, st.mergeLinkedPrint !== false);
+  var res = ktSeatOpenPrintWindow_(cards, st.paper || 'a4_2up_port', 'Sơ đồ chỗ ngồi - ' + monTitle);
+  if (res) {
     toast(doubledSingle
       ? 'Đã mở bản in A4: 2 bản phòng ' + roomList[0] + ' trên 1 tờ A4 (1 dán cửa + 1 bàn giám thị)!'
-      : 'Đã mở bản in A4 (' + cards.length + ' phòng / ' + sheetCnt + ' tờ)!', 'ok');
+      : 'Đã mở bản in A4 (' + res.cards + ' phòng / ' + res.sheets + ' tờ)!', 'ok');
   }
 }
 
@@ -5581,7 +6023,7 @@ function openKtSeatRosterSelectModal() {
     var checked = rm.ma === st.room ? ' checked' : '';
     return '<label class="check-pill"><input type="checkbox" class="ktSeatRosterRmCb" value="' + esc(rm.ma) + '"' + checked + '> ' + esc(rm.ma) + ' (' + cnt + ' HS)</label>';
   }).join('');
-  openModal('📋 Chọn phòng in Danh sách chỗ ngồi (' + esc(ktSeatMonDisplay_(st.mon)) + ')',
+  openModal('📋 Chọn phòng in Danh sách chỗ ngồi (' + esc(ktSeatLinkedMonsLabel_(st.khoi, st.mon, st.mergeLinkedPrint !== false)) + ')',
     '<div class="field mb-3">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
         '<label style="margin:0"><strong>Chọn phòng cần in</strong> (mỗi phòng 1 tờ A4 riêng)</label>' +
@@ -5627,14 +6069,14 @@ function printKtSeatRoster(targetRooms, sortMode) {
   if (!roomList.length) { toast('Không có phòng thi nào để in danh sách chỗ ngồi.', 'warn'); return; }
 
   var schoolInfo = ktSeatGetSchoolInfo_();
-  var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0];
-  var monDisp = ktSeatMonDisplay_(st.mon);
+  var linkedGrp = (st.mergeLinkedPrint !== false) ? ktSeatGetLinkedGroup_(st.khoi, st.mon) : null;
+  var monDisp = ktSeatLinkedMonsLabel_(st.khoi, st.mon, st.mergeLinkedPrint !== false);
   var pages = roomList.map(function(rmMa, idx) {
     var model = getKtSeatingModel_(rmMa);
     var rows = ktSeatExtractRosterRows_(model, sortMode || 'seat');
     var rMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
     var trs = rows.map(function(r, i) {
-      var mdTd = rMi.hasMaDe ? ('<td class="c"><strong>Đề ' + ktSeatMaDeNo_(r.ban - 1, r.day - 1) + ':</strong> …………</td>') : '';
+      var mdTd = '<td class="c">Vị trí ' + ktSeatMaDeNo_(r.ban - 1, r.day - 1) + ': ………</td>';
       if (rMi.base === 'stt') {
         return '<tr><td class="c">' + (i + 1) + '</td><td class="c b">' + (r.seatNo || (i + 1)) + '</td><td class="c">Dãy ' + r.day + ' · Bàn ' + r.ban + '</td>' + mdTd + '<td></td></tr>';
       }
@@ -5652,54 +6094,66 @@ function printKtSeatRoster(targetRooms, sortMode) {
         '<td></td>' +
       '</tr>';
     }).join('');
-    var mdTh = rMi.hasMaDe ? '<th style="width:115px">Dò mã đề (1–4)</th>' : '';
+    var mdTh = '<th style="width:118px">Mã đề</th>';
     var theadCols = rMi.base === 'stt'
       ? '<th style="width:45px">STT</th><th style="width:85px">Số ghế</th><th style="width:140px">Vị trí</th>' + mdTh + '<th>Ghi chú</th>'
       : (rMi.base === 'sbd'
         ? '<th style="width:38px">STT</th><th style="width:66px">Số ghế</th><th style="width:115px">Vị trí</th><th style="width:120px">Số báo danh (SBD)</th>' + mdTh + '<th>Ghi chú</th>'
-        : '<th style="width:34px">STT</th><th style="width:54px">Số ghế</th><th style="width:98px">Vị trí</th><th style="width:80px">SBD</th><th>Họ và tên</th><th style="width:58px">Lớp</th>' + mdTh + '<th style="width:76px">Ghi chú</th>');
-    return '<div class="page' + (idx < roomList.length - 1 ? ' pb' : '') + '">' +
+        : '<th style="width:34px">STT</th><th style="width:52px">Số ghế</th><th style="width:94px">Vị trí</th><th style="width:78px">SBD</th><th>Họ và tên</th><th style="width:56px">Lớp</th>' + mdTh + '<th style="width:72px">Ghi chú</th>');
+    return '<div class="page' + (rows.length >= 28 ? ' dense' : '') + (idx < roomList.length - 1 ? ' pb' : '') + '">' +
       '<div class="hd">' +
         '<div class="hd-l"><div class="u">' + esc(schoolInfo.soGd || '') + '</div><div class="b">' + esc(schoolInfo.truong || 'TRƯỜNG THPT PHAN NGỌC HIỂN') + '</div></div>' +
         '<div class="hd-r"><div class="b">' + esc(schoolInfo.kyThi || '') + '</div><div>' + esc(schoolInfo.namHoc ? ('Năm học: ' + schoolInfo.namHoc) : '') + '</div></div>' +
       '</div>' +
       '<div class="ttl">DANH SÁCH CHỖ NGỒI PHÒNG THI</div>' +
-      '<div class="meta">' +
-        '<span><strong>Phòng:</strong> ' + esc(rmMa) + '</span>' +
+      '<div class="meta-box">' +
+        '<span><strong>Phòng:</strong> <span class="rm-pill">' + esc(rmMa) + '</span></span>' +
         '<span><strong>Khối:</strong> ' + esc(st.khoi) + '</span>' +
-        '<span><strong>Môn:</strong> ' + esc(monDisp) + '</span>' +
-        '<span><strong>Sĩ số:</strong> ' + rows.length + ' thí sinh</span>' +
+        '<span><strong>Môn:</strong> ' + esc(monDisp) + (linkedGrp && linkedGrp.mons.length >= 2 ? ' <em>(Không đổi chỗ)</em>' : '') + '</span>' +
+        '<span><strong>Sĩ số:</strong> ' + rows.length + ' HS (' + (model.cols || 4) + ' dãy × ' + (model.rows || 0) + ' hàng)</span>' +
       '</div>' +
-      '<div class="sub">Kiểu đánh chỗ ngồi: ' + esc(pat.name || '') + ' · Bố cục ' + (model.cols || 4) + ' dãy × ' + (model.rows || 0) + ' hàng' +
-        (rMi.hasMaDe ? '</div><div class="sub" style="font-style:normal;color:#111;border:1px dashed #666;padding:3px 6px;text-align:center"><strong>Dò mã đề:</strong> Đề 1: ………… &nbsp;|&nbsp; Đề 2: ………… &nbsp;|&nbsp; Đề 3: ………… &nbsp;|&nbsp; Đề 4: …………' : '') +
-      '</div>' +
+      '<div class="made-box"><strong>Mã đề:</strong> Vị trí 1: ………… &nbsp;|&nbsp; Vị trí 2: ………… &nbsp;|&nbsp; Vị trí 3: ………… &nbsp;|&nbsp; Vị trí 4: …………</div>' +
       '<table><thead><tr>' + theadCols + '</tr></thead><tbody>' + trs + '</tbody></table>' +
       '<div class="ft">' +
-        '<div>Tổng số thí sinh trong phòng: <strong>' + rows.length + '</strong></div>' +
-        '<div class="sign"><strong>Giáo viên coi kiểm tra</strong><div style="font-style:italic;font-size:11px">(Ký và ghi rõ họ tên)</div></div>' +
+        '<div><div>Tổng số thí sinh: <strong>' + rows.length + '</strong> · Vắng: ………</div></div>' +
+        '<div class="signs">' +
+          '<div class="sign"><strong>Giám thị 1</strong><div class="sign-sub">(Ký, ghi rõ họ tên)</div></div>' +
+          '<div class="sign"><strong>Giám thị 2</strong><div class="sign-sub">(Ký, ghi rõ họ tên)</div></div>' +
+        '</div>' +
       '</div>' +
     '</div>';
   }).join('');
 
   var win = window.open('', '_blank');
   if (!win) { toast('Trình duyệt đang chặn cửa sổ bật lên (popup). Hãy cho phép mở popup rồi bấm lại.', 'warn'); return; }
+  var tb = '<div class="p-toolbar no-print">' +
+    '<div><strong>Danh sách chỗ ngồi — ' + esc(monDisp) + '</strong> · ' + roomList.length + ' phòng / ' + roomList.length + ' tờ A4 dọc</div>' +
+    '<div class="p-tb-btns"><button type="button" class="p-tb-btn p-tb-pri" onclick="window.print()">🖨️ In ngay (Ctrl+P)</button><button type="button" class="p-tb-btn" onclick="window.close()">✕ Đóng</button></div>' +
+  '</div>';
   win.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách chỗ ngồi - ' + esc(monDisp) + '</title><style>' +
-    '@page{size:A4 portrait;margin:10mm 12mm}' +
-    'body{font-family:"Times New Roman",Times,serif;color:#111;margin:0;font-size:12.5px;line-height:1.25}' +
+    '@page{size:A4 portrait;margin:9mm 11mm}' +
+    'body{font-family:"Times New Roman",Times,serif;color:#0f172a;margin:0;font-size:12.5px;line-height:1.25;background:#e2e8f0}' +
+    '.p-toolbar{position:sticky;top:0;z-index:99;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 18px;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;font-size:13px}' +
+    '.p-tb-btns{display:flex;gap:8px}.p-tb-btn{border:1px solid #475569;background:#1e293b;color:#fff;padding:6px 13px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12.5px}.p-tb-pri{background:#2563eb;border-color:#2563eb}' +
+    '.wrap{padding:14px 0}@media screen{.page{max-width:210mm;margin:0 auto 16px;background:#fff;padding:10mm 12mm;box-sizing:border-box;box-shadow:0 4px 18px rgba(15,23,42,.14)}}' +
+    '@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.wrap{padding:0}.page{margin:0;padding:0;box-shadow:none}}' +
     '.page{width:100%}.pb{page-break-after:always;break-after:page}' +
-    '.hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;font-size:12px}' +
+    '.hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;font-size:12px;border-bottom:1.5px solid #0f172a;padding-bottom:4px}' +
     '.hd-l,.hd-r{text-align:center}.u{text-transform:uppercase}.b{font-weight:bold}' +
-    '.ttl{text-align:center;font-size:15.5px;font-weight:bold;margin:4px 0 6px;letter-spacing:.3px}' +
-    '.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:3px;font-size:13px}' +
-    '.sub{font-size:11.5px;color:#444;font-style:italic;margin-bottom:7px}' +
-    'table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:4px 6px}' +
-    'th{background:#f1f5f9;font-weight:bold;text-align:center;font-size:12px}' +
+    '.ttl{text-align:center;font-size:16px;font-weight:bold;margin:5px 0 6px;letter-spacing:.4px}' +
+    '.meta-box{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:5px;padding:5px 8px;border:1px solid #94a3b8;background:#f8fafc;border-radius:3px;font-size:12.5px}' +
+    '.rm-pill{display:inline-block;background:#0f172a;color:#fff;font-weight:bold;padding:0 6px;border-radius:2px}' +
+    '.made-box{font-size:12px;color:#0f172a;border:1px dashed #475569;background:#fff;padding:4px 8px;text-align:center;margin-bottom:6px}' +
+    'table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{page-break-inside:avoid}' +
+    'th,td{border:1px solid #1e293b;padding:4px 6px}' +
+    'th{background:#e2e8f0;border-bottom:1.5px solid #0f172a;font-weight:bold;text-align:center;font-size:12px}' +
+    'tbody tr:nth-child(even){background:#f8fafc}' +
+    '.dense th,.dense td{padding:2.4px 5px;font-size:11.5px}.dense .meta-box{padding:3.5px 7px;margin-bottom:4px;font-size:12px}.dense .made-box{padding:2.5px 6px;margin-bottom:4px;font-size:11.5px}.dense .ft{margin-top:8px}' +
     '.c{text-align:center}.l{text-align:left}' +
     '.ft{display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;font-size:12.5px}' +
-    '.sign{text-align:center;min-width:190px}' +
-    '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
-    '</style></head><body>' + pages +
-    '<script>window.onload=function(){window.print();};<\/script></body></html>');
+    '.signs{display:flex;gap:36px}.sign{text-align:center;min-width:140px}.sign-sub{font-style:italic;font-size:11px;color:#334155}' +
+    '</style></head><body>' + tb + '<div class="wrap">' + pages + '</div>' +
+    '<script>window.onload=function(){setTimeout(function(){window.print();},260);};<\/script></body></html>');
   win.document.close();
   toast('Đã mở bản in Danh sách chỗ ngồi (' + roomList.length + ' phòng, mỗi phòng 1 tờ A4)!', 'ok');
 }
@@ -5724,16 +6178,24 @@ async function printKtSeatingAllMons() {
   setBusy(true, 'Đang tổng hợp sơ đồ tất cả các môn Khối ' + st.khoi + '...');
   try {
     var schoolInfo = ktSeatGetSchoolInfo_();
-    var is2Up = st.paper === 'a4_2up_port' || st.paper === 'a4_2up_land';
     var rvMap = await ktSeatFetchAllRoomsByMon_(st.khoi, mons);
-    var cards = [];
+    var cardGroups = [];
+    var printedGroupIds = {};
+    var mergeLinked = (st.mergeLinkedPrint !== false);
+
     for (var mi = 0; mi < mons.length; mi++) {
       var monMa = mons[mi];
+      var grp = mergeLinked ? ktSeatGetLinkedGroup_(st.khoi, monMa) : null;
+      if (grp && grp.mons && grp.mons.length >= 2) {
+        if (printedGroupIds[grp.id]) continue;
+        printedGroupIds[grp.id] = true;
+      }
       var rv = rvMap[monMa];
       var activeRooms = (rv && rv.rooms || []).filter(function(rm) { return rv.by && rv.by[rm.ma] && rv.by[rm.ma].length > 0; });
       if (!activeRooms.length) continue;
       var mCfg = ktSeatGetMonCfg_(st.khoi, monMa);
       var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === mCfg.pattern; }) || KT_SEAT_PATTERNS[0];
+      var monCards = [];
       activeRooms.forEach(function(rm) {
         var rCfg = ktSeatGetRoomCfg_(st.khoi, monMa, rm.ma);
         var rPat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfg.pattern; }) || pat;
@@ -5744,13 +6206,14 @@ async function printKtSeatingAllMons() {
               sortBy: rCfg.sortBy || 'sbd_asc', pattern: rCfg.pattern, seed: rCfg.seed || 2026, mon: monMa,
               customOrder: rCfg.customOrder || []
             });
-        cards.push(ktSeatBuildCardHtml_(schoolInfo, st.khoi, monMa, rm.ma, m, rPat, st.door, st.paper || 'a4_2up_port'));
+        monCards.push(ktSeatBuildCardHtml_(schoolInfo, st.khoi, monMa, rm.ma, m, rPat, st.door, st.paper || 'a4_2up_port', grp ? grp.mons : null));
       });
+      if (monCards.length) cardGroups.push(monCards);
     }
-    if (!cards.length) { toast('Chưa có phòng thi nào có học sinh ở Khối ' + st.khoi + '.', 'warn'); return; }
-    if (ktSeatOpenPrintWindow_(cards, st.paper || 'a4_2up_port', 'Sơ đồ chỗ ngồi tất cả môn - Khối ' + st.khoi)) {
-      var sheetCnt = is2Up ? Math.ceil(cards.length / 2) : cards.length;
-      toast('Đã mở bản in A4: ' + cards.length + ' sơ đồ trên ' + sheetCnt + ' tờ giấy A4!', 'ok');
+    if (!cardGroups.length) { toast('Chưa có phòng thi nào có học sinh ở Khối ' + st.khoi + '.', 'warn'); return; }
+    var res = ktSeatOpenPrintWindow_(cardGroups, st.paper || 'a4_2up_port', 'Sơ đồ chỗ ngồi tất cả môn - Khối ' + st.khoi);
+    if (res) {
+      toast('Đã mở bản in A4: ' + res.cards + ' sơ đồ trên ' + res.sheets + ' tờ A4 (mỗi môn tách trang riêng)!', 'ok');
     }
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
@@ -5764,7 +6227,7 @@ function printKtSeatLabels(allRooms) {
   if (!roomList.length) { toast('Chọn phòng trước khi in tem dán bàn.', 'warn'); return; }
 
   var schoolInfo = ktSeatGetSchoolInfo_();
-  var monLabel = ktSeatMonDisplay_(st.mon);
+  var monLabel = ktSeatLinkedMonsLabel_(st.khoi, st.mon, st.mergeLinkedPrint !== false);
   var pagesHtml = roomList.map(function(rmMa) {
     var m = getKtSeatingModel_(rmMa);
     var items = [];
@@ -5776,7 +6239,7 @@ function printKtSeatLabels(allRooms) {
     items.sort(function(a, b) { return a.seatNo - b.seatNo; });
     var lMi = ktSeatModeInfo_(STATE.ktSeat.displayMode);
     var cards = items.map(function(x) {
-      var mdStr = lMi.hasMaDe ? (' · Đề ' + ktSeatMaDeNo_(x.b - 1, x.d - 1) + ': ………') : '';
+      var mdStr = lMi.hasMaDe ? ' · Mã đề: ………' : '';
       if (lMi.base === 'stt') {
         return '<div class="lbl">' +
           '<div class="l-school">' + esc(schoolInfo.truong) + '</div>' +
@@ -5802,17 +6265,25 @@ function printKtSeatLabels(allRooms) {
 
   var win = window.open('', '_blank');
   if (!win) { toast('Trình duyệt đang chặn cửa sổ in (Popup).', 'warn'); return; }
+  var tb = '<div class="p-toolbar no-print">' +
+    '<div><strong>Tem dán bàn — ' + esc(monLabel) + '</strong> · ' + roomList.length + ' phòng</div>' +
+    '<div class="p-tb-btns"><button type="button" class="p-tb-btn p-tb-pri" onclick="window.print()">🖨️ In ngay (Ctrl+P)</button><button type="button" class="p-tb-btn" onclick="window.close()">✕ Đóng</button></div>' +
+  '</div>';
   win.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tem dán bàn - ' + esc(monLabel) + '</title><style>' +
     '@page{size:A4 portrait;margin:6mm}' +
-    'body{font-family:"Times New Roman",serif;margin:0;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    'body{font-family:"Times New Roman",serif;margin:0;color:#0f172a;background:#e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.p-toolbar{position:sticky;top:0;z-index:99;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 18px;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;font-size:13px}' +
+    '.p-tb-btns{display:flex;gap:8px}.p-tb-btn{border:1px solid #475569;background:#1e293b;color:#fff;padding:6px 13px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12.5px}.p-tb-pri{background:#2563eb;border-color:#2563eb}' +
+    '.wrap{padding:12px 0}@media screen{.lbl-room-page{max-width:210mm;margin:0 auto 14px;background:#fff;padding:8mm;box-sizing:border-box;box-shadow:0 4px 16px rgba(15,23,42,.14)}}' +
+    '@media print{body{background:#fff}.no-print{display:none!important}.wrap{padding:0}.lbl-room-page{margin:0;padding:0;box-shadow:none}}' +
     '.lbl-room-page{page-break-after:always}.lbl-room-page:last-child{page-break-after:auto}' +
-    '.lbl-room-hdr{font-size:11px;font-weight:bold;text-align:center;margin-bottom:4mm;padding-bottom:2mm;border-bottom:1px solid #000;text-transform:uppercase}' +
+    '.lbl-room-hdr{font-size:11.5px;font-weight:bold;text-align:center;margin-bottom:4mm;padding-bottom:2mm;border-bottom:1.5px solid #0f172a;text-transform:uppercase}' +
     '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm}' +
-    '.lbl{border:1px dashed #111;padding:5px 6px;text-align:center;page-break-inside:avoid}' +
-    '.l-school{font-size:9px;font-weight:bold;text-transform:uppercase;color:#333}.l-top{font-size:10px;margin:1px 0 2px}' +
-    '.l-sbd{font-size:19px;font-weight:bold;letter-spacing:.8px;margin:2px 0}.l-name{font-size:10px}' +
-    '</style></head><body>' + pagesHtml +
-    '<script>window.onload=function(){window.print();};<\/script></body></html>');
+    '.lbl{border:1.2px dashed #1e293b;padding:5.5px 6px;text-align:center;page-break-inside:avoid;border-radius:2px}' +
+    '.l-school{font-size:8.8px;font-weight:bold;text-transform:uppercase;color:#334155}.l-top{font-size:9.8px;margin:1px 0 2px}' +
+    '.l-sbd{font-size:19px;font-weight:bold;letter-spacing:.8px;margin:2px 0;color:#000}.l-name{font-size:9.8px}' +
+    '</style></head><body>' + tb + '<div class="wrap">' + pagesHtml + '</div>' +
+    '<script>window.onload=function(){setTimeout(function(){window.print();},260);};<\/script></body></html>');
   win.document.close();
   toast('Đã mở bản in A4 tem dán bàn (' + roomList.length + ' phòng)!', 'ok');
 }
@@ -5864,7 +6335,7 @@ function exportKtSeatingWord(allRooms) {
         if (cell.blocked) {
           trs += '<td width="' + colW + '" bgcolor="#f1f5f9" align="center" valign="middle" style="' + tdBase + 'background-color:#f1f5f9;text-align:center;vertical-align:middle;font-style:italic;color:#64748b;font-size:9pt">Bàn khóa</td>';
         } else if (cell.st) {
-          var wMdLine = wMi.hasMaDe ? ('<br><span style="font-size:' + fLop + ';color:#111111"><b>Đề ' + ktSeatMaDeNo_(r, c3) + ':</b> ………</span>') : '';
+          var wMdLine = wMi.hasMaDe ? ('<br><span style="font-size:' + fLop + ';color:#111111">Mã đề: ………</span>') : '';
           if (wMi.base === 'stt') {
             trs += '<td width="' + colW + '" align="center" valign="middle" style="' + tdBase + 'text-align:center;vertical-align:middle">' +
               '<span style="font-size:' + fSttBig + ';font-weight:bold;color:#0f172a">' + cell.seatNo + '</span><br>' +
@@ -5878,7 +6349,7 @@ function exportKtSeatingWord(allRooms) {
               '<span style="font-size:' + fMeta + ';color:#475569"><b>#' + cell.seatNo + '</b> | D' + (c3 + 1) + '-B' + (r + 1) + '</span><br>' +
               '<span style="font-size:' + fSbd + ';font-weight:bold;color:#0f172a">' + esc(cell.st.sbd || 'Chưa SBD') + '</span><br>' +
               '<span style="font-size:' + fName + ';color:#111111">' + esc(cell.st.name) + '</span><br>' +
-              '<span style="font-size:' + fLop + ';color:#334155">Lớp ' + esc(cell.st.lop) + (wMi.hasMaDe ? (' · <b>Đề ' + ktSeatMaDeNo_(r, c3) + ': ……</b>') : '') + '</span></td>';
+              '<span style="font-size:' + fLop + ';color:#334155">Lớp ' + esc(cell.st.lop) + (wMi.hasMaDe ? ' · Mã đề: ……' : '') + '</span></td>';
           }
         } else {
           trs += '<td width="' + colW + '" bgcolor="#fafafa" align="center" valign="middle" style="' + tdBase + 'background-color:#fafafa;text-align:center;vertical-align:middle;color:#94a3b8;font-size:8pt">&nbsp;</td>';
@@ -5914,16 +6385,14 @@ function exportKtSeatingWord(allRooms) {
       '<div align="center" style="text-align:center;font-size:10pt;margin:0 0 5pt 0">' +
         '<b>Khối ' + esc(st.khoi) + '</b> &nbsp;·&nbsp; <b>Môn: ' + esc(monLabel) + '</b>' +
         (lichStr ? (' &nbsp;·&nbsp; ' + esc(lichStr)) : '') +
-        ' &nbsp;·&nbsp; Sĩ số: <b>' + m.totalStudents + ' HS</b> &nbsp;·&nbsp; <i>' + esc(pat.name) + ' (' + esc(modeLabel) + ')</i>' +
+        ' &nbsp;·&nbsp; Sĩ số: <b>' + m.totalStudents + ' HS</b>' +
       '</div>' +
       frontTbl +
       '<table class="g-tbl" width="100%" border="1" cellspacing="0" cellpadding="2" style="width:100%;border-collapse:collapse;table-layout:fixed">' +
         '<thead><tr>' + ths + '</tr></thead>' +
         '<tbody>' + trs + '</tbody>' +
       '</table>' +
-      (wMi.hasMaDe
-        ? '<div align="center" style="text-align:center;font-size:9.5pt;border:1pt dashed #475569;padding:3pt 6pt;margin-top:4pt"><b>Dò mã đề:</b> &nbsp; Đề 1: ………… &nbsp;|&nbsp; Đề 2: ………… &nbsp;|&nbsp; Đề 3: ………… &nbsp;|&nbsp; Đề 4: …………</div>'
-        : '') +
+
       '<table width="100%" border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;border:none;mso-border-alt:none;margin-top:8pt"><tr>' +
         '<td width="50%" align="center" style="width:50%;border:none;text-align:center;padding:7pt 0 0 0;line-height:1.25"><b style="font-size:10pt">Giám thị 1</b><br><i style="font-size:9pt">(Ký, ghi rõ họ tên)</i></td>' +
         '<td width="50%" align="center" style="width:50%;border:none;text-align:center;padding:7pt 0 0 0;line-height:1.25"><b style="font-size:10pt">Giám thị 2</b><br><i style="font-size:9pt">(Ký, ghi rõ họ tên)</i></td>' +
@@ -5953,9 +6422,8 @@ function exportKtSeatingWord(allRooms) {
   toast('Đã xuất file Word (.doc) chuẩn khổ A4 ngang (' + roomList.length + ' phòng)!', 'ok');
 }
 
-function exportKtSeatingExcel() {
+async function exportKtSeatingExcel() {
   var st = STATE.ktSeat;
-  if (typeof XLSX === 'undefined') { toast('Chưa tải được thư viện xuất Excel (XLSX). Kiểm tra kết nối mạng rồi tải lại trang.', 'err'); return; }
   if (!st.rv || !st.rv.rooms) { toast('Chưa có dữ liệu phòng thi.', 'warn'); return; }
   var activeRooms = st.rv.rooms.filter(function(rm) { return st.rv.by && st.rv.by[rm.ma] && st.rv.by[rm.ma].length > 0; });
   if (!activeRooms.length) { toast('Chưa có phòng nào có học sinh.', 'warn'); return; }
@@ -5964,110 +6432,234 @@ function exportKtSeatingExcel() {
   var monLabel = ktSeatMonDisplay_(st.mon);
   var dMode = st.displayMode || 'full';
   var xMi = ktSeatModeInfo_(dMode);
-  var wb = XLSX.utils.book_new();
-  var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0];
-  var allRows = [xMi.hasMaDe ? ['Trường', 'Khối', 'Môn thi', 'Phòng', 'Số ghế', 'Dãy', 'Bàn', 'SBD', 'Dò mã đề (1–4)', 'Họ và tên', 'Lớp', 'Kiểu xếp'] : ['Trường', 'Khối', 'Môn thi', 'Phòng', 'Số ghế', 'Dãy', 'Bàn', 'SBD', 'Họ và tên', 'Lớp', 'Kiểu xếp']];
+  var patDefault = KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0];
+  var allHeader = xMi.hasMaDe
+    ? ['Trường', 'Khối', 'Môn thi', 'Phòng', 'Số ghế', 'Dãy', 'Bàn', 'SBD', 'Mã đề', 'Họ và tên', 'Lớp', 'Kiểu xếp']
+    : ['Trường', 'Khối', 'Môn thi', 'Phòng', 'Số ghế', 'Dãy', 'Bàn', 'SBD', 'Họ và tên', 'Lớp', 'Kiểu xếp'];
+  var allRows = [allHeader];
   var usedSheetNames = { 'DS_ViTri_SBD': true };
+  var fileName = 'SoDo_ChoNgoi_K' + st.khoi + '_' + st.mon + '.xlsx';
 
+  if (typeof ExcelJS !== 'undefined') {
+    setBusy(true, 'Đang tạo file Excel chuẩn in (kẻ khung, căn lề A4)...');
+    try {
+      var wb = new ExcelJS.Workbook();
+      wb.creator = 'THPT Phan Ngọc Hiển';
+      var bdrThin = { style: 'thin', color: { argb: 'FF1E293B' } };
+      var fullBorder = { top: bdrThin, left: bdrThin, bottom: bdrThin, right: bdrThin };
+      var fBase = 'Times New Roman';
+
+      activeRooms.forEach(function(rm) {
+        var m = getKtSeatingModel_(rm.ma);
+        var rCfgX = ktSeatGetRoomCfg_(st.khoi, st.mon, rm.ma);
+        var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfgX.pattern; }) || patDefault;
+        var baseName = String(rm.ma || 'Phong').replace(/[\/?*\[\]:]/g, '_').slice(0, 28) || 'Phong';
+        var shName = baseName, suf = 2;
+        while (usedSheetNames[shName]) { shName = baseName.slice(0, 27) + '_' + suf++; }
+        usedSheetNames[shName] = true;
+
+        var ws = wb.addWorksheet(shName, {
+          views: [{ showGridLines: false }],
+          pageSetup: {
+            paperSize: 9,
+            orientation: 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 1,
+            horizontalCentered: true,
+            margins: { left: 0.3, right: 0.3, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 }
+          }
+        });
+
+        var colW = Math.max(22, Math.floor(118 / Math.max(1, m.cols)));
+        ws.columns = Array.from({ length: m.cols }, function() { return { width: colW }; });
+
+        // Row 1: School
+        ws.mergeCells(1, 1, 1, m.cols);
+        var r1 = ws.getCell(1, 1);
+        r1.value = schoolInfo.soGd + ' — ' + schoolInfo.truong;
+        r1.font = { name: fBase, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+        r1.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(1).height = 20;
+
+        // Row 2: Title
+        ws.mergeCells(2, 1, 2, m.cols);
+        var r2 = ws.getCell(2, 1);
+        r2.value = 'SƠ ĐỒ CHỖ NGỒI PHÒNG THI: ' + rm.ma + ' — KHỐI ' + st.khoi + ' — MÔN: ' + monLabel;
+        r2.font = { name: fBase, size: 14, bold: true, color: { argb: 'FF0F172A' } };
+        r2.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(2).height = 26;
+
+        // Row 3: Meta
+        ws.mergeCells(3, 1, 3, m.cols);
+        var r3 = ws.getCell(3, 1);
+        r3.value = (schoolInfo.kyStr ? schoolInfo.kyStr + '  |  ' : '') +
+          (st.lichMap && st.lichMap[st.khoi + '::' + st.mon] ? st.lichMap[st.khoi + '::' + st.mon] + '  |  ' : '') +
+          'Sĩ số: ' + m.totalStudents + ' HS';
+        r3.font = { name: fBase, size: 10, italic: true, color: { argb: 'FF334155' } };
+        r3.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(3).height = 19;
+
+        // Row 4: Front bar (Door + Board)
+        ws.getRow(4).height = 24;
+        if (m.cols > 1) {
+          if (st.door === 'right') {
+            if (m.cols > 2) ws.mergeCells(4, 1, 4, m.cols - 1);
+            ws.getCell(4, 1).value = 'BỤC GIẢNG · BẢNG ĐEN · BÀN GIÁM THỊ';
+            ws.getCell(4, m.cols).value = 'CỬA RA VÀO →';
+            for (var cF = 1; cF <= m.cols; cF++) {
+              var cellF = ws.getCell(4, cF);
+              var isDoor = (cF === m.cols);
+              cellF.font = { name: fBase, size: 10.5, bold: true, color: { argb: isDoor ? 'FF92400E' : 'FF0F172A' } };
+              cellF.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isDoor ? 'FFFEF3C7' : 'FFE2E8F0' } };
+              cellF.alignment = { horizontal: 'center', vertical: 'middle' };
+              cellF.border = fullBorder;
+            }
+          } else {
+            if (m.cols > 2) ws.mergeCells(4, 2, 4, m.cols);
+            ws.getCell(4, 1).value = '← CỬA RA VÀO';
+            ws.getCell(4, 2).value = 'BỤC GIẢNG · BẢNG ĐEN · BÀN GIÁM THỊ';
+            for (var cF2 = 1; cF2 <= m.cols; cF2++) {
+              var cellF2 = ws.getCell(4, cF2);
+              var isDoor2 = (cF2 === 1);
+              cellF2.font = { name: fBase, size: 10.5, bold: true, color: { argb: isDoor2 ? 'FF92400E' : 'FF0F172A' } };
+              cellF2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isDoor2 ? 'FFFEF3C7' : 'FFE2E8F0' } };
+              cellF2.alignment = { horizontal: 'center', vertical: 'middle' };
+              cellF2.border = fullBorder;
+            }
+          }
+        }
+
+        // Row 5: Day headers
+        ws.getRow(5).height = 23;
+        for (var cH = 1; cH <= m.cols; cH++) {
+          var hc = ws.getCell(5, cH);
+          hc.value = 'Dãy ' + cH;
+          hc.font = { name: fBase, size: 11, bold: true, color: { argb: 'FF0F172A' } };
+          hc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+          hc.alignment = { horizontal: 'center', vertical: 'middle' };
+          hc.border = fullBorder;
+        }
+
+        // Seat rows
+        var listItems = [];
+        var seatRowH = xMi.base === 'full' ? (xMi.hasMaDe ? 66 : 54) : (xMi.hasMaDe ? 48 : 38);
+        for (var r = 0; r < m.rows; r++) {
+          var rowIdx = 6 + r;
+          ws.getRow(rowIdx).height = seatRowH;
+          for (var c = 0; c < m.cols; c++) {
+            var cell = m.grid[r][c];
+            var xc = ws.getCell(rowIdx, c + 1);
+            xc.value = ktSeatFormatCellText_(cell, dMode, r, c);
+            xc.border = fullBorder;
+            xc.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            if (cell && cell.blocked) {
+              xc.font = { name: fBase, size: 10, italic: true, color: { argb: 'FF64748B' } };
+              xc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+            } else if (cell && cell.st) {
+              xc.font = {
+                name: fBase,
+                size: xMi.base === 'stt' ? (xMi.hasMaDe ? 13 : 16) : (xMi.base === 'sbd' ? 11.5 : 10.5),
+                bold: (xMi.base === 'stt' || xMi.base === 'sbd'),
+                color: { argb: 'FF0F172A' }
+              };
+              if (xMi.hasMaDe) listItems.push([schoolInfo.truong, st.khoi, monLabel, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', 'Mã đề: ………', cell.st.name, cell.st.lop, pat.name]);
+              else listItems.push([schoolInfo.truong, st.khoi, monLabel, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', cell.st.name, cell.st.lop, pat.name]);
+            } else {
+              xc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAFAFA' } };
+            }
+          }
+        }
+
+        var nextRow = 6 + m.rows;
+        ws.getRow(nextRow).height = 10;
+        nextRow++;
+
+        // Signature row
+        var half = Math.max(1, Math.floor(m.cols / 2));
+        ws.getRow(nextRow).height = 22;
+        ws.getRow(nextRow + 1).height = 18;
+        if (m.cols > 1) {
+          ws.mergeCells(nextRow, 1, nextRow, half);
+          ws.mergeCells(nextRow, half + 1, nextRow, m.cols);
+          ws.mergeCells(nextRow + 1, 1, nextRow + 1, half);
+          ws.mergeCells(nextRow + 1, half + 1, nextRow + 1, m.cols);
+          ws.getCell(nextRow, 1).value = 'Giám thị 1';
+          ws.getCell(nextRow, half + 1).value = 'Giám thị 2';
+          ws.getCell(nextRow + 1, 1).value = '(Ký, ghi rõ họ tên)';
+          ws.getCell(nextRow + 1, half + 1).value = '(Ký, ghi rõ họ tên)';
+          [ws.getCell(nextRow, 1), ws.getCell(nextRow, half + 1)].forEach(function(sc) {
+            sc.font = { name: fBase, size: 11, bold: true };
+            sc.alignment = { horizontal: 'center', vertical: 'middle' };
+          });
+          [ws.getCell(nextRow + 1, 1), ws.getCell(nextRow + 1, half + 1)].forEach(function(sc) {
+            sc.font = { name: fBase, size: 10, italic: true };
+            sc.alignment = { horizontal: 'center', vertical: 'middle' };
+          });
+        }
+
+        listItems.sort(function(a, b) { return a[4] - b[4]; });
+        listItems.forEach(function(x) { allRows.push(x); });
+      });
+
+      // Summary sheet DS_ViTri_SBD
+      var wsAll = wb.addWorksheet('DS_ViTri_SBD', {
+        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+      });
+      var sumWidths = xMi.hasMaDe
+        ? [24, 7, 14, 10, 9, 6, 6, 12, 16, 24, 9, 22]
+        : [24, 7, 14, 10, 9, 6, 6, 12, 24, 9, 22];
+      wsAll.columns = sumWidths.map(function(w) { return { width: w }; });
+      allRows.forEach(function(rArr, rIdx) {
+        var row = wsAll.addRow(rArr);
+        row.height = rIdx === 0 ? 24 : 20;
+        row.eachCell(function(cell, colNum) {
+          cell.font = { name: fBase, size: 10.5, bold: rIdx === 0 };
+          cell.border = fullBorder;
+          cell.alignment = { horizontal: (rIdx > 0 && ((xMi.hasMaDe && colNum === 10) || (!xMi.hasMaDe && colNum === 9))) ? 'left' : 'center', vertical: 'middle' };
+          if (rIdx === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+        });
+      });
+
+      var buf = await wb.xlsx.writeBuffer();
+      var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a); a.click();
+      setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      toast('Đã xuất file Excel chuẩn in A4 ngang có kẻ khung & ngắt dòng (' + activeRooms.length + ' phòng)!', 'ok');
+    } catch (e) {
+      toast('Lỗi xuất Excel: ' + e.message, 'err');
+    } finally { setBusy(false); }
+    return;
+  }
+
+  // Fallback SheetJS nếu không tải được ExcelJS
+  if (typeof XLSX === 'undefined') { toast('Chưa tải được thư viện xuất Excel. Kiểm tra kết nối mạng rồi tải lại trang.', 'err'); return; }
+  var wb2 = XLSX.utils.book_new();
   activeRooms.forEach(function(rm) {
     var m = getKtSeatingModel_(rm.ma);
-    var rCfgX = ktSeatGetRoomCfg_(st.khoi, st.mon, rm.ma);
-    var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfgX.pattern; }) || (KT_SEAT_PATTERNS.find(function(p) { return p.id === st.pattern; }) || KT_SEAT_PATTERNS[0]);
-    var mkBlank = function(txt) { var arr = Array.from({ length: m.cols }, function() { return ''; }); arr[0] = txt || ''; return arr; };
-    var frontRow = Array.from({ length: m.cols }, function() { return ''; });
-    if (st.door === 'right') {
-      frontRow[0] = 'BẢNG ĐEN / BÀN GIÁM THỊ';
-      frontRow[m.cols - 1] = 'CỬA RA VÀO →';
-    } else {
-      frontRow[0] = '← CỬA RA VÀO';
-      frontRow[m.cols > 1 ? 1 : 0] = 'BẢNG ĐEN / BÀN GIÁM THỊ';
-    }
-    var gridAoa = [
-      mkBlank(schoolInfo.soGd + ' — ' + schoolInfo.truong),
-      mkBlank('SƠ ĐỒ CHỖ NGỒI PHÒNG THI: ' + rm.ma + ' — KHỐI ' + st.khoi + ' — MÔN: ' + monLabel),
-      mkBlank((schoolInfo.kyStr ? schoolInfo.kyStr + ' | ' : '') + (st.lichMap && st.lichMap[st.khoi + '::' + st.mon] ? st.lichMap[st.khoi + '::' + st.mon] + ' | ' : '') + 'Kiểu xếp: ' + pat.name + ' | Sĩ số: ' + m.totalStudents + ' HS'),
-      frontRow,
-      Array.from({ length: m.cols }, function(_, idx) { return 'Dãy ' + (idx + 1); })
-    ];
-    var listItems = [];
+    var gridAoa = [Array.from({ length: m.cols }, function(_, idx) { return 'Dãy ' + (idx + 1); })];
     for (var r = 0; r < m.rows; r++) {
       var rowArr = [];
-      for (var c = 0; c < m.cols; c++) {
-        var cell = m.grid[r][c];
-        rowArr.push(ktSeatFormatCellText_(cell, dMode, r, c));
-        if (cell && !cell.blocked && cell.st) {
-          if (xMi.hasMaDe) listItems.push([schoolInfo.truong, st.khoi, monLabel, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', 'Đề ' + ktSeatMaDeNo_(r, c) + ': ………', cell.st.name, cell.st.lop, pat.name]);
-          else listItems.push([schoolInfo.truong, st.khoi, monLabel, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', cell.st.name, cell.st.lop, pat.name]);
-        }
-      }
+      for (var c = 0; c < m.cols; c++) rowArr.push(ktSeatFormatCellText_(m.grid[r][c], dMode, r, c));
       gridAoa.push(rowArr);
     }
-    var madeRowIdx = -1;
-    if (xMi.hasMaDe) {
-      madeRowIdx = gridAoa.length;
-      gridAoa.push(mkBlank('Dò mã đề:   Đề 1: …………   |   Đề 2: …………   |   Đề 3: …………   |   Đề 4: …………'));
-    } else {
-      gridAoa.push(mkBlank(''));
-    }
-    var signRow = Array.from({ length: m.cols }, function() { return ''; });
-    signRow[0] = 'Giám thị 1 (Ký, ghi rõ họ tên)';
-    if (m.cols > 1) signRow[Math.floor(m.cols / 2)] = 'Giám thị 2 (Ký, ghi rõ họ tên)';
-    gridAoa.push(signRow);
-
-    listItems.sort(function(a, b) { return a[4] - b[4]; });
-    listItems.forEach(function(x) { allRows.push(x); });
-
-    var ws = XLSX.utils.aoa_to_sheet(gridAoa);
-    var merges = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: m.cols - 1 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: m.cols - 1 } },
-      { s: { r: 2, c: 0 }, e: { r: 2, c: m.cols - 1 } }
-    ];
-    if (m.cols > 2) {
-      if (st.door === 'right') merges.push({ s: { r: 3, c: 0 }, e: { r: 3, c: m.cols - 2 } });
-      else merges.push({ s: { r: 3, c: 1 }, e: { r: 3, c: m.cols - 1 } });
-    }
-    if (madeRowIdx >= 0 && m.cols > 1) merges.push({ s: { r: madeRowIdx, c: 0 }, e: { r: madeRowIdx, c: m.cols - 1 } });
-    var sRowIdx = gridAoa.length - 1;
-    if (m.cols > 1) {
-      var half = Math.floor(m.cols / 2);
-      merges.push({ s: { r: sRowIdx, c: 0 }, e: { r: sRowIdx, c: half - 1 } });
-      merges.push({ s: { r: sRowIdx, c: half }, e: { r: sRowIdx, c: m.cols - 1 } });
-    }
-    ws['!merges'] = merges;
-    var colWch = Math.max(20, Math.floor(110 / m.cols));
-    ws['!cols'] = Array.from({ length: m.cols }, function() { return { wch: colWch }; });
-    var rowHeights = [{ hpt: 20 }, { hpt: 26 }, { hpt: 18 }, { hpt: 22 }, { hpt: 22 }];
-    for (var rh = 0; rh < m.rows; rh++) rowHeights.push({ hpt: xMi.base === 'full' ? (xMi.hasMaDe ? 56 : 46) : (xMi.hasMaDe ? 42 : 30) });
-    rowHeights.push({ hpt: xMi.hasMaDe ? 20 : 12 }, { hpt: 24 });
-    ws['!rows'] = rowHeights;
-    ws['!margins'] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
-    ws['!pageSetup'] = { paperSize: 9, orientation: 'landscape', fitToWidth: 1, fitToHeight: 1 };
-
     var baseName = String(rm.ma || 'Phong').replace(/[\/?*\[\]:]/g, '_').slice(0, 28) || 'Phong';
-    var shName = baseName, suf = 2;
-    while (usedSheetNames[shName]) { shName = baseName.slice(0, 27) + '_' + suf++; }
-    usedSheetNames[shName] = true;
-    XLSX.utils.book_append_sheet(wb, ws, shName);
+    XLSX.utils.book_append_sheet(wb2, XLSX.utils.aoa_to_sheet(gridAoa), baseName);
   });
-
-  var wsAll = XLSX.utils.aoa_to_sheet(allRows);
-  wsAll['!cols'] = [{ wch: 24 }, { wch: 7 }, { wch: 14 }, { wch: 10 }, { wch: 9 }, { wch: 6 }, { wch: 6 }, { wch: 12 }, { wch: 24 }, { wch: 9 }, { wch: 22 }];
-  wsAll['!pageSetup'] = { paperSize: 9, orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 };
-  XLSX.utils.book_append_sheet(wb, wsAll, 'DS_ViTri_SBD');
-  XLSX.writeFile(wb, 'SoDo_ChoNgoi_K' + st.khoi + '_' + st.mon + '.xlsx');
-  toast('Đã xuất file Excel chuẩn định dạng in A4 (' + activeRooms.length + ' phòng)!', 'ok');
+  XLSX.writeFile(wb2, fileName);
+  toast('Đã xuất file Excel (' + activeRooms.length + ' phòng)!', 'ok');
 }
 async function exportKtSeatingExcelAllMons() {
   var st = STATE.ktSeat;
-  if (typeof XLSX === 'undefined') { toast('Chưa tải được thư viện xuất Excel (XLSX). Kiểm tra kết nối mạng rồi tải lại trang.', 'err'); return; }
   var mons = st.monsList || [];
   if (!st.khoi || !mons.length) { toast('Chưa có danh mục môn thi để xuất Excel.', 'warn'); return; }
   setBusy(true, 'Đang xuất Excel sơ đồ tất cả các môn Khối ' + st.khoi + '...');
   try {
     var schoolInfo = ktSeatGetSchoolInfo_();
-    var wb = XLSX.utils.book_new();
-    var summaryRows = [['Trường', 'Khối', 'Môn thi', 'Lịch thi', 'Phòng', 'Vị trí #', 'Dãy', 'Bàn', 'SBD', 'Họ và tên', 'Lớp', 'Kiểu xếp']];
+    var summaryRows = [['Trường', 'Khối', 'Môn thi', 'Lịch thi', 'Phòng', 'Vị trí #', 'Dãy', 'Bàn', 'SBD', 'Mã đề', 'Họ và tên', 'Lớp']];
     var rvMap = await ktSeatFetchAllRoomsByMon_(st.khoi, mons);
     var totalRooms = 0;
     for (var mi = 0; mi < mons.length; mi++) {
@@ -6076,13 +6668,11 @@ async function exportKtSeatingExcelAllMons() {
       var activeRooms = (rv && rv.rooms || []).filter(function(rm) { return rv.by && rv.by[rm.ma] && rv.by[rm.ma].length > 0; });
       if (!activeRooms.length) continue;
       var mCfg = ktSeatGetMonCfg_(st.khoi, monMa);
-      var pat = KT_SEAT_PATTERNS.find(function(p) { return p.id === mCfg.pattern; }) || KT_SEAT_PATTERNS[0];
       var monLabel = ktSeatMonDisplay_(monMa);
       var lichStr = (st.lichMap && st.lichMap[st.khoi + '::' + monMa]) || '';
       activeRooms.forEach(function(rm) {
         totalRooms++;
         var rCfg = ktSeatGetRoomCfg_(st.khoi, monMa, rm.ma);
-        var rPat = KT_SEAT_PATTERNS.find(function(p) { return p.id === rCfg.pattern; }) || pat;
         var m = (monMa === st.mon)
           ? getKtSeatingModel_(rm.ma)
           : ktBuildRoomSeating_(rm.ma, rv.by[rm.ma], {
@@ -6094,7 +6684,7 @@ async function exportKtSeatingExcelAllMons() {
         for (var r = 0; r < m.rows; r++) {
           for (var c = 0; c < m.cols; c++) {
             var cell = m.grid[r][c];
-            if (cell.st) items.push([schoolInfo.truong, st.khoi, monLabel, lichStr, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', cell.st.name, cell.st.lop, rPat.name]);
+            if (cell.st) items.push([schoolInfo.truong, st.khoi, monLabel, lichStr, rm.ma, cell.seatNo, c + 1, r + 1, cell.st.sbd || '', 'Vị trí ' + ktSeatMaDeNo_(r, c) + ': ………', cell.st.name, cell.st.lop]);
           }
         }
         items.sort(function(a, b) { return a[5] - b[5]; });
@@ -6102,9 +6692,38 @@ async function exportKtSeatingExcelAllMons() {
       });
     }
     if (!totalRooms) { toast('Chưa có phòng thi nào có học sinh ở Khối ' + st.khoi + '.', 'warn'); return; }
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), 'TatCaMon_ViTri_SBD');
-    XLSX.writeFile(wb, 'SoDo_ChoNgoi_TatCaMon_K' + st.khoi + '.xlsx');
-    toast('Đã xuất Excel tổng hợp ' + totalRooms + ' phòng của tất cả các môn Khối ' + st.khoi + '!', 'ok');
+    var fnAll = 'SoDo_ChoNgoi_TatCaMon_K' + st.khoi + '.xlsx';
+    if (typeof ExcelJS !== 'undefined') {
+      var wb = new ExcelJS.Workbook();
+      var ws = wb.addWorksheet('TatCaMon_ViTri_SBD', {
+        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:1' }
+      });
+      var bdr = { style: 'thin', color: { argb: 'FF1E293B' } };
+      var fullBdr = { top: bdr, left: bdr, bottom: bdr, right: bdr };
+      ws.columns = [24, 7, 16, 18, 10, 9, 6, 6, 12, 16, 24, 9].map(function(w) { return { width: w }; });
+      summaryRows.forEach(function(rArr, rIdx) {
+        var row = ws.addRow(rArr);
+        row.height = rIdx === 0 ? 24 : 20;
+        row.eachCell(function(cell, colNum) {
+          cell.font = { name: 'Times New Roman', size: 10.5, bold: rIdx === 0 };
+          cell.border = fullBdr;
+          cell.alignment = { horizontal: (rIdx > 0 && colNum === 11) ? 'left' : 'center', vertical: 'middle' };
+          if (rIdx === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+        });
+      });
+      var buf = await wb.xlsx.writeBuffer();
+      var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fnAll;
+      document.body.appendChild(a); a.click();
+      setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    } else if (typeof XLSX !== 'undefined') {
+      var wb2 = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb2, XLSX.utils.aoa_to_sheet(summaryRows), 'TatCaMon_ViTri_SBD');
+      XLSX.writeFile(wb2, fnAll);
+    }
+    toast('Đã xuất Excel tổng hợp chuẩn in (' + totalRooms + ' phòng của tất cả các môn Khối ' + st.khoi + ')!', 'ok');
   } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
 }
 
@@ -6484,7 +7103,7 @@ async function renderKtExport() {
         '<div class="field mb-3">' +
           '<label><strong>3. Chọn Mẫu in &amp; Tùy chọn</strong></label>' +
           '<div class="check-group">' + mauCbs +
-            '<label class="check-pill" title="Tự động điền Đề 1..4: ……… vào cột Mã đề và thêm dòng Dò mã đề cuối phiếu"><input type="checkbox" id="ktExWithMaDe" onchange="ktRefreshExportPreviewBadges_()"> 📝 Kèm dò mã đề (1–4)</label>' +
+            '<label class="check-pill" title="Tự động thêm dòng Mã đề: ……… vào cột Mã đề để giáo viên tự điền khi cần"><input type="checkbox" id="ktExWithMaDe" onchange="ktRefreshExportPreviewBadges_()"> 📝 Kèm dòng Mã đề (…)</label>' +
             '<label class="check-pill"><input type="checkbox" id="ktExWithPdf"> 📕 Xuất kèm PDF</label>' +
             '<label class="check-pill"><input type="checkbox" id="ktExSkipDup" checked> 🛡️ Bỏ qua mục đã xuất (tránh xuất trùng)</label>' +
           '</div>' +
