@@ -4996,7 +4996,8 @@ async function saveKtSeatingCloud_() {
     var payload = {
       khoi: st.khoi || '',
       mon: st.mon || '',
-      monLabel: ktSeatMonDisplay_(st.mon || ''),
+      monLabel: ktSeatLinkedMonsLabel_(st.khoi, st.mon || '', st.mergeLinkedPrint !== false),
+      linkedNote: (function(){ var g = (st.mergeLinkedPrint !== false) ? ktSeatGetLinkedGroup_(st.khoi, st.mon) : null; return (g && g.mons && g.mons.length >= 2) ? 'Thi liên tục · Không đổi chỗ' : ''; })(),
       patternName: pat.name || '',
       displayMode: dMode,
       door: st.door || 'left',
